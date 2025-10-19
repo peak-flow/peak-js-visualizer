@@ -4,80 +4,93 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Event Loop | JavaScript Visualized</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        terminal: {
+                            bg: '#0d1117',
+                            dark: '#161b22',
+                            card: '#1c2128',
+                        },
+                        neon: {
+                            cyan: '#06b6d4',
+                            'cyan-bright': '#22d3ee',
+                            green: '#10b981',
+                            purple: '#a855f7',
+                            orange: '#f97316',
+                            red: '#ef4444',
+                            pink: '#ec4899',
+                        },
+                        text: {
+                            primary: '#e6edf3',
+                            secondary: '#8b949e',
+                        },
+                    },
+                    fontFamily: {
+                        code: ['Fira Code', 'JetBrains Mono', 'Courier New', 'monospace'],
+                        body: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'glow-cyan': '0 0 30px rgba(6,182,212,0.3)',
+                        'glow-green': '0 0 30px rgba(16,185,129,0.3)',
+                        'glow-purple': '0 0 30px rgba(168,85,247,0.3)',
+                    },
+                    animation: {
+                        'slide-in-up': 'slideInUp 0.3s ease',
+                        'slide-in-right': 'slideInRight 0.3s ease',
+                        'slide-in-left': 'slideInLeft 0.3s ease',
+                        'fade-in': 'fadeIn 0.5s ease',
+                        'pulse-glow': 'pulse 2s ease-in-out infinite',
+                    },
+                }
+            }
+        }
+    </script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        /* ===== CSS VARIABLES ===== */
-        :root {
-            /* Colors - Terminal Neon Palette */
-            --terminal-bg: #0d1117;
-            --terminal-dark: #161b22;
-            --terminal-card: #1c2128;
+        /* ===== ESSENTIAL CUSTOM CSS ===== */
+        /* Only includes: animations, syntax highlighting, and specific behaviors that can't be done in Tailwind */
 
-            --neon-cyan: #06b6d4;
-            --neon-cyan-bright: #22d3ee;
-            --neon-green: #10b981;
-            --neon-purple: #a855f7;
-            --neon-orange: #f97316;
-            --neon-red: #ef4444;
-            --neon-pink: #ec4899;
+        /* Syntax Highlighting Colors */
+        .keyword { color: #a855f7; }
+        .string { color: #10b981; }
+        .identifier { color: #06b6d4; }
+        .punctuator { color: #8b949e; }
+        .comment { color: #8b949e; font-style: italic; }
+        .number { color: #f97316; }
+        .function { color: #ec4899; }
 
-            --text-primary: #e6edf3;
-            --text-secondary: #8b949e;
-
-            /* Typography */
-            --font-heading: 'Fira Code', 'JetBrains Mono', monospace;
-            --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            --font-code: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
-
-            /* Spacing Scale */
-            --space-unit: 8px;
-            --space-xs: calc(var(--space-unit) * 1);   /* 8px */
-            --space-sm: calc(var(--space-unit) * 2);   /* 16px */
-            --space-md: calc(var(--space-unit) * 3);   /* 24px */
-            --space-lg: calc(var(--space-unit) * 4);   /* 32px */
-            --space-xl: calc(var(--space-unit) * 6);   /* 48px */
-            --space-2xl: calc(var(--space-unit) * 8);  /* 64px */
-
-            /* Transitions */
-            --transition-fast: 150ms ease;
-            --transition-base: 300ms cubic-bezier(0.16, 1, 0.3, 1);
-            --transition-slow: 600ms cubic-bezier(0.16, 1, 0.3, 1);
-
-            /* Shadows */
-            --shadow-glow-cyan: 0 0 30px rgba(6, 182, 212, 0.3);
-            --shadow-glow-green: 0 0 30px rgba(16, 185, 129, 0.3);
-            --shadow-glow-purple: 0 0 30px rgba(168, 85, 247, 0.3);
-
-            /* Border Radius */
-            --radius-sm: 4px;
-            --radius-md: 8px;
-            --radius-lg: 12px;
-            --radius-xl: 16px;
-            --radius-full: 9999px;
+        /* Active Code Line */
+        .code-line.active {
+            background: rgba(6, 182, 212, 0.1);
+            border-left: 3px solid #06b6d4;
+            padding-left: 1rem;
+            margin-left: -3px;
         }
 
-        /* ===== BASE STYLES ===== */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        /* Stack Item Arrow */
+        .stack-item::before {
+            content: '▶';
+            position: absolute;
+            left: 0.5rem;
+            color: #10b981;
         }
 
-        body {
-            font-family: var(--font-body);
-            background: var(--terminal-bg);
-            color: var(--text-primary);
-            line-height: 1.6;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-            overflow-x: hidden;
+        /* Console Line Prompt */
+        .console-line::before {
+            content: '> ';
+            color: #10b981;
+            margin-right: 0.5rem;
         }
 
-        /* Background Gradient Layer */
+        /* Background Gradient */
         .background-gradient {
             position: fixed;
             inset: 0;
@@ -88,368 +101,15 @@
             pointer-events: none;
         }
 
-        /* Typography */
-        h1, h2, h3, h4, h5, h6 {
-            font-family: var(--font-heading);
-            line-height: 1.2;
-            font-weight: 600;
-            color: var(--text-primary);
-        }
-
-        h1 { font-size: 2.5rem; }
-        h2 { font-size: 2rem; }
-        h3 { font-size: 1.5rem; }
-        h4 { font-size: 1.25rem; }
-
-        code {
-            font-family: var(--font-code);
-            font-size: 0.9em;
-            background: var(--terminal-dark);
-            padding: 0.2em 0.4em;
-            border-radius: var(--radius-sm);
-            color: var(--neon-cyan);
-        }
-
-        /* ===== LAYOUT ===== */
-        .main-container {
-            position: relative;
-            z-index: 1;
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: var(--space-2xl) var(--space-lg);
-        }
-
-        /* ===== HEADER ===== */
-        .header {
-            text-align: center;
-            margin-bottom: var(--space-2xl);
-        }
-
-        .header h1 {
-            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-green));
+        /* Header Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, #06b6d4, #10b981);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
-            margin-bottom: var(--space-sm);
-            text-shadow: 0 0 40px rgba(6, 182, 212, 0.5);
         }
 
-        .header p {
-            color: var(--text-secondary);
-            font-size: 1.1rem;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-        /* ===== TOP SECTION (3 COLUMNS) ===== */
-        .top-section {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: var(--space-lg);
-            margin-bottom: var(--space-xl);
-        }
-
-        .top-card {
-            background: var(--terminal-card);
-            border: 1px solid rgba(6, 182, 212, 0.3);
-            border-radius: var(--radius-xl);
-            padding: var(--space-lg);
-        }
-
-        .top-card h3 {
-            color: var(--neon-cyan);
-            margin-bottom: var(--space-md);
-            font-size: 1rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        /* ===== CODE BLOCK ===== */
-        .code-block {
-            background: var(--terminal-bg);
-            border: 1px solid rgba(6, 182, 212, 0.3);
-            border-radius: var(--radius-md);
-            padding: var(--space-md);
-            font-family: var(--font-code);
-            font-size: 0.75rem;
-            line-height: 1.5;
-            overflow-x: auto;
-            max-height: 350px;
-            overflow-y: auto;
-        }
-
-        .code-line {
-            display: flex;
-            gap: var(--space-md);
-            padding: 0.25rem 0;
-            transition: var(--transition-fast);
-        }
-
-        .code-line.active {
-            background: rgba(6, 182, 212, 0.1);
-            border-left: 3px solid var(--neon-cyan);
-            padding-left: var(--space-sm);
-            margin-left: -3px;
-        }
-
-        .line-number {
-            color: var(--text-secondary);
-            user-select: none;
-            min-width: 2ch;
-            text-align: right;
-        }
-
-        /* Syntax Highlighting */
-        .keyword { color: var(--neon-purple); }
-        .string { color: var(--neon-green); }
-        .identifier { color: var(--neon-cyan); }
-        .punctuator { color: var(--text-secondary); }
-        .comment { color: var(--text-secondary); font-style: italic; }
-        .number { color: var(--neon-orange); }
-        .function { color: var(--neon-pink); }
-
-        /* ===== VISUALIZATION AREA ===== */
-        .viz-container {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: var(--space-lg);
-            margin-bottom: var(--space-xl);
-        }
-
-        .viz-section {
-            background: var(--terminal-card);
-            border: 1px solid rgba(6, 182, 212, 0.3);
-            border-radius: var(--radius-xl);
-            padding: var(--space-lg);
-        }
-
-        .viz-section h3 {
-            color: var(--neon-cyan);
-            margin-bottom: var(--space-md);
-            font-size: 1rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        /* ===== CALL STACK ===== */
-        .call-stack {
-            display: flex;
-            flex-direction: column-reverse;
-            gap: var(--space-sm);
-            min-height: 300px;
-            justify-content: flex-start;
-        }
-
-        .stack-item {
-            background: var(--terminal-bg);
-            border: 2px solid var(--neon-cyan);
-            border-radius: var(--radius-md);
-            padding: var(--space-md);
-            font-family: var(--font-code);
-            font-size: 0.9rem;
-            color: var(--neon-cyan);
-            box-shadow: var(--shadow-glow-cyan);
-            animation: slideInUp 0.3s ease;
-            position: relative;
-        }
-
-        .stack-item::before {
-            content: '▶';
-            position: absolute;
-            left: var(--space-sm);
-            color: var(--neon-green);
-        }
-
-        .stack-item-content {
-            margin-left: var(--space-md);
-        }
-
-        /* ===== WEB APIs ===== */
-        .web-apis {
-            display: flex;
-            flex-direction: column;
-            gap: var(--space-sm);
-            min-height: 300px;
-        }
-
-        .api-item {
-            background: var(--terminal-bg);
-            border: 2px solid var(--neon-purple);
-            border-radius: var(--radius-md);
-            padding: var(--space-md);
-            font-family: var(--font-code);
-            font-size: 0.9rem;
-            color: var(--neon-purple);
-            box-shadow: var(--shadow-glow-purple);
-            animation: slideInRight 0.3s ease;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .api-timer {
-            color: var(--neon-orange);
-            font-weight: 600;
-        }
-
-        /* ===== QUEUES ===== */
-        .queue {
-            display: flex;
-            flex-direction: row;
-            gap: var(--space-sm);
-            min-height: 150px;
-            align-items: flex-start;
-            flex-wrap: wrap;
-            align-content: flex-start;
-        }
-
-        .queue-item {
-            background: var(--terminal-bg);
-            border: 2px solid var(--neon-green);
-            border-radius: var(--radius-md);
-            padding: var(--space-sm) var(--space-md);
-            font-family: var(--font-code);
-            font-size: 0.85rem;
-            color: var(--neon-green);
-            box-shadow: var(--shadow-glow-green);
-            animation: slideInLeft 0.3s ease;
-            white-space: nowrap;
-        }
-
-        .microtask-item {
-            border-color: var(--neon-pink);
-            color: var(--neon-pink);
-            box-shadow: 0 0 30px rgba(236, 72, 153, 0.3);
-        }
-
-        /* ===== EVENT LOOP INDICATOR ===== */
-        .event-loop-indicator {
-            position: fixed;
-            top: var(--space-xl);
-            right: var(--space-xl);
-            background: var(--terminal-card);
-            border: 2px solid var(--neon-cyan);
-            border-radius: var(--radius-lg);
-            padding: var(--space-md);
-            box-shadow: var(--shadow-glow-cyan);
-            z-index: 100;
-        }
-
-        .loop-status {
-            display: flex;
-            align-items: center;
-            gap: var(--space-sm);
-            font-family: var(--font-code);
-            font-size: 0.9rem;
-        }
-
-        .loop-dot {
-            width: 12px;
-            height: 12px;
-            border-radius: var(--radius-full);
-            background: var(--neon-green);
-            box-shadow: 0 0 20px var(--neon-green);
-            animation: pulse 2s ease-in-out infinite;
-        }
-
-        /* ===== CONTROLS ===== */
-        .controls {
-            display: flex;
-            gap: var(--space-md);
-            justify-content: center;
-            margin-bottom: var(--space-xl);
-            flex-wrap: wrap;
-        }
-
-        .btn {
-            background: var(--terminal-card);
-            border: 2px solid var(--neon-cyan);
-            color: var(--neon-cyan);
-            padding: 0.75rem 2rem;
-            border-radius: var(--radius-md);
-            font-family: var(--font-heading);
-            font-size: 0.9rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: var(--transition-base);
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        .btn:hover:not(:disabled) {
-            background: var(--neon-cyan);
-            color: var(--terminal-bg);
-            box-shadow: var(--shadow-glow-cyan);
-            transform: translateY(-2px);
-        }
-
-        .btn:disabled {
-            opacity: 0.3;
-            cursor: not-allowed;
-        }
-
-        .btn-secondary {
-            border-color: var(--neon-purple);
-            color: var(--neon-purple);
-        }
-
-        .btn-secondary:hover:not(:disabled) {
-            background: var(--neon-purple);
-            color: var(--terminal-bg);
-            box-shadow: var(--shadow-glow-purple);
-        }
-
-        /* ===== STEP DESCRIPTION ===== */
-        .step-description {
-            animation: fadeIn 0.5s ease;
-        }
-
-        .step-description h4 {
-            color: var(--neon-cyan);
-            margin-bottom: var(--space-sm);
-            font-size: 0.95rem;
-        }
-
-        .step-description p {
-            color: var(--text-secondary);
-            font-size: 0.85rem;
-            line-height: 1.5;
-        }
-
-        /* ===== CONSOLE OUTPUT ===== */
-        .console-output {
-            background: var(--terminal-bg);
-            border: 1px solid rgba(6, 182, 212, 0.3);
-            border-radius: var(--radius-md);
-            padding: var(--space-md);
-            font-family: var(--font-code);
-            font-size: 0.8rem;
-            line-height: 1.6;
-            max-height: 350px;
-            overflow-y: auto;
-            min-height: 100px;
-        }
-
-        .console-line {
-            padding: 0.25rem 0;
-            color: var(--text-primary);
-            animation: slideInLeft 0.3s ease;
-        }
-
-        .console-line::before {
-            content: '> ';
-            color: var(--neon-green);
-            margin-right: 0.5rem;
-        }
-
-        .console-empty {
-            color: var(--text-secondary);
-            font-style: italic;
-            text-align: center;
-            padding: var(--space-lg);
-        }
-
-        /* ===== ANIMATIONS ===== */
+        /* Animations */
         @keyframes slideInUp {
             from {
                 opacity: 0;
@@ -491,162 +151,99 @@
         @keyframes pulse {
             0%, 100% {
                 opacity: 0.6;
-                box-shadow: 0 0 20px var(--neon-green);
+                box-shadow: 0 0 20px #10b981;
             }
             50% {
                 opacity: 1;
-                box-shadow: 0 0 40px var(--neon-green);
+                box-shadow: 0 0 40px #10b981;
             }
-        }
-
-        @keyframes glow {
-            0%, 100% {
-                box-shadow: 0 0 30px rgba(6, 182, 212, 0.5),
-                            0 0 60px rgba(34, 211, 238, 0.3);
-            }
-            50% {
-                box-shadow: 0 0 60px rgba(6, 182, 212, 0.8),
-                            0 0 100px rgba(34, 211, 238, 0.5);
-            }
-        }
-
-        /* ===== RESPONSIVE ===== */
-        @media (max-width: 1200px) {
-            .top-section {
-                grid-template-columns: 1fr;
-            }
-
-            .viz-container {
-                grid-template-columns: 1fr 1fr;
-            }
-
-            .event-loop-indicator {
-                position: static;
-                margin-bottom: var(--space-xl);
-                width: fit-content;
-                margin-left: auto;
-                margin-right: auto;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .viz-container {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        @media (max-width: 640px) {
-            h1 { font-size: 2rem; }
-            h2 { font-size: 1.5rem; }
-            h3 { font-size: 1.25rem; }
-
-            .main-container {
-                padding: var(--space-lg) var(--space-md);
-            }
-
-            .controls {
-                flex-direction: column;
-            }
-
-            .btn {
-                width: 100%;
-            }
-        }
-
-        /* ===== EMPTY STATE ===== */
-        .empty-state {
-            color: var(--text-secondary);
-            font-style: italic;
-            text-align: center;
-            padding: var(--space-lg);
-            font-size: 0.9rem;
         }
     </style>
 </head>
-<body>
+<body class="bg-terminal-bg text-text-primary font-body leading-relaxed antialiased overflow-x-hidden">
     <div class="background-gradient"></div>
 
-    <div class="main-container" x-data="eventLoopApp()">
+    <div class="relative z-10 max-w-7xl mx-auto px-8 py-16" x-data="eventLoopApp()">
         <!-- Header -->
-        <div class="header">
-            <h1>⚡ JavaScript Event Loop</h1>
-            <p>Understanding how JavaScript handles asynchronous operations through the event loop mechanism</p>
+        <div class="text-center mb-16">
+            <h1 class="text-4xl md:text-5xl font-code font-semibold mb-4 gradient-text">⚡ JavaScript Event Loop</h1>
+            <p class="text-text-secondary text-lg max-w-2xl mx-auto">Understanding how JavaScript handles asynchronous operations through the event loop mechanism</p>
         </div>
 
         <!-- Event Loop Indicator -->
-        <div class="event-loop-indicator">
-            <div class="loop-status">
-                <div class="loop-dot" x-show="isRunning"></div>
+        <div class="fixed top-12 right-12 bg-terminal-card border-2 border-neon-cyan rounded-xl p-4 shadow-glow-cyan z-50 lg:block hidden">
+            <div class="flex items-center gap-4 font-code text-sm">
+                <div class="w-3 h-3 rounded-full bg-neon-green shadow-glow-green animate-pulse-glow" x-show="isRunning"></div>
                 <span x-text="'Step ' + (currentStep + 1) + ' of ' + steps.length"></span>
             </div>
         </div>
 
         <!-- Top Section: Step Description, Code, Console -->
-        <div class="top-section">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
             <!-- Step Description -->
-            <div class="top-card">
-                <h3>📖 Current Step</h3>
-                <div class="step-description" x-show="currentStep >= 0">
-                    <h4 x-text="steps[currentStep]?.title"></h4>
-                    <p x-text="steps[currentStep]?.description"></p>
+            <div class="bg-terminal-card border border-neon-cyan/30 rounded-2xl p-8">
+                <h3 class="text-neon-cyan text-base font-code uppercase tracking-wider mb-4">📖 Current Step</h3>
+                <div class="animate-fade-in" x-show="currentStep >= 0">
+                    <h4 class="text-neon-cyan mb-2 text-sm font-semibold" x-text="steps[currentStep]?.title"></h4>
+                    <p class="text-text-secondary text-sm leading-relaxed" x-text="steps[currentStep]?.description"></p>
                 </div>
             </div>
 
             <!-- Code Block -->
-            <div class="top-card">
-                <h3>💻 Code</h3>
-                <div class="code-block">
-                    <div class="code-line" :class="{ 'active': currentStep >= 0 }">
-                        <span class="line-number">1</span>
+            <div class="bg-terminal-card border border-neon-cyan/30 rounded-2xl p-8">
+                <h3 class="text-neon-cyan text-base font-code uppercase tracking-wider mb-4">💻 Code</h3>
+                <div class="bg-terminal-bg border border-neon-cyan/30 rounded-lg p-4 font-code text-xs leading-6 overflow-x-auto max-h-[350px] overflow-y-auto">
+                    <div class="code-line flex gap-4 py-1 transition-all" :class="{ 'active': currentStep >= 0 }">
+                        <span class="text-text-secondary select-none min-w-[2ch] text-right">1</span>
                         <code><span class="identifier">console</span><span class="punctuator">.</span><span class="function">log</span><span class="punctuator">(</span><span class="string">'Start'</span><span class="punctuator">);</span></code>
                     </div>
-                    <div class="code-line" :class="{ 'active': currentStep >= 2 }">
-                        <span class="line-number">2</span>
+                    <div class="code-line flex gap-4 py-1 transition-all" :class="{ 'active': currentStep >= 2 }">
+                        <span class="text-text-secondary select-none min-w-[2ch] text-right">2</span>
                         <code></code>
                     </div>
-                    <div class="code-line" :class="{ 'active': currentStep >= 3 }">
-                        <span class="line-number">3</span>
+                    <div class="code-line flex gap-4 py-1 transition-all" :class="{ 'active': currentStep >= 3 }">
+                        <span class="text-text-secondary select-none min-w-[2ch] text-right">3</span>
                         <code><span class="identifier">setTimeout</span><span class="punctuator">(()</span> <span class="keyword">=></span> <span class="punctuator">{</span></code>
                     </div>
-                    <div class="code-line" :class="{ 'active': currentStep >= 10 }">
-                        <span class="line-number">4</span>
+                    <div class="code-line flex gap-4 py-1 transition-all" :class="{ 'active': currentStep >= 10 }">
+                        <span class="text-text-secondary select-none min-w-[2ch] text-right">4</span>
                         <code>  <span class="identifier">console</span><span class="punctuator">.</span><span class="function">log</span><span class="punctuator">(</span><span class="string">'Timeout'</span><span class="punctuator">);</span></code>
                     </div>
-                    <div class="code-line" :class="{ 'active': currentStep >= 3 }">
-                        <span class="line-number">5</span>
+                    <div class="code-line flex gap-4 py-1 transition-all" :class="{ 'active': currentStep >= 3 }">
+                        <span class="text-text-secondary select-none min-w-[2ch] text-right">5</span>
                         <code><span class="punctuator">},</span> <span class="number">0</span><span class="punctuator">);</span></code>
                     </div>
-                    <div class="code-line" :class="{ 'active': currentStep >= 4 }">
-                        <span class="line-number">6</span>
+                    <div class="code-line flex gap-4 py-1 transition-all" :class="{ 'active': currentStep >= 4 }">
+                        <span class="text-text-secondary select-none min-w-[2ch] text-right">6</span>
                         <code></code>
                     </div>
-                    <div class="code-line" :class="{ 'active': currentStep >= 5 }">
-                        <span class="line-number">7</span>
+                    <div class="code-line flex gap-4 py-1 transition-all" :class="{ 'active': currentStep >= 5 }">
+                        <span class="text-text-secondary select-none min-w-[2ch] text-right">7</span>
                         <code><span class="identifier">Promise</span><span class="punctuator">.</span><span class="function">resolve</span><span class="punctuator">()</span></code>
                     </div>
-                    <div class="code-line" :class="{ 'active': currentStep >= 5 }">
-                        <span class="line-number">8</span>
+                    <div class="code-line flex gap-4 py-1 transition-all" :class="{ 'active': currentStep >= 5 }">
+                        <span class="text-text-secondary select-none min-w-[2ch] text-right">8</span>
                         <code>  <span class="punctuator">.</span><span class="function">then</span><span class="punctuator">(()</span> <span class="keyword">=></span> <span class="identifier">console</span><span class="punctuator">.</span><span class="function">log</span><span class="punctuator">(</span><span class="string">'Promise 1'</span><span class="punctuator">));</span></code>
                     </div>
-                    <div class="code-line" :class="{ 'active': currentStep >= 6 }">
-                        <span class="line-number">9</span>
+                    <div class="code-line flex gap-4 py-1 transition-all" :class="{ 'active': currentStep >= 6 }">
+                        <span class="text-text-secondary select-none min-w-[2ch] text-right">9</span>
                         <code></code>
                     </div>
-                    <div class="code-line" :class="{ 'active': currentStep >= 7 }">
-                        <span class="line-number">10</span>
+                    <div class="code-line flex gap-4 py-1 transition-all" :class="{ 'active': currentStep >= 7 }">
+                        <span class="text-text-secondary select-none min-w-[2ch] text-right">10</span>
                         <code><span class="identifier">console</span><span class="punctuator">.</span><span class="function">log</span><span class="punctuator">(</span><span class="string">'End'</span><span class="punctuator">);</span></code>
                     </div>
                 </div>
             </div>
 
             <!-- Console Output -->
-            <div class="top-card">
-                <h3>🖥️ Console Output</h3>
-                <div class="console-output">
+            <div class="bg-terminal-card border border-neon-cyan/30 rounded-2xl p-8">
+                <h3 class="text-neon-cyan text-base font-code uppercase tracking-wider mb-4">🖥️ Console Output</h3>
+                <div class="bg-terminal-bg border border-neon-cyan/30 rounded-lg p-4 font-code text-xs leading-relaxed max-h-[350px] overflow-y-auto min-h-[100px]">
                     <template x-for="line in consoleOutput" :key="line.id">
-                        <div class="console-line" x-text="line.text"></div>
+                        <div class="console-line py-1 text-text-primary animate-slide-in-left" x-text="line.text"></div>
                     </template>
-                    <div class="console-empty" x-show="consoleOutput.length === 0">
+                    <div class="text-text-secondary italic text-center p-8" x-show="consoleOutput.length === 0">
                         No output yet...
                     </div>
                 </div>
@@ -654,102 +251,102 @@
         </div>
 
         <!-- Controls -->
-        <div class="controls">
-            <button class="btn btn-secondary" @click="reset()" :disabled="currentStep === 0">
+        <div class="flex gap-4 justify-center mb-12 flex-wrap">
+            <button class="bg-terminal-card border-2 border-neon-purple text-neon-purple px-8 py-3 rounded-lg font-code text-sm font-semibold cursor-pointer transition-all duration-300 uppercase tracking-wider hover:bg-neon-purple hover:text-terminal-bg hover:shadow-glow-purple hover:-translate-y-0.5 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-terminal-card disabled:hover:text-neon-purple disabled:hover:translate-y-0" @click="reset()" :disabled="currentStep === 0">
                 ↺ Reset
             </button>
-            <button class="btn" @click="prevStep()" :disabled="currentStep === 0">
+            <button class="bg-terminal-card border-2 border-neon-cyan text-neon-cyan px-8 py-3 rounded-lg font-code text-sm font-semibold cursor-pointer transition-all duration-300 uppercase tracking-wider hover:bg-neon-cyan hover:text-terminal-bg hover:shadow-glow-cyan hover:-translate-y-0.5 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-terminal-card disabled:hover:text-neon-cyan disabled:hover:translate-y-0" @click="prevStep()" :disabled="currentStep === 0">
                 ← Previous
             </button>
-            <button class="btn" @click="nextStep()" :disabled="currentStep >= steps.length - 1">
+            <button class="bg-terminal-card border-2 border-neon-cyan text-neon-cyan px-8 py-3 rounded-lg font-code text-sm font-semibold cursor-pointer transition-all duration-300 uppercase tracking-wider hover:bg-neon-cyan hover:text-terminal-bg hover:shadow-glow-cyan hover:-translate-y-0.5 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-terminal-card disabled:hover:text-neon-cyan disabled:hover:translate-y-0" @click="nextStep()" :disabled="currentStep >= steps.length - 1">
                 Next →
             </button>
-            <button class="btn" @click="autoPlay()" :disabled="isAutoPlaying">
+            <button class="bg-terminal-card border-2 border-neon-cyan text-neon-cyan px-8 py-3 rounded-lg font-code text-sm font-semibold cursor-pointer transition-all duration-300 uppercase tracking-wider hover:bg-neon-cyan hover:text-terminal-bg hover:shadow-glow-cyan hover:-translate-y-0.5 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-terminal-card disabled:hover:text-neon-cyan disabled:hover:translate-y-0" @click="autoPlay()" :disabled="isAutoPlaying">
                 ▶ Auto Play
             </button>
         </div>
 
         <!-- Visualization Container -->
-        <div class="viz-container">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
             <!-- Call Stack -->
-            <div class="viz-section">
-                <h3>📚 Call Stack</h3>
-                <div class="call-stack">
+            <div class="bg-terminal-card border border-neon-cyan/30 rounded-2xl p-8">
+                <h3 class="text-neon-cyan text-base font-code uppercase tracking-wider mb-4">📚 Call Stack</h3>
+                <div class="flex flex-col-reverse gap-4 min-h-[300px] justify-start">
                     <template x-for="item in callStack" :key="item.id">
-                        <div class="stack-item">
-                            <div class="stack-item-content" x-text="item.name"></div>
+                        <div class="stack-item bg-terminal-bg border-2 border-neon-cyan rounded-lg p-4 font-code text-sm text-neon-cyan shadow-glow-cyan animate-slide-in-up relative">
+                            <div class="ml-6" x-text="item.name"></div>
                         </div>
                     </template>
-                    <div class="empty-state" x-show="callStack.length === 0">
+                    <div class="text-text-secondary italic text-center p-8 text-sm" x-show="callStack.length === 0">
                         Empty
                     </div>
                 </div>
             </div>
 
             <!-- Web APIs -->
-            <div class="viz-section">
-                <h3>⚙️ Web APIs</h3>
-                <div class="web-apis">
+            <div class="bg-terminal-card border border-neon-cyan/30 rounded-2xl p-8">
+                <h3 class="text-neon-cyan text-base font-code uppercase tracking-wider mb-4">⚙️ Web APIs</h3>
+                <div class="flex flex-col gap-4 min-h-[300px]">
                     <template x-for="item in webApis" :key="item.id">
-                        <div class="api-item">
+                        <div class="bg-terminal-bg border-2 border-neon-purple rounded-lg p-4 font-code text-sm text-neon-purple shadow-glow-purple animate-slide-in-right flex justify-between items-center">
                             <span x-text="item.name"></span>
-                            <span class="api-timer" x-text="item.timer + 'ms'"></span>
+                            <span class="text-neon-orange font-semibold" x-text="item.timer + 'ms'"></span>
                         </div>
                     </template>
-                    <div class="empty-state" x-show="webApis.length === 0">
+                    <div class="text-text-secondary italic text-center p-8 text-sm" x-show="webApis.length === 0">
                         No pending Web API calls
                     </div>
                 </div>
             </div>
 
             <!-- Event Loop Mechanism -->
-            <div class="viz-section">
-                <h3>🔄 Event Loop</h3>
-                <div class="call-stack">
-                    <div class="empty-state" style="padding: var(--space-md); line-height: 1.6;">
-                        <p style="margin-bottom: var(--space-sm);">The event loop continuously checks:</p>
-                        <p style="color: var(--neon-pink);">1. Is call stack empty?</p>
-                        <p style="color: var(--neon-pink);">2. Process microtasks first</p>
-                        <p style="color: var(--neon-green);">3. Then callbacks</p>
+            <div class="bg-terminal-card border border-neon-cyan/30 rounded-2xl p-8">
+                <h3 class="text-neon-cyan text-base font-code uppercase tracking-wider mb-4">🔄 Event Loop</h3>
+                <div class="flex flex-col gap-4 min-h-[300px] justify-start">
+                    <div class="text-text-secondary italic text-center p-4 leading-relaxed">
+                        <p class="mb-2">The event loop continuously checks:</p>
+                        <p class="text-neon-pink">1. Is call stack empty?</p>
+                        <p class="text-neon-pink">2. Process microtasks first</p>
+                        <p class="text-neon-green">3. Then callbacks</p>
                     </div>
                 </div>
             </div>
 
             <!-- Microtask Queue -->
-            <div class="viz-section">
-                <h3>⚡ Microtask Queue</h3>
-                <div class="queue">
+            <div class="bg-terminal-card border border-neon-cyan/30 rounded-2xl p-8">
+                <h3 class="text-neon-cyan text-base font-code uppercase tracking-wider mb-4">⚡ Microtask Queue</h3>
+                <div class="flex flex-row gap-4 min-h-[150px] items-start flex-wrap content-start">
                     <template x-for="item in microtaskQueue" :key="item.id">
-                        <div class="queue-item microtask-item" x-text="item.name"></div>
+                        <div class="bg-terminal-bg border-2 border-neon-pink rounded-lg px-4 py-2 font-code text-xs text-neon-pink shadow-[0_0_30px_rgba(236,72,153,0.3)] animate-slide-in-left whitespace-nowrap" x-text="item.name"></div>
                     </template>
-                    <div class="empty-state" x-show="microtaskQueue.length === 0">
+                    <div class="text-text-secondary italic text-center p-8 text-sm w-full" x-show="microtaskQueue.length === 0">
                         Empty
                     </div>
                 </div>
             </div>
 
             <!-- Callback Queue -->
-            <div class="viz-section">
-                <h3>📋 Callback Queue</h3>
-                <div class="queue">
+            <div class="bg-terminal-card border border-neon-cyan/30 rounded-2xl p-8">
+                <h3 class="text-neon-cyan text-base font-code uppercase tracking-wider mb-4">📋 Callback Queue</h3>
+                <div class="flex flex-row gap-4 min-h-[150px] items-start flex-wrap content-start">
                     <template x-for="item in callbackQueue" :key="item.id">
-                        <div class="queue-item" x-text="item.name"></div>
+                        <div class="bg-terminal-bg border-2 border-neon-green rounded-lg px-4 py-2 font-code text-xs text-neon-green shadow-glow-green animate-slide-in-left whitespace-nowrap" x-text="item.name"></div>
                     </template>
-                    <div class="empty-state" x-show="callbackQueue.length === 0">
+                    <div class="text-text-secondary italic text-center p-8 text-sm w-full" x-show="callbackQueue.length === 0">
                         Empty
                     </div>
                 </div>
             </div>
 
             <!-- Execution Order Summary -->
-            <div class="viz-section">
-                <h3>📊 Execution Order</h3>
-                <div class="call-stack">
-                    <div class="empty-state" style="padding: var(--space-md); line-height: 1.6; text-align: left;">
-                        <p style="color: var(--neon-cyan); margin-bottom: var(--space-sm);">Priority:</p>
-                        <p style="color: var(--neon-purple);">1️⃣ Synchronous code</p>
-                        <p style="color: var(--neon-pink);">2️⃣ Microtasks (Promises)</p>
-                        <p style="color: var(--neon-green);">3️⃣ Macrotasks (setTimeout)</p>
+            <div class="bg-terminal-card border border-neon-cyan/30 rounded-2xl p-8">
+                <h3 class="text-neon-cyan text-base font-code uppercase tracking-wider mb-4">📊 Execution Order</h3>
+                <div class="flex flex-col gap-4 min-h-[150px] justify-start">
+                    <div class="text-text-secondary italic p-4 leading-relaxed text-left">
+                        <p class="text-neon-cyan mb-2">Priority:</p>
+                        <p class="text-neon-purple">1️⃣ Synchronous code</p>
+                        <p class="text-neon-pink">2️⃣ Microtasks (Promises)</p>
+                        <p class="text-neon-green">3️⃣ Macrotasks (setTimeout)</p>
                     </div>
                 </div>
             </div>
