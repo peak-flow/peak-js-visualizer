@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Loop | JavaScript Visualized</title>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===== CSS VARIABLES ===== */
+        :root {
+            /* Colors - Terminal Neon Palette */
+            --terminal-bg: #0d1117;
+            --terminal-dark: #161b22;
+            --terminal-card: #1c2128;
+
+            --neon-cyan: #06b6d4;
+            --neon-cyan-bright: #22d3ee;
+            --neon-green: #10b981;
+            --neon-purple: #a855f7;
+            --neon-orange: #f97316;
+            --neon-red: #ef4444;
+            --neon-pink: #ec4899;
+
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+
+            /* Typography */
+            --font-heading: 'Fira Code', 'JetBrains Mono', monospace;
+            --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --font-code: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+
+            /* Spacing Scale */
+            --space-unit: 8px;
+            --space-xs: calc(var(--space-unit) * 1);   /* 8px */
+            --space-sm: calc(var(--space-unit) * 2);   /* 16px */
+            --space-md: calc(var(--space-unit) * 3);   /* 24px */
+            --space-lg: calc(var(--space-unit) * 4);   /* 32px */
+            --space-xl: calc(var(--space-unit) * 6);   /* 48px */
+            --space-2xl: calc(var(--space-unit) * 8);  /* 64px */
+
+            /* Transitions */
+            --transition-fast: 150ms ease;
+            --transition-base: 300ms cubic-bezier(0.16, 1, 0.3, 1);
+            --transition-slow: 600ms cubic-bezier(0.16, 1, 0.3, 1);
+
+            /* Shadows */
+            --shadow-glow-cyan: 0 0 30px rgba(6, 182, 212, 0.3);
+            --shadow-glow-green: 0 0 30px rgba(16, 185, 129, 0.3);
+            --shadow-glow-purple: 0 0 30px rgba(168, 85, 247, 0.3);
+
+            /* Border Radius */
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+            --radius-full: 9999px;
+        }
+
+        /* ===== BASE STYLES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--terminal-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+        }
+
+        /* Background Gradient Layer */
+        .background-gradient {
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 20% 50%, rgba(6, 182, 212, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 50%, rgba(16, 185, 129, 0.15) 0%, transparent 50%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Typography */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: var(--font-heading);
+            line-height: 1.2;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        h1 { font-size: 2.5rem; }
+        h2 { font-size: 2rem; }
+        h3 { font-size: 1.5rem; }
+        h4 { font-size: 1.25rem; }
+
+        code {
+            font-family: var(--font-code);
+            font-size: 0.9em;
+            background: var(--terminal-dark);
+            padding: 0.2em 0.4em;
+            border-radius: var(--radius-sm);
+            color: var(--neon-cyan);
+        }
+
+        /* ===== LAYOUT ===== */
+        .main-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: var(--space-2xl) var(--space-lg);
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            text-align: center;
+            margin-bottom: var(--space-2xl);
+        }
+
+        .header h1 {
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: var(--space-sm);
+            text-shadow: 0 0 40px rgba(6, 182, 212, 0.5);
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* ===== CODE BLOCK ===== */
+        .code-block {
+            background: var(--terminal-bg);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+            font-family: var(--font-code);
+            font-size: 0.85rem;
+            line-height: 1.6;
+            overflow-x: auto;
+            margin-bottom: var(--space-xl);
+        }
+
+        .code-line {
+            display: flex;
+            gap: var(--space-md);
+            padding: 0.25rem 0;
+            transition: var(--transition-fast);
+        }
+
+        .code-line.active {
+            background: rgba(6, 182, 212, 0.1);
+            border-left: 3px solid var(--neon-cyan);
+            padding-left: var(--space-sm);
+            margin-left: -3px;
+        }
+
+        .line-number {
+            color: var(--text-secondary);
+            user-select: none;
+            min-width: 2ch;
+            text-align: right;
+        }
+
+        /* Syntax Highlighting */
+        .keyword { color: var(--neon-purple); }
+        .string { color: var(--neon-green); }
+        .identifier { color: var(--neon-cyan); }
+        .punctuator { color: var(--text-secondary); }
+        .comment { color: var(--text-secondary); font-style: italic; }
+        .number { color: var(--neon-orange); }
+        .function { color: var(--neon-pink); }
+
+        /* ===== VISUALIZATION AREA ===== */
+        .viz-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-xl);
+            margin-bottom: var(--space-xl);
+        }
+
+        .viz-section {
+            background: var(--terminal-card);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            border-radius: var(--radius-xl);
+            padding: var(--space-lg);
+        }
+
+        .viz-section h3 {
+            color: var(--neon-cyan);
+            margin-bottom: var(--space-md);
+            font-size: 1.25rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* ===== CALL STACK ===== */
+        .call-stack {
+            display: flex;
+            flex-direction: column-reverse;
+            gap: var(--space-sm);
+            min-height: 300px;
+            justify-content: flex-start;
+        }
+
+        .stack-item {
+            background: var(--terminal-bg);
+            border: 2px solid var(--neon-cyan);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+            font-family: var(--font-code);
+            font-size: 0.9rem;
+            color: var(--neon-cyan);
+            box-shadow: var(--shadow-glow-cyan);
+            animation: slideInUp 0.3s ease;
+            position: relative;
+        }
+
+        .stack-item::before {
+            content: '▶';
+            position: absolute;
+            left: var(--space-sm);
+            color: var(--neon-green);
+        }
+
+        .stack-item-content {
+            margin-left: var(--space-md);
+        }
+
+        /* ===== WEB APIs ===== */
+        .web-apis {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+            min-height: 300px;
+        }
+
+        .api-item {
+            background: var(--terminal-bg);
+            border: 2px solid var(--neon-purple);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+            font-family: var(--font-code);
+            font-size: 0.9rem;
+            color: var(--neon-purple);
+            box-shadow: var(--shadow-glow-purple);
+            animation: slideInRight 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .api-timer {
+            color: var(--neon-orange);
+            font-weight: 600;
+        }
+
+        /* ===== QUEUES ===== */
+        .queue-container {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-xl);
+        }
+
+        .queue {
+            display: flex;
+            flex-direction: row;
+            gap: var(--space-sm);
+            min-height: 120px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .queue-item {
+            background: var(--terminal-bg);
+            border: 2px solid var(--neon-green);
+            border-radius: var(--radius-md);
+            padding: var(--space-sm) var(--space-md);
+            font-family: var(--font-code);
+            font-size: 0.85rem;
+            color: var(--neon-green);
+            box-shadow: var(--shadow-glow-green);
+            animation: slideInLeft 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .microtask-item {
+            border-color: var(--neon-pink);
+            color: var(--neon-pink);
+            box-shadow: 0 0 30px rgba(236, 72, 153, 0.3);
+        }
+
+        /* ===== EVENT LOOP INDICATOR ===== */
+        .event-loop-indicator {
+            position: fixed;
+            top: var(--space-xl);
+            right: var(--space-xl);
+            background: var(--terminal-card);
+            border: 2px solid var(--neon-cyan);
+            border-radius: var(--radius-lg);
+            padding: var(--space-md);
+            box-shadow: var(--shadow-glow-cyan);
+            z-index: 100;
+        }
+
+        .loop-status {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            font-family: var(--font-code);
+            font-size: 0.9rem;
+        }
+
+        .loop-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: var(--radius-full);
+            background: var(--neon-green);
+            box-shadow: 0 0 20px var(--neon-green);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        /* ===== CONTROLS ===== */
+        .controls {
+            display: flex;
+            gap: var(--space-md);
+            justify-content: center;
+            margin-bottom: var(--space-xl);
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: var(--terminal-card);
+            border: 2px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            padding: 0.75rem 2rem;
+            border-radius: var(--radius-md);
+            font-family: var(--font-heading);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-base);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--neon-cyan);
+            color: var(--terminal-bg);
+            box-shadow: var(--shadow-glow-cyan);
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            border-color: var(--neon-purple);
+            color: var(--neon-purple);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--neon-purple);
+            color: var(--terminal-bg);
+            box-shadow: var(--shadow-glow-purple);
+        }
+
+        /* ===== STEP DESCRIPTION ===== */
+        .step-description {
+            background: var(--terminal-card);
+            border-left: 4px solid var(--neon-cyan);
+            border-radius: var(--radius-md);
+            padding: var(--space-lg);
+            margin-bottom: var(--space-xl);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .step-description h4 {
+            color: var(--neon-cyan);
+            margin-bottom: var(--space-sm);
+        }
+
+        .step-description p {
+            color: var(--text-secondary);
+        }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 0.6;
+                box-shadow: 0 0 20px var(--neon-green);
+            }
+            50% {
+                opacity: 1;
+                box-shadow: 0 0 40px var(--neon-green);
+            }
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                box-shadow: 0 0 30px rgba(6, 182, 212, 0.5),
+                            0 0 60px rgba(34, 211, 238, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 60px rgba(6, 182, 212, 0.8),
+                            0 0 100px rgba(34, 211, 238, 0.5);
+            }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1024px) {
+            .viz-container {
+                grid-template-columns: 1fr;
+            }
+
+            .queue-container {
+                grid-template-columns: 1fr;
+            }
+
+            .event-loop-indicator {
+                position: static;
+                margin-bottom: var(--space-xl);
+                width: fit-content;
+                margin-left: auto;
+                margin-right: auto;
+            }
+        }
+
+        @media (max-width: 640px) {
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.5rem; }
+            h3 { font-size: 1.25rem; }
+
+            .main-container {
+                padding: var(--space-lg) var(--space-md);
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        /* ===== EMPTY STATE ===== */
+        .empty-state {
+            color: var(--text-secondary);
+            font-style: italic;
+            text-align: center;
+            padding: var(--space-lg);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="background-gradient"></div>
+
+    <div class="main-container" x-data="eventLoopApp()">
+        <!-- Header -->
+        <div class="header">
+            <h1>⚡ JavaScript Event Loop</h1>
+            <p>Understanding how JavaScript handles asynchronous operations through the event loop mechanism</p>
+        </div>
+
+        <!-- Event Loop Indicator -->
+        <div class="event-loop-indicator">
+            <div class="loop-status">
+                <div class="loop-dot" x-show="isRunning"></div>
+                <span x-text="'Step ' + (currentStep + 1) + ' of ' + steps.length"></span>
+            </div>
+        </div>
+
+        <!-- Code Block -->
+        <div class="code-block">
+            <div class="code-line" :class="{ 'active': currentStep >= 0 }">
+                <span class="line-number">1</span>
+                <code><span class="identifier">console</span><span class="punctuator">.</span><span class="function">log</span><span class="punctuator">(</span><span class="string">'Start'</span><span class="punctuator">);</span></code>
+            </div>
+            <div class="code-line" :class="{ 'active': currentStep >= 2 }">
+                <span class="line-number">2</span>
+                <code></code>
+            </div>
+            <div class="code-line" :class="{ 'active': currentStep >= 3 }">
+                <span class="line-number">3</span>
+                <code><span class="identifier">setTimeout</span><span class="punctuator">(()</span> <span class="keyword">=></span> <span class="punctuator">{</span></code>
+            </div>
+            <div class="code-line" :class="{ 'active': currentStep >= 10 }">
+                <span class="line-number">4</span>
+                <code>  <span class="identifier">console</span><span class="punctuator">.</span><span class="function">log</span><span class="punctuator">(</span><span class="string">'Timeout'</span><span class="punctuator">);</span></code>
+            </div>
+            <div class="code-line" :class="{ 'active': currentStep >= 3 }">
+                <span class="line-number">5</span>
+                <code><span class="punctuator">},</span> <span class="number">0</span><span class="punctuator">);</span></code>
+            </div>
+            <div class="code-line" :class="{ 'active': currentStep >= 4 }">
+                <span class="line-number">6</span>
+                <code></code>
+            </div>
+            <div class="code-line" :class="{ 'active': currentStep >= 5 }">
+                <span class="line-number">7</span>
+                <code><span class="identifier">Promise</span><span class="punctuator">.</span><span class="function">resolve</span><span class="punctuator">()</span></code>
+            </div>
+            <div class="code-line" :class="{ 'active': currentStep >= 5 }">
+                <span class="line-number">8</span>
+                <code>  <span class="punctuator">.</span><span class="function">then</span><span class="punctuator">(()</span> <span class="keyword">=></span> <span class="identifier">console</span><span class="punctuator">.</span><span class="function">log</span><span class="punctuator">(</span><span class="string">'Promise 1'</span><span class="punctuator">));</span></code>
+            </div>
+            <div class="code-line" :class="{ 'active': currentStep >= 6 }">
+                <span class="line-number">9</span>
+                <code></code>
+            </div>
+            <div class="code-line" :class="{ 'active': currentStep >= 7 }">
+                <span class="line-number">10</span>
+                <code><span class="identifier">console</span><span class="punctuator">.</span><span class="function">log</span><span class="punctuator">(</span><span class="string">'End'</span><span class="punctuator">);</span></code>
+            </div>
+        </div>
+
+        <!-- Step Description -->
+        <div class="step-description" x-show="currentStep >= 0">
+            <h4 x-text="steps[currentStep]?.title"></h4>
+            <p x-text="steps[currentStep]?.description"></p>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button class="btn btn-secondary" @click="reset()" :disabled="currentStep === 0">
+                ↺ Reset
+            </button>
+            <button class="btn" @click="prevStep()" :disabled="currentStep === 0">
+                ← Previous
+            </button>
+            <button class="btn" @click="nextStep()" :disabled="currentStep >= steps.length - 1">
+                Next →
+            </button>
+            <button class="btn" @click="autoPlay()" :disabled="isAutoPlaying">
+                ▶ Auto Play
+            </button>
+        </div>
+
+        <!-- Visualization Container -->
+        <div class="viz-container">
+            <!-- Call Stack -->
+            <div class="viz-section">
+                <h3>📚 Call Stack</h3>
+                <div class="call-stack">
+                    <template x-for="item in callStack" :key="item.id">
+                        <div class="stack-item">
+                            <div class="stack-item-content" x-text="item.name"></div>
+                        </div>
+                    </template>
+                    <div class="empty-state" x-show="callStack.length === 0">
+                        Empty
+                    </div>
+                </div>
+            </div>
+
+            <!-- Web APIs -->
+            <div class="viz-section">
+                <h3>⚙️ Web APIs</h3>
+                <div class="web-apis">
+                    <template x-for="item in webApis" :key="item.id">
+                        <div class="api-item">
+                            <span x-text="item.name"></span>
+                            <span class="api-timer" x-text="item.timer + 'ms'"></span>
+                        </div>
+                    </template>
+                    <div class="empty-state" x-show="webApis.length === 0">
+                        No pending Web API calls
+                    </div>
+                </div>
+            </div>
+
+            <!-- Queues -->
+            <div class="queue-container">
+                <!-- Microtask Queue -->
+                <div class="viz-section">
+                    <h3>⚡ Microtask Queue</h3>
+                    <div class="queue">
+                        <template x-for="item in microtaskQueue" :key="item.id">
+                            <div class="queue-item microtask-item" x-text="item.name"></div>
+                        </template>
+                        <div class="empty-state" x-show="microtaskQueue.length === 0">
+                            Empty
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Callback Queue -->
+                <div class="viz-section">
+                    <h3>📋 Callback Queue</h3>
+                    <div class="queue">
+                        <template x-for="item in callbackQueue" :key="item.id">
+                            <div class="queue-item" x-text="item.name"></div>
+                        </template>
+                        <div class="empty-state" x-show="callbackQueue.length === 0">
+                            Empty
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function eventLoopApp() {
+            return {
+                currentStep: 0,
+                isRunning: true,
+                isAutoPlaying: false,
+                callStack: [],
+                webApis: [],
+                microtaskQueue: [],
+                callbackQueue: [],
+                itemId: 0,
+
+                steps: [
+                    {
+                        title: 'Step 1: Script Execution Begins',
+                        description: 'The JavaScript engine starts executing the script. The global execution context is pushed onto the call stack.',
+                        execute() {
+                            this.callStack.push({ id: this.itemId++, name: 'main()' });
+                        }
+                    },
+                    {
+                        title: 'Step 2: First console.log',
+                        description: 'console.log("Start") is executed synchronously. This prints "Start" to the console.',
+                        execute() {
+                            // Synchronous operation - no stack change needed
+                        }
+                    },
+                    {
+                        title: 'Step 3: Line break',
+                        description: 'Moving to the next line of code.',
+                        execute() {
+                            // No operation
+                        }
+                    },
+                    {
+                        title: 'Step 4: setTimeout is called',
+                        description: 'setTimeout is a Web API. The callback is registered with the browser timer API, not executed immediately. Even with 0ms delay, it goes to the Web APIs.',
+                        execute() {
+                            this.webApis.push({ id: this.itemId++, name: 'setTimeout callback', timer: 0 });
+                        }
+                    },
+                    {
+                        title: 'Step 5: Line break',
+                        description: 'Moving to the next line of code.',
+                        execute() {
+                            // No operation
+                        }
+                    },
+                    {
+                        title: 'Step 6: Promise.resolve() is called',
+                        description: 'Promise.resolve() creates a resolved promise. The .then() callback is immediately added to the Microtask Queue.',
+                        execute() {
+                            this.microtaskQueue.push({ id: this.itemId++, name: 'Promise 1' });
+                        }
+                    },
+                    {
+                        title: 'Step 7: Line break',
+                        description: 'Moving to the next line of code.',
+                        execute() {
+                            // No operation
+                        }
+                    },
+                    {
+                        title: 'Step 8: Second console.log',
+                        description: 'console.log("End") is executed synchronously. This prints "End" to the console.',
+                        execute() {
+                            // Synchronous operation
+                        }
+                    },
+                    {
+                        title: 'Step 9: Main script completes',
+                        description: 'The main script execution is complete. The call stack is now empty. The event loop can now check the queues.',
+                        execute() {
+                            this.callStack = [];
+                        }
+                    },
+                    {
+                        title: 'Step 10: Event Loop checks Microtask Queue',
+                        description: 'Before checking the Callback Queue, the event loop ALWAYS processes ALL microtasks first. Promise callbacks have priority!',
+                        execute() {
+                            const microtask = this.microtaskQueue.shift();
+                            if (microtask) {
+                                this.callStack.push({ id: this.itemId++, name: microtask.name });
+                            }
+                        }
+                    },
+                    {
+                        title: 'Step 11: Execute Promise callback',
+                        description: 'The Promise callback executes, printing "Promise 1". The microtask queue is now empty.',
+                        execute() {
+                            this.callStack = [];
+                        }
+                    },
+                    {
+                        title: 'Step 12: setTimeout timer completes',
+                        description: 'The setTimeout timer (even at 0ms) has completed. Its callback moves from Web APIs to the Callback Queue.',
+                        execute() {
+                            this.webApis = [];
+                            this.callbackQueue.push({ id: this.itemId++, name: 'setTimeout callback' });
+                        }
+                    },
+                    {
+                        title: 'Step 13: Event Loop checks Callback Queue',
+                        description: 'With the microtask queue empty and call stack empty, the event loop moves the callback from the Callback Queue to the Call Stack.',
+                        execute() {
+                            const callback = this.callbackQueue.shift();
+                            if (callback) {
+                                this.callStack.push({ id: this.itemId++, name: callback.name });
+                            }
+                        }
+                    },
+                    {
+                        title: 'Step 14: Execute setTimeout callback',
+                        description: 'The setTimeout callback executes, printing "Timeout". All code has now been executed!',
+                        execute() {
+                            this.callStack = [];
+                        }
+                    },
+                    {
+                        title: 'Final Output Order',
+                        description: 'Console output: "Start" → "End" → "Promise 1" → "Timeout". Microtasks (Promises) always run before macrotasks (setTimeout)!',
+                        execute() {
+                            // Final state
+                        }
+                    }
+                ],
+
+                init() {
+                    this.executeStep();
+                },
+
+                executeStep() {
+                    if (this.steps[this.currentStep] && this.steps[this.currentStep].execute) {
+                        this.steps[this.currentStep].execute.call(this);
+                    }
+                },
+
+                async nextStep() {
+                    if (this.currentStep < this.steps.length - 1) {
+                        this.currentStep++;
+                        this.executeStep();
+                        await this.delay(300);
+                    }
+                },
+
+                async prevStep() {
+                    if (this.currentStep > 0) {
+                        this.reset();
+                        for (let i = 0; i < this.currentStep; i++) {
+                            await this.delay(100);
+                            await this.nextStep();
+                        }
+                        this.currentStep--;
+                    }
+                },
+
+                reset() {
+                    this.currentStep = 0;
+                    this.callStack = [];
+                    this.webApis = [];
+                    this.microtaskQueue = [];
+                    this.callbackQueue = [];
+                    this.itemId = 0;
+                    this.isAutoPlaying = false;
+                    this.executeStep();
+                },
+
+                async autoPlay() {
+                    this.isAutoPlaying = true;
+                    while (this.currentStep < this.steps.length - 1 && this.isAutoPlaying) {
+                        await this.delay(1500);
+                        await this.nextStep();
+                    }
+                    this.isAutoPlaying = false;
+                },
+
+                delay(ms) {
+                    return new Promise(resolve => setTimeout(resolve, ms));
+                }
+            };
+        }
+    </script>
+</body>
+</html>
