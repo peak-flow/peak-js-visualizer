@@ -158,6 +158,50 @@
                 box-shadow: 0 0 40px #10b981;
             }
         }
+
+        /* ===== GRADIENT BORDERS ===== */
+        .gradient-border {
+            position: relative;
+            background: var(--terminal-card, #1c2128);
+            background-clip: padding-box;
+        }
+
+        .gradient-border::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            background: var(--gradient);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: 0.3;
+            transition: opacity 0.3s ease, padding 0.3s ease;
+        }
+
+        .gradient-border.updated::before {
+            padding: 3px;
+            opacity: 1;
+        }
+
+        /* Gradient variants */
+        .gradient-1 { --gradient: linear-gradient(135deg, #06b6d4, #ec4899); }
+        .gradient-2 { --gradient: linear-gradient(135deg, #a855f7, #22d3ee); }
+        .gradient-3 { --gradient: linear-gradient(135deg, #10b981, #f97316); }
+        .gradient-4 { --gradient: linear-gradient(135deg, #ec4899, #a855f7); }
+        .gradient-5 { --gradient: linear-gradient(135deg, #22d3ee, #10b981); }
+        .gradient-6 { --gradient: linear-gradient(135deg, #f97316, #06b6d4); }
+
+        /* Card update glow effect */
+        .card-glow {
+            transition: box-shadow 1.5s ease, transform 0.3s ease;
+        }
+
+        .card-glow.updated {
+            box-shadow: 0 0 60px rgba(6, 182, 212, 0.6), 0 0 100px rgba(236, 72, 153, 0.4);
+            transform: scale(1.02);
+        }
     </style>
 </head>
 <body class="bg-terminal-bg text-text-primary font-body leading-relaxed antialiased overflow-x-hidden">
@@ -181,7 +225,7 @@
         <!-- Top Section: Step Description, Code, Console -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
             <!-- Step Description -->
-            <div class="bg-terminal-card border border-active/30 rounded-2xl p-8">
+            <div class="gradient-border gradient-1 card-glow rounded-2xl p-8" :class="{ 'updated': currentStep >= 0 }">
                 <h3 class="text-active text-base font-code uppercase tracking-wider mb-4">📖 Current Step</h3>
                 <div class="animate-fade-in" x-show="currentStep >= 0">
                     <h4 class="text-active mb-2 text-sm font-semibold" x-text="steps[currentStep]?.title"></h4>
@@ -190,7 +234,7 @@
             </div>
 
             <!-- Code Block -->
-            <div class="bg-terminal-card border border-active/30 rounded-2xl p-8">
+            <div class="gradient-border gradient-2 card-glow rounded-2xl p-8">
                 <h3 class="text-active text-base font-code uppercase tracking-wider mb-4">💻 Code</h3>
                 <div class="bg-terminal-bg border border-active/30 rounded-lg p-4 font-code text-xs leading-6 overflow-x-auto max-h-[350px] overflow-y-auto">
                     <div class="code-line flex gap-4 py-1 transition-all" :class="{ 'active': currentStep >= 0 }">
@@ -237,7 +281,7 @@
             </div>
 
             <!-- Console Output -->
-            <div class="bg-terminal-card border border-active/30 rounded-2xl p-8">
+            <div class="gradient-border gradient-3 card-glow rounded-2xl p-8" :class="{ 'updated': isCardUpdated('console') }">
                 <h3 class="text-active text-base font-code uppercase tracking-wider mb-4">🖥️ Console Output</h3>
                 <div class="bg-terminal-bg border border-active/30 rounded-lg p-4 font-code text-xs leading-relaxed max-h-[350px] overflow-y-auto min-h-[100px]">
                     <template x-for="line in consoleOutput" :key="line.id">
@@ -269,7 +313,7 @@
         <!-- Visualization Container -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
             <!-- Call Stack -->
-            <div class="bg-terminal-card border border-active/30 rounded-2xl p-8">
+            <div class="gradient-border gradient-1 card-glow rounded-2xl p-8" :class="{ 'updated': isCardUpdated('callstack') }">
                 <h3 class="text-active text-base font-code uppercase tracking-wider mb-4">📚 Call Stack</h3>
                 <div class="flex flex-col-reverse gap-4 min-h-[300px] justify-start">
                     <template x-for="item in callStack" :key="item.id">
@@ -284,7 +328,7 @@
             </div>
 
             <!-- Web APIs -->
-            <div class="bg-terminal-card border border-active/30 rounded-2xl p-8">
+            <div class="gradient-border gradient-2 card-glow rounded-2xl p-8" :class="{ 'updated': isCardUpdated('webapis') }">
                 <h3 class="text-active text-base font-code uppercase tracking-wider mb-4">⚙️ Web APIs</h3>
                 <div class="flex flex-col gap-4 min-h-[300px]">
                     <template x-for="item in webApis" :key="item.id">
@@ -300,7 +344,7 @@
             </div>
 
             <!-- Event Loop Mechanism -->
-            <div class="bg-terminal-card border border-active/30 rounded-2xl p-8">
+            <div class="gradient-border gradient-3 card-glow rounded-2xl p-8">
                 <h3 class="text-active text-base font-code uppercase tracking-wider mb-4">🔄 Event Loop</h3>
                 <div class="flex flex-col gap-4 min-h-[300px] justify-start">
                     <div class="text-text-secondary italic text-center p-4 leading-relaxed">
@@ -313,7 +357,7 @@
             </div>
 
             <!-- Microtask Queue -->
-            <div class="bg-terminal-card border border-active/30 rounded-2xl p-8">
+            <div class="gradient-border gradient-4 card-glow rounded-2xl p-8" :class="{ 'updated': isCardUpdated('microtask') }">
                 <h3 class="text-active text-base font-code uppercase tracking-wider mb-4">⚡ Microtask Queue</h3>
                 <div class="flex flex-row gap-4 min-h-[150px] items-start flex-wrap content-start">
                     <template x-for="item in microtaskQueue" :key="item.id">
@@ -326,7 +370,7 @@
             </div>
 
             <!-- Callback Queue -->
-            <div class="bg-terminal-card border border-active/30 rounded-2xl p-8">
+            <div class="gradient-border gradient-5 card-glow rounded-2xl p-8" :class="{ 'updated': isCardUpdated('callback') }">
                 <h3 class="text-active text-base font-code uppercase tracking-wider mb-4">📋 Callback Queue</h3>
                 <div class="flex flex-row gap-4 min-h-[150px] items-start flex-wrap content-start">
                     <template x-for="item in callbackQueue" :key="item.id">
@@ -339,7 +383,7 @@
             </div>
 
             <!-- Execution Order Summary -->
-            <div class="bg-terminal-card border border-active/30 rounded-2xl p-8">
+            <div class="gradient-border gradient-6 card-glow rounded-2xl p-8">
                 <h3 class="text-active text-base font-code uppercase tracking-wider mb-4">📊 Execution Order</h3>
                 <div class="flex flex-col gap-4 min-h-[150px] justify-start">
                     <div class="text-text-secondary italic p-4 leading-relaxed text-left">
@@ -366,6 +410,7 @@
                 consoleOutput: [],
                 itemId: 0,
                 consoleId: 0,
+                updatedCards: new Set(),
 
                 steps: [
                     {
@@ -496,10 +541,32 @@
 
                 async nextStep() {
                     if (this.currentStep < this.steps.length - 1) {
+                        // Clear updated cards from previous step
+                        this.updatedCards.clear();
+
+                        // Track which cards have data before step
+                        const prevCallStack = this.callStack.length;
+                        const prevWebApis = this.webApis.length;
+                        const prevMicrotask = this.microtaskQueue.length;
+                        const prevCallback = this.callbackQueue.length;
+                        const prevConsole = this.consoleOutput.length;
+
                         this.currentStep++;
                         this.executeStep();
+
+                        // Mark cards that changed
+                        if (this.callStack.length !== prevCallStack) this.updatedCards.add('callstack');
+                        if (this.webApis.length !== prevWebApis) this.updatedCards.add('webapis');
+                        if (this.microtaskQueue.length !== prevMicrotask) this.updatedCards.add('microtask');
+                        if (this.callbackQueue.length !== prevCallback) this.updatedCards.add('callback');
+                        if (this.consoleOutput.length !== prevConsole) this.updatedCards.add('console');
+
                         await this.delay(300);
                     }
+                },
+
+                isCardUpdated(cardName) {
+                    return this.updatedCards.has(cardName);
                 },
 
                 async prevStep() {
