@@ -141,6 +141,29 @@
             margin: 0 auto;
         }
 
+        /* ===== TOP SECTION (3 COLUMNS) ===== */
+        .top-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: var(--space-lg);
+            margin-bottom: var(--space-xl);
+        }
+
+        .top-card {
+            background: var(--terminal-card);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            border-radius: var(--radius-xl);
+            padding: var(--space-lg);
+        }
+
+        .top-card h3 {
+            color: var(--neon-cyan);
+            margin-bottom: var(--space-md);
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
         /* ===== CODE BLOCK ===== */
         .code-block {
             background: var(--terminal-bg);
@@ -148,10 +171,11 @@
             border-radius: var(--radius-md);
             padding: var(--space-md);
             font-family: var(--font-code);
-            font-size: 0.85rem;
-            line-height: 1.6;
+            font-size: 0.75rem;
+            line-height: 1.5;
             overflow-x: auto;
-            margin-bottom: var(--space-xl);
+            max-height: 350px;
+            overflow-y: auto;
         }
 
         .code-line {
@@ -187,8 +211,8 @@
         /* ===== VISUALIZATION AREA ===== */
         .viz-container {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: var(--space-xl);
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: var(--space-lg);
             margin-bottom: var(--space-xl);
         }
 
@@ -202,7 +226,7 @@
         .viz-section h3 {
             color: var(--neon-cyan);
             margin-bottom: var(--space-md);
-            font-size: 1.25rem;
+            font-size: 1rem;
             text-transform: uppercase;
             letter-spacing: 0.05em;
         }
@@ -269,20 +293,14 @@
         }
 
         /* ===== QUEUES ===== */
-        .queue-container {
-            grid-column: 1 / -1;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: var(--space-xl);
-        }
-
         .queue {
             display: flex;
             flex-direction: row;
             gap: var(--space-sm);
-            min-height: 120px;
-            align-items: center;
+            min-height: 150px;
+            align-items: flex-start;
             flex-wrap: wrap;
+            align-content: flex-start;
         }
 
         .queue-item {
@@ -383,21 +401,52 @@
 
         /* ===== STEP DESCRIPTION ===== */
         .step-description {
-            background: var(--terminal-card);
-            border-left: 4px solid var(--neon-cyan);
-            border-radius: var(--radius-md);
-            padding: var(--space-lg);
-            margin-bottom: var(--space-xl);
             animation: fadeIn 0.5s ease;
         }
 
         .step-description h4 {
             color: var(--neon-cyan);
             margin-bottom: var(--space-sm);
+            font-size: 0.95rem;
         }
 
         .step-description p {
             color: var(--text-secondary);
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        /* ===== CONSOLE OUTPUT ===== */
+        .console-output {
+            background: var(--terminal-bg);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+            font-family: var(--font-code);
+            font-size: 0.8rem;
+            line-height: 1.6;
+            max-height: 350px;
+            overflow-y: auto;
+            min-height: 100px;
+        }
+
+        .console-line {
+            padding: 0.25rem 0;
+            color: var(--text-primary);
+            animation: slideInLeft 0.3s ease;
+        }
+
+        .console-line::before {
+            content: '> ';
+            color: var(--neon-green);
+            margin-right: 0.5rem;
+        }
+
+        .console-empty {
+            color: var(--text-secondary);
+            font-style: italic;
+            text-align: center;
+            padding: var(--space-lg);
         }
 
         /* ===== ANIMATIONS ===== */
@@ -462,13 +511,13 @@
         }
 
         /* ===== RESPONSIVE ===== */
-        @media (max-width: 1024px) {
-            .viz-container {
+        @media (max-width: 1200px) {
+            .top-section {
                 grid-template-columns: 1fr;
             }
 
-            .queue-container {
-                grid-template-columns: 1fr;
+            .viz-container {
+                grid-template-columns: 1fr 1fr;
             }
 
             .event-loop-indicator {
@@ -477,6 +526,12 @@
                 width: fit-content;
                 margin-left: auto;
                 margin-right: auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .viz-container {
+                grid-template-columns: 1fr;
             }
         }
 
@@ -526,54 +581,76 @@
             </div>
         </div>
 
-        <!-- Code Block -->
-        <div class="code-block">
-            <div class="code-line" :class="{ 'active': currentStep >= 0 }">
-                <span class="line-number">1</span>
-                <code><span class="identifier">console</span><span class="punctuator">.</span><span class="function">log</span><span class="punctuator">(</span><span class="string">'Start'</span><span class="punctuator">);</span></code>
+        <!-- Top Section: Step Description, Code, Console -->
+        <div class="top-section">
+            <!-- Step Description -->
+            <div class="top-card">
+                <h3>📖 Current Step</h3>
+                <div class="step-description" x-show="currentStep >= 0">
+                    <h4 x-text="steps[currentStep]?.title"></h4>
+                    <p x-text="steps[currentStep]?.description"></p>
+                </div>
             </div>
-            <div class="code-line" :class="{ 'active': currentStep >= 2 }">
-                <span class="line-number">2</span>
-                <code></code>
-            </div>
-            <div class="code-line" :class="{ 'active': currentStep >= 3 }">
-                <span class="line-number">3</span>
-                <code><span class="identifier">setTimeout</span><span class="punctuator">(()</span> <span class="keyword">=></span> <span class="punctuator">{</span></code>
-            </div>
-            <div class="code-line" :class="{ 'active': currentStep >= 10 }">
-                <span class="line-number">4</span>
-                <code>  <span class="identifier">console</span><span class="punctuator">.</span><span class="function">log</span><span class="punctuator">(</span><span class="string">'Timeout'</span><span class="punctuator">);</span></code>
-            </div>
-            <div class="code-line" :class="{ 'active': currentStep >= 3 }">
-                <span class="line-number">5</span>
-                <code><span class="punctuator">},</span> <span class="number">0</span><span class="punctuator">);</span></code>
-            </div>
-            <div class="code-line" :class="{ 'active': currentStep >= 4 }">
-                <span class="line-number">6</span>
-                <code></code>
-            </div>
-            <div class="code-line" :class="{ 'active': currentStep >= 5 }">
-                <span class="line-number">7</span>
-                <code><span class="identifier">Promise</span><span class="punctuator">.</span><span class="function">resolve</span><span class="punctuator">()</span></code>
-            </div>
-            <div class="code-line" :class="{ 'active': currentStep >= 5 }">
-                <span class="line-number">8</span>
-                <code>  <span class="punctuator">.</span><span class="function">then</span><span class="punctuator">(()</span> <span class="keyword">=></span> <span class="identifier">console</span><span class="punctuator">.</span><span class="function">log</span><span class="punctuator">(</span><span class="string">'Promise 1'</span><span class="punctuator">));</span></code>
-            </div>
-            <div class="code-line" :class="{ 'active': currentStep >= 6 }">
-                <span class="line-number">9</span>
-                <code></code>
-            </div>
-            <div class="code-line" :class="{ 'active': currentStep >= 7 }">
-                <span class="line-number">10</span>
-                <code><span class="identifier">console</span><span class="punctuator">.</span><span class="function">log</span><span class="punctuator">(</span><span class="string">'End'</span><span class="punctuator">);</span></code>
-            </div>
-        </div>
 
-        <!-- Step Description -->
-        <div class="step-description" x-show="currentStep >= 0">
-            <h4 x-text="steps[currentStep]?.title"></h4>
-            <p x-text="steps[currentStep]?.description"></p>
+            <!-- Code Block -->
+            <div class="top-card">
+                <h3>💻 Code</h3>
+                <div class="code-block">
+                    <div class="code-line" :class="{ 'active': currentStep >= 0 }">
+                        <span class="line-number">1</span>
+                        <code><span class="identifier">console</span><span class="punctuator">.</span><span class="function">log</span><span class="punctuator">(</span><span class="string">'Start'</span><span class="punctuator">);</span></code>
+                    </div>
+                    <div class="code-line" :class="{ 'active': currentStep >= 2 }">
+                        <span class="line-number">2</span>
+                        <code></code>
+                    </div>
+                    <div class="code-line" :class="{ 'active': currentStep >= 3 }">
+                        <span class="line-number">3</span>
+                        <code><span class="identifier">setTimeout</span><span class="punctuator">(()</span> <span class="keyword">=></span> <span class="punctuator">{</span></code>
+                    </div>
+                    <div class="code-line" :class="{ 'active': currentStep >= 10 }">
+                        <span class="line-number">4</span>
+                        <code>  <span class="identifier">console</span><span class="punctuator">.</span><span class="function">log</span><span class="punctuator">(</span><span class="string">'Timeout'</span><span class="punctuator">);</span></code>
+                    </div>
+                    <div class="code-line" :class="{ 'active': currentStep >= 3 }">
+                        <span class="line-number">5</span>
+                        <code><span class="punctuator">},</span> <span class="number">0</span><span class="punctuator">);</span></code>
+                    </div>
+                    <div class="code-line" :class="{ 'active': currentStep >= 4 }">
+                        <span class="line-number">6</span>
+                        <code></code>
+                    </div>
+                    <div class="code-line" :class="{ 'active': currentStep >= 5 }">
+                        <span class="line-number">7</span>
+                        <code><span class="identifier">Promise</span><span class="punctuator">.</span><span class="function">resolve</span><span class="punctuator">()</span></code>
+                    </div>
+                    <div class="code-line" :class="{ 'active': currentStep >= 5 }">
+                        <span class="line-number">8</span>
+                        <code>  <span class="punctuator">.</span><span class="function">then</span><span class="punctuator">(()</span> <span class="keyword">=></span> <span class="identifier">console</span><span class="punctuator">.</span><span class="function">log</span><span class="punctuator">(</span><span class="string">'Promise 1'</span><span class="punctuator">));</span></code>
+                    </div>
+                    <div class="code-line" :class="{ 'active': currentStep >= 6 }">
+                        <span class="line-number">9</span>
+                        <code></code>
+                    </div>
+                    <div class="code-line" :class="{ 'active': currentStep >= 7 }">
+                        <span class="line-number">10</span>
+                        <code><span class="identifier">console</span><span class="punctuator">.</span><span class="function">log</span><span class="punctuator">(</span><span class="string">'End'</span><span class="punctuator">);</span></code>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Console Output -->
+            <div class="top-card">
+                <h3>🖥️ Console Output</h3>
+                <div class="console-output">
+                    <template x-for="line in consoleOutput" :key="line.id">
+                        <div class="console-line" x-text="line.text"></div>
+                    </template>
+                    <div class="console-empty" x-show="consoleOutput.length === 0">
+                        No output yet...
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- Controls -->
@@ -625,31 +702,54 @@
                 </div>
             </div>
 
-            <!-- Queues -->
-            <div class="queue-container">
-                <!-- Microtask Queue -->
-                <div class="viz-section">
-                    <h3>⚡ Microtask Queue</h3>
-                    <div class="queue">
-                        <template x-for="item in microtaskQueue" :key="item.id">
-                            <div class="queue-item microtask-item" x-text="item.name"></div>
-                        </template>
-                        <div class="empty-state" x-show="microtaskQueue.length === 0">
-                            Empty
-                        </div>
+            <!-- Event Loop Mechanism -->
+            <div class="viz-section">
+                <h3>🔄 Event Loop</h3>
+                <div class="call-stack">
+                    <div class="empty-state" style="padding: var(--space-md); line-height: 1.6;">
+                        <p style="margin-bottom: var(--space-sm);">The event loop continuously checks:</p>
+                        <p style="color: var(--neon-pink);">1. Is call stack empty?</p>
+                        <p style="color: var(--neon-pink);">2. Process microtasks first</p>
+                        <p style="color: var(--neon-green);">3. Then callbacks</p>
                     </div>
                 </div>
+            </div>
 
-                <!-- Callback Queue -->
-                <div class="viz-section">
-                    <h3>📋 Callback Queue</h3>
-                    <div class="queue">
-                        <template x-for="item in callbackQueue" :key="item.id">
-                            <div class="queue-item" x-text="item.name"></div>
-                        </template>
-                        <div class="empty-state" x-show="callbackQueue.length === 0">
-                            Empty
-                        </div>
+            <!-- Microtask Queue -->
+            <div class="viz-section">
+                <h3>⚡ Microtask Queue</h3>
+                <div class="queue">
+                    <template x-for="item in microtaskQueue" :key="item.id">
+                        <div class="queue-item microtask-item" x-text="item.name"></div>
+                    </template>
+                    <div class="empty-state" x-show="microtaskQueue.length === 0">
+                        Empty
+                    </div>
+                </div>
+            </div>
+
+            <!-- Callback Queue -->
+            <div class="viz-section">
+                <h3>📋 Callback Queue</h3>
+                <div class="queue">
+                    <template x-for="item in callbackQueue" :key="item.id">
+                        <div class="queue-item" x-text="item.name"></div>
+                    </template>
+                    <div class="empty-state" x-show="callbackQueue.length === 0">
+                        Empty
+                    </div>
+                </div>
+            </div>
+
+            <!-- Execution Order Summary -->
+            <div class="viz-section">
+                <h3>📊 Execution Order</h3>
+                <div class="call-stack">
+                    <div class="empty-state" style="padding: var(--space-md); line-height: 1.6; text-align: left;">
+                        <p style="color: var(--neon-cyan); margin-bottom: var(--space-sm);">Priority:</p>
+                        <p style="color: var(--neon-purple);">1️⃣ Synchronous code</p>
+                        <p style="color: var(--neon-pink);">2️⃣ Microtasks (Promises)</p>
+                        <p style="color: var(--neon-green);">3️⃣ Macrotasks (setTimeout)</p>
                     </div>
                 </div>
             </div>
@@ -666,7 +766,9 @@
                 webApis: [],
                 microtaskQueue: [],
                 callbackQueue: [],
+                consoleOutput: [],
                 itemId: 0,
+                consoleId: 0,
 
                 steps: [
                     {
@@ -680,7 +782,7 @@
                         title: 'Step 2: First console.log',
                         description: 'console.log("Start") is executed synchronously. This prints "Start" to the console.',
                         execute() {
-                            // Synchronous operation - no stack change needed
+                            this.consoleOutput.push({ id: this.consoleId++, text: 'Start' });
                         }
                     },
                     {
@@ -722,7 +824,7 @@
                         title: 'Step 8: Second console.log',
                         description: 'console.log("End") is executed synchronously. This prints "End" to the console.',
                         execute() {
-                            // Synchronous operation
+                            this.consoleOutput.push({ id: this.consoleId++, text: 'End' });
                         }
                     },
                     {
@@ -746,6 +848,7 @@
                         title: 'Step 11: Execute Promise callback',
                         description: 'The Promise callback executes, printing "Promise 1". The microtask queue is now empty.',
                         execute() {
+                            this.consoleOutput.push({ id: this.consoleId++, text: 'Promise 1' });
                             this.callStack = [];
                         }
                     },
@@ -771,6 +874,7 @@
                         title: 'Step 14: Execute setTimeout callback',
                         description: 'The setTimeout callback executes, printing "Timeout". All code has now been executed!',
                         execute() {
+                            this.consoleOutput.push({ id: this.consoleId++, text: 'Timeout' });
                             this.callStack = [];
                         }
                     },
@@ -818,7 +922,9 @@
                     this.webApis = [];
                     this.microtaskQueue = [];
                     this.callbackQueue = [];
+                    this.consoleOutput = [];
                     this.itemId = 0;
+                    this.consoleId = 0;
                     this.isAutoPlaying = false;
                     this.executeStep();
                 },
