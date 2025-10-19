@@ -15,15 +15,14 @@
                             dark: '#161b22',
                             card: '#1c2128',
                         },
-                        neon: {
-                            cyan: '#06b6d4',
-                            'cyan-bright': '#22d3ee',
-                            green: '#10b981',
-                            purple: '#a855f7',
-                            orange: '#f97316',
-                            red: '#ef4444',
-                            pink: '#ec4899',
-                        },
+                        // Semantic execution-based colors (works across all programming tutorials)
+                        active: '#06b6d4',      // Currently executing (Call Stack, Execution Context)
+                        external: '#a855f7',    // External operations (Web APIs, I/O, Extensions)
+                        priority: '#ec4899',    // High priority (Microtasks, Critical operations)
+                        ready: '#10b981',       // Ready to execute (Callbacks, Queue, Results)
+                        delayed: '#f97316',     // Delayed/scheduled (Timers, Deferred tasks)
+                        system: '#22d3ee',      // System mechanism (Event Loop, Runtime)
+                        danger: '#ef4444',      // Errors, critical warnings
                         text: {
                             primary: '#e6edf3',
                             secondary: '#8b949e',
@@ -34,9 +33,10 @@
                         body: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
                     },
                     boxShadow: {
-                        'glow-cyan': '0 0 30px rgba(6,182,212,0.3)',
-                        'glow-green': '0 0 30px rgba(16,185,129,0.3)',
-                        'glow-purple': '0 0 30px rgba(168,85,247,0.3)',
+                        'glow-active': '0 0 30px rgba(6,182,212,0.3)',
+                        'glow-ready': '0 0 30px rgba(16,185,129,0.3)',
+                        'glow-external': '0 0 30px rgba(168,85,247,0.3)',
+                        'glow-priority': '0 0 30px rgba(236,72,153,0.3)',
                     },
                     animation: {
                         'slide-in-up': 'slideInUp 0.3s ease',
@@ -59,18 +59,18 @@
         /* Only includes: animations, syntax highlighting, and specific behaviors that can't be done in Tailwind */
 
         /* Syntax Highlighting Colors */
-        .keyword { color: #a855f7; }
-        .string { color: #10b981; }
-        .identifier { color: #06b6d4; }
-        .punctuator { color: #8b949e; }
+        .keyword { color: #a855f7; }       /* external */
+        .string { color: #10b981; }        /* ready */
+        .identifier { color: #06b6d4; }    /* active */
+        .punctuator { color: #8b949e; }    /* text-secondary */
         .comment { color: #8b949e; font-style: italic; }
-        .number { color: #f97316; }
-        .function { color: #ec4899; }
+        .number { color: #f97316; }        /* delayed */
+        .function { color: #ec4899; }      /* priority */
 
         /* Active Code Line */
         .code-line.active {
             background: rgba(6, 182, 212, 0.1);
-            border-left: 3px solid #06b6d4;
+            border-left: 3px solid #06b6d4;  /* active */
             padding-left: 1rem;
             margin-left: -3px;
         }
@@ -80,13 +80,13 @@
             content: '▶';
             position: absolute;
             left: 0.5rem;
-            color: #10b981;
+            color: #10b981;  /* ready */
         }
 
         /* Console Line Prompt */
         .console-line::before {
             content: '> ';
-            color: #10b981;
+            color: #10b981;  /* ready */
             margin-right: 0.5rem;
         }
 
@@ -171,9 +171,9 @@
         </div>
 
         <!-- Event Loop Indicator -->
-        <div class="fixed top-12 right-12 bg-terminal-card border-2 border-neon-cyan rounded-xl p-4 shadow-glow-cyan z-50 lg:block hidden">
+        <div class="fixed top-12 right-12 bg-terminal-card border-2 border-active rounded-xl p-4 shadow-glow-active z-50 lg:block hidden">
             <div class="flex items-center gap-4 font-code text-sm">
-                <div class="w-3 h-3 rounded-full bg-neon-green shadow-glow-green animate-pulse-glow" x-show="isRunning"></div>
+                <div class="w-3 h-3 rounded-full bg-ready shadow-glow-ready animate-pulse-glow" x-show="isRunning"></div>
                 <span x-text="'Step ' + (currentStep + 1) + ' of ' + steps.length"></span>
             </div>
         </div>
@@ -181,18 +181,18 @@
         <!-- Top Section: Step Description, Code, Console -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
             <!-- Step Description -->
-            <div class="bg-terminal-card border border-neon-cyan/30 rounded-2xl p-8">
-                <h3 class="text-neon-cyan text-base font-code uppercase tracking-wider mb-4">📖 Current Step</h3>
+            <div class="bg-terminal-card border border-active/30 rounded-2xl p-8">
+                <h3 class="text-active text-base font-code uppercase tracking-wider mb-4">📖 Current Step</h3>
                 <div class="animate-fade-in" x-show="currentStep >= 0">
-                    <h4 class="text-neon-cyan mb-2 text-sm font-semibold" x-text="steps[currentStep]?.title"></h4>
+                    <h4 class="text-active mb-2 text-sm font-semibold" x-text="steps[currentStep]?.title"></h4>
                     <p class="text-text-secondary text-sm leading-relaxed" x-text="steps[currentStep]?.description"></p>
                 </div>
             </div>
 
             <!-- Code Block -->
-            <div class="bg-terminal-card border border-neon-cyan/30 rounded-2xl p-8">
-                <h3 class="text-neon-cyan text-base font-code uppercase tracking-wider mb-4">💻 Code</h3>
-                <div class="bg-terminal-bg border border-neon-cyan/30 rounded-lg p-4 font-code text-xs leading-6 overflow-x-auto max-h-[350px] overflow-y-auto">
+            <div class="bg-terminal-card border border-active/30 rounded-2xl p-8">
+                <h3 class="text-active text-base font-code uppercase tracking-wider mb-4">💻 Code</h3>
+                <div class="bg-terminal-bg border border-active/30 rounded-lg p-4 font-code text-xs leading-6 overflow-x-auto max-h-[350px] overflow-y-auto">
                     <div class="code-line flex gap-4 py-1 transition-all" :class="{ 'active': currentStep >= 0 }">
                         <span class="text-text-secondary select-none min-w-[2ch] text-right">1</span>
                         <code><span class="identifier">console</span><span class="punctuator">.</span><span class="function">log</span><span class="punctuator">(</span><span class="string">'Start'</span><span class="punctuator">);</span></code>
@@ -237,9 +237,9 @@
             </div>
 
             <!-- Console Output -->
-            <div class="bg-terminal-card border border-neon-cyan/30 rounded-2xl p-8">
-                <h3 class="text-neon-cyan text-base font-code uppercase tracking-wider mb-4">🖥️ Console Output</h3>
-                <div class="bg-terminal-bg border border-neon-cyan/30 rounded-lg p-4 font-code text-xs leading-relaxed max-h-[350px] overflow-y-auto min-h-[100px]">
+            <div class="bg-terminal-card border border-active/30 rounded-2xl p-8">
+                <h3 class="text-active text-base font-code uppercase tracking-wider mb-4">🖥️ Console Output</h3>
+                <div class="bg-terminal-bg border border-active/30 rounded-lg p-4 font-code text-xs leading-relaxed max-h-[350px] overflow-y-auto min-h-[100px]">
                     <template x-for="line in consoleOutput" :key="line.id">
                         <div class="console-line py-1 text-text-primary animate-slide-in-left" x-text="line.text"></div>
                     </template>
@@ -252,16 +252,16 @@
 
         <!-- Controls -->
         <div class="flex gap-4 justify-center mb-12 flex-wrap">
-            <button class="bg-terminal-card border-2 border-neon-purple text-neon-purple px-8 py-3 rounded-lg font-code text-sm font-semibold cursor-pointer transition-all duration-300 uppercase tracking-wider hover:bg-neon-purple hover:text-terminal-bg hover:shadow-glow-purple hover:-translate-y-0.5 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-terminal-card disabled:hover:text-neon-purple disabled:hover:translate-y-0" @click="reset()" :disabled="currentStep === 0">
+            <button class="bg-terminal-card border-2 border-external text-external px-8 py-3 rounded-lg font-code text-sm font-semibold cursor-pointer transition-all duration-300 uppercase tracking-wider hover:bg-external hover:text-terminal-bg hover:shadow-glow-external hover:-translate-y-0.5 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-terminal-card disabled:hover:text-external disabled:hover:translate-y-0" @click="reset()" :disabled="currentStep === 0">
                 ↺ Reset
             </button>
-            <button class="bg-terminal-card border-2 border-neon-cyan text-neon-cyan px-8 py-3 rounded-lg font-code text-sm font-semibold cursor-pointer transition-all duration-300 uppercase tracking-wider hover:bg-neon-cyan hover:text-terminal-bg hover:shadow-glow-cyan hover:-translate-y-0.5 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-terminal-card disabled:hover:text-neon-cyan disabled:hover:translate-y-0" @click="prevStep()" :disabled="currentStep === 0">
+            <button class="bg-terminal-card border-2 border-active text-active px-8 py-3 rounded-lg font-code text-sm font-semibold cursor-pointer transition-all duration-300 uppercase tracking-wider hover:bg-active hover:text-terminal-bg hover:shadow-glow-active hover:-translate-y-0.5 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-terminal-card disabled:hover:text-active disabled:hover:translate-y-0" @click="prevStep()" :disabled="currentStep === 0">
                 ← Previous
             </button>
-            <button class="bg-terminal-card border-2 border-neon-cyan text-neon-cyan px-8 py-3 rounded-lg font-code text-sm font-semibold cursor-pointer transition-all duration-300 uppercase tracking-wider hover:bg-neon-cyan hover:text-terminal-bg hover:shadow-glow-cyan hover:-translate-y-0.5 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-terminal-card disabled:hover:text-neon-cyan disabled:hover:translate-y-0" @click="nextStep()" :disabled="currentStep >= steps.length - 1">
+            <button class="bg-terminal-card border-2 border-active text-active px-8 py-3 rounded-lg font-code text-sm font-semibold cursor-pointer transition-all duration-300 uppercase tracking-wider hover:bg-active hover:text-terminal-bg hover:shadow-glow-active hover:-translate-y-0.5 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-terminal-card disabled:hover:text-active disabled:hover:translate-y-0" @click="nextStep()" :disabled="currentStep >= steps.length - 1">
                 Next →
             </button>
-            <button class="bg-terminal-card border-2 border-neon-cyan text-neon-cyan px-8 py-3 rounded-lg font-code text-sm font-semibold cursor-pointer transition-all duration-300 uppercase tracking-wider hover:bg-neon-cyan hover:text-terminal-bg hover:shadow-glow-cyan hover:-translate-y-0.5 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-terminal-card disabled:hover:text-neon-cyan disabled:hover:translate-y-0" @click="autoPlay()" :disabled="isAutoPlaying">
+            <button class="bg-terminal-card border-2 border-active text-active px-8 py-3 rounded-lg font-code text-sm font-semibold cursor-pointer transition-all duration-300 uppercase tracking-wider hover:bg-active hover:text-terminal-bg hover:shadow-glow-active hover:-translate-y-0.5 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-terminal-card disabled:hover:text-active disabled:hover:translate-y-0" @click="autoPlay()" :disabled="isAutoPlaying">
                 ▶ Auto Play
             </button>
         </div>
@@ -269,11 +269,11 @@
         <!-- Visualization Container -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
             <!-- Call Stack -->
-            <div class="bg-terminal-card border border-neon-cyan/30 rounded-2xl p-8">
-                <h3 class="text-neon-cyan text-base font-code uppercase tracking-wider mb-4">📚 Call Stack</h3>
+            <div class="bg-terminal-card border border-active/30 rounded-2xl p-8">
+                <h3 class="text-active text-base font-code uppercase tracking-wider mb-4">📚 Call Stack</h3>
                 <div class="flex flex-col-reverse gap-4 min-h-[300px] justify-start">
                     <template x-for="item in callStack" :key="item.id">
-                        <div class="stack-item bg-terminal-bg border-2 border-neon-cyan rounded-lg p-4 font-code text-sm text-neon-cyan shadow-glow-cyan animate-slide-in-up relative">
+                        <div class="stack-item bg-terminal-bg border-2 border-active rounded-lg p-4 font-code text-sm text-active shadow-glow-active animate-slide-in-up relative">
                             <div class="ml-6" x-text="item.name"></div>
                         </div>
                     </template>
@@ -284,13 +284,13 @@
             </div>
 
             <!-- Web APIs -->
-            <div class="bg-terminal-card border border-neon-cyan/30 rounded-2xl p-8">
-                <h3 class="text-neon-cyan text-base font-code uppercase tracking-wider mb-4">⚙️ Web APIs</h3>
+            <div class="bg-terminal-card border border-active/30 rounded-2xl p-8">
+                <h3 class="text-active text-base font-code uppercase tracking-wider mb-4">⚙️ Web APIs</h3>
                 <div class="flex flex-col gap-4 min-h-[300px]">
                     <template x-for="item in webApis" :key="item.id">
-                        <div class="bg-terminal-bg border-2 border-neon-purple rounded-lg p-4 font-code text-sm text-neon-purple shadow-glow-purple animate-slide-in-right flex justify-between items-center">
+                        <div class="bg-terminal-bg border-2 border-external rounded-lg p-4 font-code text-sm text-external shadow-glow-external animate-slide-in-right flex justify-between items-center">
                             <span x-text="item.name"></span>
-                            <span class="text-neon-orange font-semibold" x-text="item.timer + 'ms'"></span>
+                            <span class="text-delayed font-semibold" x-text="item.timer + 'ms'"></span>
                         </div>
                     </template>
                     <div class="text-text-secondary italic text-center p-8 text-sm" x-show="webApis.length === 0">
@@ -300,24 +300,24 @@
             </div>
 
             <!-- Event Loop Mechanism -->
-            <div class="bg-terminal-card border border-neon-cyan/30 rounded-2xl p-8">
-                <h3 class="text-neon-cyan text-base font-code uppercase tracking-wider mb-4">🔄 Event Loop</h3>
+            <div class="bg-terminal-card border border-active/30 rounded-2xl p-8">
+                <h3 class="text-active text-base font-code uppercase tracking-wider mb-4">🔄 Event Loop</h3>
                 <div class="flex flex-col gap-4 min-h-[300px] justify-start">
                     <div class="text-text-secondary italic text-center p-4 leading-relaxed">
                         <p class="mb-2">The event loop continuously checks:</p>
-                        <p class="text-neon-pink">1. Is call stack empty?</p>
-                        <p class="text-neon-pink">2. Process microtasks first</p>
-                        <p class="text-neon-green">3. Then callbacks</p>
+                        <p class="text-priority">1. Is call stack empty?</p>
+                        <p class="text-priority">2. Process microtasks first</p>
+                        <p class="text-ready">3. Then callbacks</p>
                     </div>
                 </div>
             </div>
 
             <!-- Microtask Queue -->
-            <div class="bg-terminal-card border border-neon-cyan/30 rounded-2xl p-8">
-                <h3 class="text-neon-cyan text-base font-code uppercase tracking-wider mb-4">⚡ Microtask Queue</h3>
+            <div class="bg-terminal-card border border-active/30 rounded-2xl p-8">
+                <h3 class="text-active text-base font-code uppercase tracking-wider mb-4">⚡ Microtask Queue</h3>
                 <div class="flex flex-row gap-4 min-h-[150px] items-start flex-wrap content-start">
                     <template x-for="item in microtaskQueue" :key="item.id">
-                        <div class="bg-terminal-bg border-2 border-neon-pink rounded-lg px-4 py-2 font-code text-xs text-neon-pink shadow-[0_0_30px_rgba(236,72,153,0.3)] animate-slide-in-left whitespace-nowrap" x-text="item.name"></div>
+                        <div class="bg-terminal-bg border-2 border-priority rounded-lg px-4 py-2 font-code text-xs text-priority shadow-glow-priority animate-slide-in-left whitespace-nowrap" x-text="item.name"></div>
                     </template>
                     <div class="text-text-secondary italic text-center p-8 text-sm w-full" x-show="microtaskQueue.length === 0">
                         Empty
@@ -326,11 +326,11 @@
             </div>
 
             <!-- Callback Queue -->
-            <div class="bg-terminal-card border border-neon-cyan/30 rounded-2xl p-8">
-                <h3 class="text-neon-cyan text-base font-code uppercase tracking-wider mb-4">📋 Callback Queue</h3>
+            <div class="bg-terminal-card border border-active/30 rounded-2xl p-8">
+                <h3 class="text-active text-base font-code uppercase tracking-wider mb-4">📋 Callback Queue</h3>
                 <div class="flex flex-row gap-4 min-h-[150px] items-start flex-wrap content-start">
                     <template x-for="item in callbackQueue" :key="item.id">
-                        <div class="bg-terminal-bg border-2 border-neon-green rounded-lg px-4 py-2 font-code text-xs text-neon-green shadow-glow-green animate-slide-in-left whitespace-nowrap" x-text="item.name"></div>
+                        <div class="bg-terminal-bg border-2 border-ready rounded-lg px-4 py-2 font-code text-xs text-ready shadow-glow-ready animate-slide-in-left whitespace-nowrap" x-text="item.name"></div>
                     </template>
                     <div class="text-text-secondary italic text-center p-8 text-sm w-full" x-show="callbackQueue.length === 0">
                         Empty
@@ -339,14 +339,14 @@
             </div>
 
             <!-- Execution Order Summary -->
-            <div class="bg-terminal-card border border-neon-cyan/30 rounded-2xl p-8">
-                <h3 class="text-neon-cyan text-base font-code uppercase tracking-wider mb-4">📊 Execution Order</h3>
+            <div class="bg-terminal-card border border-active/30 rounded-2xl p-8">
+                <h3 class="text-active text-base font-code uppercase tracking-wider mb-4">📊 Execution Order</h3>
                 <div class="flex flex-col gap-4 min-h-[150px] justify-start">
                     <div class="text-text-secondary italic p-4 leading-relaxed text-left">
-                        <p class="text-neon-cyan mb-2">Priority:</p>
-                        <p class="text-neon-purple">1️⃣ Synchronous code</p>
-                        <p class="text-neon-pink">2️⃣ Microtasks (Promises)</p>
-                        <p class="text-neon-green">3️⃣ Macrotasks (setTimeout)</p>
+                        <p class="text-active mb-2">Priority:</p>
+                        <p class="text-external">1️⃣ Synchronous code</p>
+                        <p class="text-priority">2️⃣ Microtasks (Promises)</p>
+                        <p class="text-ready">3️⃣ Macrotasks (setTimeout)</p>
                     </div>
                 </div>
             </div>
