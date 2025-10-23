@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Layout Test | Event Loop Visualization</title>
+     <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        terminal: {
+                            bg: '#0d1117',
+                            dark: '#161b22',
+                            card: '#1c2128',
+                        },
+                        active: '#06b6d4',
+                        external: '#a855f7',
+                        priority: '#ec4899',
+                        ready: '#10b981',
+                        delayed: '#f97316',
+                        system: '#22d3ee',
+                        danger: '#ef4444',
+                        text: {
+                            primary: '#e6edf3',
+                            secondary: '#8b949e',
+                        },
+                    },
+                    fontFamily: {
+                        code: ['Fira Code', 'JetBrains Mono', 'Courier New', 'monospace'],
+                        body: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'glow-active': '0 0 30px rgba(6,182,212,0.3)',
+                        'glow-ready': '0 0 30px rgba(16,185,129,0.3)',
+                        'glow-external': '0 0 30px rgba(168,85,247,0.3)',
+                        'glow-priority': '0 0 30px rgba(236,72,153,0.3)',
+                    },
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --tier-1: 120px;
+            --tier-2: 180px;
+            --tier-3: 240px;
+            --tier-4: 300px;
+            --tier-5: 360px;
+            --tier-6: 420px;
+        }
+
+        [class^="h-tier-"] {
+            min-height: var(--tier-3);
+        }
+
+        /* default fallback */
+        .h-tier-1 {
+            min-height: var(--tier-1);
+        }
+
+        .h-tier-2 {
+            min-height: var(--tier-2);
+        }
+
+        .h-tier-3 {
+            min-height: var(--tier-3);
+        }
+
+        .h-tier-4 {
+            min-height: var(--tier-4);
+        }
+
+        .h-tier-5 {
+            min-height: var(--tier-5);
+        }
+
+        .h-tier-6 {
+            min-height: var(--tier-6);
+        }
+
+        .hm-tier-6 {
+            max-height: var(--tier-6);
+        }
+
+        /* Background Gradient */
+        .background-gradient {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse at 20% 50%, rgba(6, 182, 212, 0.15) 0%, transparent 50%),
+            radial-gradient(ellipse at 80% 50%, rgba(16, 185, 129, 0.15) 0%, transparent 50%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Header Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, #06b6d4, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Gradient Borders */
+        .gradient-border {
+            position: relative;
+            background: #1c2128;
+            background-clip: padding-box;
+        }
+
+        .gradient-border::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            background: var(--gradient);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .gradient-1 {
+            --gradient: linear-gradient(135deg, #06b6d4, #ec4899);
+        }
+
+        .gradient-2 {
+            --gradient: linear-gradient(135deg, #a855f7, #22d3ee);
+        }
+
+        .gradient-3 {
+            --gradient: linear-gradient(135deg, #10b981, #f97316);
+        }
+
+        .gradient-4 {
+            --gradient: linear-gradient(135deg, #ec4899, #a855f7);
+        }
+
+        .gradient-5 {
+            --gradient: linear-gradient(135deg, #22d3ee, #10b981);
+        }
+
+        .gradient-6 {
+            --gradient: linear-gradient(135deg, #f97316, #06b6d4);
+        }
+    </style>
+</head>
+<body class="bg-terminal-bg text-text-primary font-body leading-relaxed antialiased overflow-x-hidden">
+<div class="background-gradient"></div>
+<div class="relative z-10 max-w-7xl mx-auto px-8 py-6">
+    <!-- Header + Step Indicator -->
+    <div class="flex items-center justify-center mb-6 flex-wrap gap-4">
+        <h1 class="text-2xl md:text-3xl font-code font-semibold gradient-text">
+            JavaScript Event Loop
+        </h1>
+        <!-- Step Indicator -->
+        <div class="bg-terminal-card border-2 border-active rounded-xl px-4 py-2 shadow-glow-active font-code text-sm flex items-center gap-3">
+            <div class="w-3 h-3 rounded-full bg-ready shadow-glow-ready"></div>
+            <span>Step 5 of 15</span>
+        </div>
+    </div>
+    <!-- Controls -->
+    <div class="flex gap-3 justify-center mb-8 flex-wrap">
+        <button class="bg-terminal-card border-2 border-external text-external px-2 py-1 rounded-md font-code text-xs font-semibold uppercase tracking-wider">
+            Reset
+        </button>
+        <button class="bg-terminal-card border-2 border-active text-active px-2 py-1 rounded-md font-code text-xs font-semibold uppercase tracking-wider">
+            Previous
+        </button>
+        <button class="bg-terminal-card border-2 border-active text-active px-2 py-1 rounded-md font-code text-xs font-semibold uppercase tracking-wider">
+            Next
+        </button>
+        <button class="bg-terminal-card border-2 border-active text-active px-2 py-1 rounded-md font-code text-xs font-semibold uppercase tracking-wider">
+            ▶ Auto
+        </button>
+    </div>
+    <!-- Top Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-6 gap-8 mb-12 items-start">
+        <!-- Code Block -->
+        <div class="relative gradient-border gradient-2 h-tier-5 rounded-2xl p-8 col-span-3 row-span-2">
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#2d333b] border border-[#a855f7]/70 text-[#a855f7] rounded-md px-3 py-1 font-code text-sm font-semibold shadow-md whitespace-nowrap leading-tight">
+                Code
+            </div>
+            <div class="bg-terminal-bg border border-active/30 rounded-lg p-4 font-code text-xs leading-6 hm-tier-6 ">
+                <div class="flex gap-4 py-1"><span class="text-text-secondary select-none min-w-[2ch] text-right">1</span><code><span style="color:#06b6d4">console</span><span style="color:#8b949e">.</span><span
+                        style="color:#ec4899">log</span><span style="color:#8b949e">(</span><span style="color:#10b981">'Start'</span><span style="color:#8b949e">);</span></code></div>
+                <div class="flex gap-4 py-1"><span class="text-text-secondary select-none min-w-[2ch] text-right">2</span><code></code></div>
+                <div class="flex gap-4 py-1"><span class="text-text-secondary select-none min-w-[2ch] text-right">3</span><code><span style="color:#06b6d4">setTimeout</span><span style="color:#8b949e">(() => {</span></code></div>
+                <div class="flex gap-4 py-1"><span class="text-text-secondary select-none min-w-[2ch] text-right">4</span><code> <span style="color:#06b6d4">console</span><span style="color:#8b949e">.</span><span
+                        style="color:#ec4899">log</span><span style="color:#8b949e">(</span><span style="color:#10b981">'Timeout'</span><span style="color:#8b949e">);</span></code></div>
+                <div class="flex gap-4 py-1"><span class="text-text-secondary select-none min-w-[2ch] text-right">5</span><code><span style="color:#8b949e">},</span> <span style="color:#f97316">0</span><span style="color:#8b949e">);</span></code>
+                </div>
+                <div class="flex gap-4 py-1"><span class="text-text-secondary select-none min-w-[2ch] text-right">6</span><code></code></div>
+                <div class="flex gap-4 py-1 bg-active/10 border-l-4 border-active pl-4 -ml-1"><span class="text-text-secondary select-none min-w-[2ch] text-right">7</span><code><span style="color:#06b6d4">Promise</span><span
+                        style="color:#8b949e">.</span><span style="color:#ec4899">resolve</span><span style="color:#8b949e">()</span></code></div>
+                <div class="flex gap-4 py-1"><span class="text-text-secondary select-none min-w-[2ch] text-right">8</span><code> <span style="color:#8b949e">.</span><span style="color:#ec4899">then</span><span
+                        style="color:#8b949e">(() =></span> <span style="color:#06b6d4">console</span><span style="color:#8b949e">.</span><span style="color:#ec4899">log</span><span style="color:#8b949e">(</span><span style="color:#10b981">'Promise 1'</span><span
+                        style="color:#8b949e">));</span></code></div>
+                <div class="flex gap-4 py-1"><span class="text-text-secondary select-none min-w-[2ch] text-right">9</span><code></code></div>
+                <div class="flex gap-4 py-1"><span class="text-text-secondary select-none min-w-[2ch] text-right">10</span><code><span style="color:#06b6d4">console</span><span style="color:#8b949e">.</span><span
+                        style="color:#ec4899">log</span><span style="color:#8b949e">(</span><span style="color:#10b981">'End'</span><span style="color:#8b949e">);</span></code></div>
+            </div>
+        </div>
+        <!-- Current Step -->
+        <div class="relative gradient-border gradient-1 rounded-2xl p-8 col-span-3">
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#2d333b] border border-[#06b6d4]/70 text-[#06b6d4] rounded-md px-3 py-1 font-code text-sm font-semibold shadow-md whitespace-nowrap leading-tight">
+                Current Step
+            </div>
+            <h4 class="text-active mb-2 text-sm font-semibold mt-2">Step 5: Promise.resolve() is called</h4>
+            <p class="text-text-secondary text-sm leading-relaxed">Promise.resolve() creates a resolved promise. The .then() callback is immediately added to the Microtask Queue.</p>
+        </div>
+        <!-- Console Output -->
+        <div class="relative gradient-border gradient-3 rounded-2xl p-8 col-span-3">
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#2d333b] border border-[#10b981]/70 text-[#10b981] rounded-md px-3 py-1 font-code text-sm font-semibold shadow-md whitespace-nowrap leading-tight">
+                Console Output
+            </div>
+            <div class="bg-terminal-bg border border-active/30 rounded-lg p-4 font-code text-xs leading-relaxed max-h-[350px] overflow-y-auto min-h-[100px] mt-2">
+                <div class="py-1 text-text-primary"><span style="color:#10b981">> </span>Start</div>
+                <div class="py-1 text-text-primary"><span style="color:#10b981">> </span>End</div>
+                <div class="py-1 text-text-primary"><span style="color:#10b981">> </span>Promise 1</div>
+                <div class="py-1 text-text-primary"><span style="color:#10b981">> </span>Promise 2</div>
+                <div class="py-1 text-text-primary"><span style="color:#10b981">> </span>Timeout</div>
+                <div class="py-1 text-text-primary"><span style="color:#10b981">> </span>Click event</div>
+            </div>
+        </div>
+    </div>
+    <!-- Visualization Container -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12 items-start">
+        <!-- Call Stack -->
+        <div class="relative gradient-border gradient-1 rounded-2xl p-8 col-span-2">
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#2d333b] border border-[#06b6d4]/70 text-[#06b6d4] rounded-md px-3 py-1 font-code text-sm font-semibold shadow-md whitespace-nowrap leading-tight">
+                Call Stack
+            </div>
+            <div class="flex flex-col-reverse gap-4   justify-start mt-2">
+                <div class="bg-terminal-bg border-2 border-active rounded-lg p-4 font-code text-sm text-active shadow-glow-active relative">
+                    <span style="color:#10b981; position:absolute; left:0.5rem">▶</span>
+                    <div class="ml-6">executeCallback()</div>
+                </div>
+                <div class="bg-terminal-bg border-2 border-active/60 rounded-lg p-4 font-code text-sm text-active/80">
+                    <div>processQueue()</div>
+                </div>
+                <div class="bg-terminal-bg border-2 border-active/40 rounded-lg p-4 font-code text-sm text-active/60">
+                    <div>handlePromise()</div>
+                </div>
+                <div class="bg-terminal-bg border-2 border-active/20 rounded-lg p-4 font-code text-sm text-active/40">
+                    <div>main()</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Web APIs -->
+        <div class="relative gradient-border gradient-2 rounded-2xl p-8 h-tier-2 col-span-1">
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#2d333b] border border-[#a855f7]/70 text-[#a855f7] rounded-md px-3 py-1 font-code text-sm font-semibold shadow-md whitespace-nowrap leading-tight">
+                Web APIs
+            </div>
+            <div class="flex flex-col gap-4 min-h-[150px] justify-start mt-2">
+                <div class="bg-terminal-bg border-2 border-external rounded-lg px-4 py-3 font-code text-sm text-external shadow-glow-external">setTimeout (1000ms)</div>
+                <div class="bg-terminal-bg border-2 border-external/80 rounded-lg px-4 py-3 font-code text-sm text-external/90">fetch() pending</div>
+                <div class="bg-terminal-bg border-2 border-external/60 rounded-lg px-4 py-3 font-code text-sm text-external/80">DOM listener</div>
+            </div>
+        </div>
+
+        <!-- Event Loop -->
+        <div class="relative gradient-border gradient-3 rounded-2xl p-8 h-tier-2 col-span-1">
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#2d333b] border border-[#10b981]/70 text-[#10b981] rounded-md px-3 py-1 font-code text-sm font-semibold shadow-md whitespace-nowrap leading-tight">
+                Event Loop
+            </div>
+            <div class="flex items-center justify-center min-h-[150px] mt-2">
+                <div class="text-center">
+                    <div class="text-6xl mb-4 animate-spin-slow">⟳</div>
+                    <p class="text-text-secondary italic">Checking queues...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Microtask Queue -->
+        <div class="relative gradient-border gradient-4 rounded-2xl p-8 h-tier-2 col-span-2">
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#2d333b] border border-[#ec4899]/70 text-[#ec4899] rounded-md px-3 py-1 font-code text-sm font-semibold shadow-md whitespace-nowrap leading-tight">
+                Microtask Queue
+            </div>
+            <div class="flex flex-col gap-4 min-h-[150px] mt-2">
+                <div class="bg-terminal-bg border-2 border-priority rounded-lg px-4 py-3 font-code text-sm text-priority shadow-glow-priority">Promise 1</div>
+                <div class="bg-terminal-bg border-2 border-priority/80 rounded-lg px-4 py-3 font-code text-sm text-priority/90">Promise 2</div>
+                <div class="bg-terminal-bg border-2 border-priority/60 rounded-lg px-4 py-3 font-code text-sm text-priority/80">async/await</div>
+            </div>
+        </div>
+        <!-- Callback Queue -->
+        <div class="relative gradient-border gradient-5 rounded-2xl p-8 h-tier-2 col-span-1">
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#2d333b] border border-[#22d3ee]/70 text-[#22d3ee] rounded-md px-3 py-1 font-code text-sm font-semibold shadow-md whitespace-nowrap leading-tight">
+                Callback Queue
+            </div>
+            <div class="flex flex-col gap-4 min-h-[150px] mt-2">
+                <div class="bg-terminal-bg border-2 border-ready rounded-lg px-4 py-3 font-code text-sm text-ready shadow-glow-ready">Timeout callback</div>
+                <div class="bg-terminal-bg border-2 border-ready/80 rounded-lg px-4 py-3 font-code text-sm text-ready/90">Click handler</div>
+                <div class="bg-terminal-bg border-2 border-ready/60 rounded-lg px-4 py-3 font-code text-sm text-ready/80">Interval tick</div>
+            </div>
+        </div>
+        <!-- Execution Order -->
+        <div class="relative gradient-border gradient-4 rounded-2xl p-8 h-tier-2 col-span-1">
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#2d333b] border border-[#f97316]/70 text-[#f97316] rounded-md px-3 py-1 font-code text-sm font-semibold shadow-md whitespace-nowrap leading-tight">
+                Execution Order
+            </div>
+            <div class="flex flex-col gap-4 min-h-[150px] justify-start mt-2">
+                <div class="text-text-secondary italic p-4 leading-relaxed text-left">
+                    <p class="text-active mb-2">Priority:</p>
+                    <p class="text-external">1️⃣ Synchronous code</p>
+                    <p class="text-priority">2️⃣ Microtasks (Promises)</p>
+                    <p class="text-ready">3️⃣ Macrotasks (setTimeout)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!--
+╔══════════════════════════════════════════════════════════════╗
+║  ADJUSTMENT GUIDE                                             ║
+╠══════════════════════════════════════════════════════════════╣
+║                                                               ║
+║  Container Width:                                             ║
+║  • max-w-7xl = 1280px (current)                              ║
+║  • max-w-6xl = 1152px (tighter)                              ║
+║  • max-w-5xl = 1024px (even tighter)                         ║
+║                                                               ║
+║  Padding:                                                     ║
+║  • px-8 py-16 = sides 2rem, top/bottom 4rem (current)       ║
+║  • px-6 py-12 = smaller                                       ║
+║  • px-4 py-8 = minimal                                        ║
+║                                                               ║
+║  Card Padding:                                                ║
+║  • p-8 = 2rem (current)                                       ║
+║  • p-6 = 1.5rem (tighter)                                     ║
+║  • p-4 = 1rem (minimal)                                       ║
+║                                                               ║
+║  Gaps:                                                        ║
+║  • gap-8 = 2rem (current)                                     ║
+║  • gap-6 = 1.5rem (tighter)                                   ║
+║  • gap-4 = 1rem (tight)                                       ║
+║                                                               ║
+║  Min Heights:                                                 ║
+║  • min-h-[300px]  = tall cards (current)                      ║
+║  • min-h-[250px] = medium                                     ║
+║  • min-h-[200px] = compact                                    ║
+║  • min-h-[150px] = queue cards (current)                     ║
+║  • min-h-[120px] = smaller queues                            ║
+║                                                               ║
+║  Header Margins:                                              ║
+║  • mb-16 = 4rem (current)                                     ║
+║  • mb-12 = 3rem (tighter)                                     ║
+║  • mb-8 = 2rem (compact)                                      ║
+║                                                               ║
+╚══════════════════════════════════════════════════════════════╝
+-->
+</body>
+</html>
