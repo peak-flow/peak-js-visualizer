@@ -8,9 +8,9 @@
 
 ## 📊 Progress Overview
 
-**Completed:** 8 / 20+ topics
+**Completed:** 10 / 20+ topics
 **In Progress:** 0
-**Not Started:** 12+
+**Not Started:** 10+
 
 ---
 
@@ -144,6 +144,38 @@
   - Prototype chain visualization
   - Common pitfalls and best practices
 
+#### ✅ Callbacks
+- **Status:** COMPLETE ✅
+- **Location:** `01-javascript-fundamentals/callbacks/`
+- **Files:**
+  - ✅ `README.md` - Comprehensive documentation
+  - ⬜ `index.html` - Interactive visualization (TODO)
+- **Documentation Covers:**
+  - What callbacks are (functions as arguments)
+  - Synchronous vs asynchronous callbacks
+  - Error-first callback pattern (Node.js convention)
+  - Callback hell / pyramid of doom problem
+  - Common callback patterns (iterator, filter, map, retry, once)
+  - Converting callbacks to Promises (promisification)
+  - Common pitfalls and best practices
+  - Why Promises were created
+
+#### ✅ Higher-Order Functions
+- **Status:** COMPLETE ✅
+- **Location:** `01-javascript-fundamentals/higher-order-functions/`
+- **Files:**
+  - ✅ `README.md` - Comprehensive documentation
+  - ⬜ `index.html` - Interactive visualization (TODO)
+- **Documentation Covers:**
+  - What higher-order functions are (take/return functions)
+  - Functions as first-class citizens
+  - Built-in array methods (map, filter, reduce, forEach, some, every, find, sort)
+  - Creating custom higher-order functions
+  - Function composition (pipe, compose)
+  - Currying and partial application
+  - Practical patterns (memoization, debounce, throttle, once)
+  - Common pitfalls and best practices
+
 ---
 
 ## 🔄 In Progress
@@ -153,36 +185,6 @@ _Nothing currently in progress_
 ---
 
 ## 📋 Not Started - Core Topics
-
-### 06. Callbacks
-- **Status:** NOT STARTED ⬜
-- **Priority:** MEDIUM
-- **Location:** `01-javascript-fundamentals/callbacks/`
-- **Should Cover:**
-  - What callbacks are
-  - Synchronous vs asynchronous callbacks
-  - Callback hell
-  - Error-first callbacks (Node.js pattern)
-  - Callback to Promise conversion
-- **Interactive Visualization:**
-  - Callback execution flow
-  - Callback queue
-  - Callback hell visualization
-
-### 07. Higher-Order Functions
-- **Status:** NOT STARTED ⬜
-- **Priority:** MEDIUM
-- **Location:** `01-javascript-fundamentals/higher-order-functions/`
-- **Should Cover:**
-  - Functions as first-class citizens
-  - map, filter, reduce
-  - Custom higher-order functions
-  - Function composition
-  - Practical examples
-- **Interactive Visualization:**
-  - Array transformations
-  - Data flow through functions
-  - Composition visualization
 
 ### 08. Arrow Functions vs Regular Functions
 - **Status:** NOT STARTED ⬜
@@ -424,9 +426,15 @@ js-viz-2/
 │   ├── prototypes/              ✅ COMPLETE (docs only)
 │   │   ├── index.html          ⬜ TODO
 │   │   └── README.md           ✅
-│   ├── callbacks/               ⬜ TODO
-│   ├── higher-order-functions/  ⬜ TODO
-│   └── arrow-functions/         ⬜ TODO
+│   ├── callbacks/               ✅ COMPLETE (docs only)
+│   │   ├── index.html          ⬜ TODO
+│   │   └── README.md           ✅
+│   ├── higher-order-functions/  ✅ COMPLETE (docs only)
+│   │   ├── index.html          ⬜ TODO
+│   │   └── README.md           ✅
+│   ├── arrow-functions/         ⬜ TODO
+│   ├── variables/               ⬜ TODO
+│   └── operators/               ⬜ TODO
 ├── 02-javascript-advanced/      ⬜ TODO (entire section)
 │   ├── modules/
 │   ├── destructuring/
@@ -448,22 +456,22 @@ js-viz-2/
 ## 🎯 Next Priority Tasks
 
 ### Immediate (Do Next):
-1. **Callbacks** - Foundation for async patterns (understand what promises replaced)
-2. **Higher-Order Functions** - Practical functional programming (map, filter, reduce)
-3. **Arrow Functions vs Regular Functions** - Dedicated deep dive
+1. **Arrow Functions vs Regular Functions** - Complete comparison, "this" binding, when to use each
+
+### Recommended Next Steps:
+2. Create interactive visualizations for completed docs (10 topics completed - all need visualizations!)
+3. Variables & Data Types - Basic concepts (primitive vs reference types)
+4. Operators & Expressions - Basic concepts
 
 ### Medium Term:
-4. Create interactive visualizations for completed docs (Hoisting, Closures, Execution Context, Scope, "this", Promises, Prototypes)
-5. Variables & Data Types - Basic concepts
-6. Operators & Expressions - Basic concepts
-7. Node.js Event Loop (separate tutorial)
-8. Advanced topics (Modules, Destructuring, etc.)
+5. Node.js Event Loop (separate tutorial with 6 phases)
+6. Advanced topics (Modules, Destructuring, Iterators, etc.)
 
 ### Long Term:
-9. Build index/navigation page
-10. Add search functionality
-11. Create practice exercises
-12. Add code playground
+7. Build index/navigation page
+8. Add search functionality
+9. Create practice exercises
+10. Add code playground
 
 ---
 
