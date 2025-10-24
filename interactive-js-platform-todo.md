@@ -8,9 +8,9 @@
 
 ## 📊 Progress Overview
 
-**Completed:** 15 / 20+ topics (75% complete!)
+**Completed:** 16 / 20+ topics (80% complete!)
 **In Progress:** 0
-**Not Started:** 5+
+**Not Started:** 4+
 
 ---
 
@@ -258,6 +258,26 @@
   - Common pitfalls (property names, null/undefined, parentheses, rest position, defaults vs falsy)
   - Best practices
 
+#### ✅ Iterators & Generators
+- **Status:** COMPLETE ✅
+- **Location:** `02-javascript-advanced/iterators/`
+- **Files:**
+  - ✅ `README.md` - Comprehensive documentation
+  - ⬜ `index.html` - Interactive visualization (TODO)
+- **Documentation Covers:**
+  - Iterator protocol (next() method, {value, done})
+  - Creating custom iterators
+  - Making objects iterable with Symbol.iterator
+  - Generator functions (function* syntax)
+  - Yield keyword and pausing execution
+  - Two-way communication (sending values, throwing errors, early return)
+  - Yield delegation (yield*) for composition
+  - Recursive generators
+  - Async generators (async function*)
+  - for-await-of loops
+  - Practical use cases (lazy evaluation, ID generators, iterator combinators, state machines, batch processing, rate limiting)
+  - Common pitfalls and best practices
+
 ---
 
 ## 🔄 In Progress
@@ -269,17 +289,6 @@ _Nothing currently in progress_
 ---
 
 ## 📋 Not Started - Advanced Topics
-
-### 13. Iterators & Generators
-- **Status:** NOT STARTED ⬜
-- **Priority:** MEDIUM
-- **Location:** `02-javascript-advanced/iterators/`
-- **Should Cover:**
-  - Iterator protocol
-  - Generator functions
-  - yield keyword
-  - Async generators
-  - Practical use cases
 
 ### 14. Symbols
 - **Status:** NOT STARTED ⬜
@@ -458,8 +467,10 @@ js-viz-2/
 │   ├── destructuring/           ✅ COMPLETE (docs only)
 │   │   ├── index.html          ⬜ TODO
 │   │   └── README.md           ✅
-│   ├── iterators/               ⬜ TODO
-│   ├── symbols/
+│   ├── iterators/               ✅ COMPLETE (docs only)
+│   │   ├── index.html          ⬜ TODO
+│   │   └── README.md           ✅
+│   ├── symbols/                 ⬜ TODO
 │   ├── proxy/
 │   └── weakmap/
 ├── 03-nodejs-fundamentals/      ⬜ TODO (entire section)
@@ -476,10 +487,10 @@ js-viz-2/
 ## 🎯 Next Priority Tasks
 
 ### 🎉 ALL JAVASCRIPT FUNDAMENTALS COMPLETE! (13 topics)
-### 🚀 ADVANCED TOPICS: 2/6 complete (33%)
+### 🚀 ADVANCED TOPICS: 3/6 complete (50%)
 
 ### Immediate (Do Next):
-1. **Continue Advanced JavaScript topics** (Iterators, Symbols, Proxy, WeakMap)
+1. **Continue Advanced JavaScript topics** (Symbols, Proxy, WeakMap)
 
 ### Recommended Next Steps:
 2. **Create interactive visualizations** for completed docs (14 topics - all need visualizations!)
