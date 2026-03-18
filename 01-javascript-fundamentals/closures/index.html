@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="neon">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Closures | JavaScript Visualized</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ── Theme tokens ──────────────────────────────────────────────────────── */
+    [data-theme="neon"] {
+      --bg: #0d1117; --surface: #161b22; --card: #1c2128; --border: #30363d;
+      --text: #e6edf3; --muted: #8b949e; --subtle: #21262d;
+      --a1: #06b6d4; --a2: #ec4899; --a3: #a855f7;
+      --ok: #10b981; --warn: #f97316; --err: #ef4444;
+      --r: 8px; --code-bg: #0d1117; --btn-text: #000;
+      --sh: none;
+    }
+    [data-theme="obsidian"] {
+      --bg: #09090b; --surface: #111115; --card: #18181c; --border: #27272a;
+      --text: #fafafa; --muted: #71717a; --subtle: #1c1c1f;
+      --a1: #22d3ee; --a2: #f59e0b; --a3: #4ade80;
+      --ok: #22c55e; --warn: #f59e0b; --err: #f87171;
+      --r: 5px; --code-bg: #050507; --btn-text: #000;
+      --sh: none;
+    }
+    [data-theme="slate"] {
+      --bg: #f8fafc; --surface: #f1f5f9; --card: #e2e8f0; --border: #cbd5e1;
+      --text: #0f172a; --muted: #475569; --subtle: #e8edf4;
+      --a1: #0284c7; --a2: #7c3aed; --a3: #0891b2;
+      --ok: #059669; --warn: #d97706; --err: #dc2626;
+      --r: 6px; --code-bg: #f1f5f9; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="github"] {
+      --bg: #ffffff; --surface: #f6f8fa; --card: #f0f2f5; --border: #d0d7de;
+      --text: #1f2328; --muted: #656d76; --subtle: #eaeef2;
+      --a1: #0969da; --a2: #cf222e; --a3: #8250df;
+      --ok: #1a7f37; --warn: #9a6700; --err: #cf222e;
+      --r: 8px; --code-bg: #f6f8fa; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="paper"] {
+      --bg: #fdfbf7; --surface: #f5f0e8; --card: #ede8dd; --border: #d4c9b8;
+      --text: #2c2416; --muted: #7a6a54; --subtle: #ece7db;
+      --a1: #0891b2; --a2: #be185d; --a3: #7c3aed;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 10px; --code-bg: #f5f0e8; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.04);
+    }
+    [data-theme="lavender"] {
+      --bg: #f5f3ff; --surface: #ede9fe; --card: #ddd6fe; --border: #c4b5fd;
+      --text: #1e1b4b; --muted: #5b21b6; --subtle: #e8e4fc;
+      --a1: #6d28d9; --a2: #db2777; --a3: #0891b2;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 12px; --code-bg: #ede9fe; --btn-text: #fff;
+      --sh: 0 3px 10px rgba(109,40,217,0.12), 0 1px 4px rgba(109,40,217,0.06);
+    }
+    [data-theme="synth"] {
+      --bg: #0d0015; --surface: #180028; --card: #220040; --border: #400080;
+      --text: #f0e8ff; --muted: #8050b0; --subtle: #1e0035;
+      --a1: #e879f9; --a2: #fbbf24; --a3: #67e8f9;
+      --ok: #4ade80; --warn: #fbbf24; --err: #f87171;
+      --r: 4px; --code-bg: #0a000f; --btn-text: #000;
+      --sh: none;
+    }
+
+    /* ── Reset + Base ──────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      transition: background 0.25s, color 0.25s;
+      min-height: 100vh;
+    }
+    code, .mono {
+      font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ── Navbar ────────────────────────────────────────────────────────────── */
+    .nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--sh);
+    }
+    .nav-back { font-size: 12px; color: var(--muted); text-decoration: none; display: flex; align-items: center; gap: 4px; }
+    .nav-back:hover { color: var(--a1); }
+    .nav-sep  { color: var(--border); font-size: 16px; }
+    .nav-brand { font-size: 14px; font-weight: 700; color: var(--a1); letter-spacing: -0.01em; }
+    .nav-crumb { font-size: 12px; color: var(--muted); }
+    .nav-space { flex: 1; }
+    .nav-pill  {
+      font-size: 10px; font-weight: 600; padding: 3px 10px;
+      border-radius: 99px; border: 1px solid var(--a1); color: var(--a1); opacity: 0.7;
+    }
+    .nav-icon-btn {
+      width: 32px; height: 32px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--card);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 14px; transition: all 0.15s;
+      position: relative;
+    }
+    .nav-icon-btn:hover { border-color: var(--a1); color: var(--a1); }
+
+    /* Theme panel */
+    .theme-panel {
+      position: absolute; top: calc(100% + 8px); right: 0;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px;
+      width: 290px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 200;
+    }
+    .theme-panel.open { display: block; }
+    .theme-section-label {
+      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.12em; color: var(--muted); margin-bottom: 8px;
+    }
+    .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 12px; }
+    .theme-grid:last-child { margin-bottom: 0; }
+    .theme-opt {
+      padding: 7px 9px; border-radius: 6px; border: 2px solid transparent;
+      cursor: pointer; display: flex; align-items: center; gap: 7px;
+      transition: border-color 0.15s; overflow: hidden; min-width: 0;
+    }
+    .theme-opt:hover { border-color: rgba(128,128,200,0.3); }
+    .theme-opt.active { border-color: var(--a1); }
+    .theme-swatches { display: flex; gap: 2px; flex-shrink: 0; }
+    .tswatch { width: 11px; height: 11px; border-radius: 2px; }
+    .theme-opt-name { font-size: 10.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+    /* ── Page header ───────────────────────────────────────────────────────── */
+    .page-header {
+      padding: 28px 24px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-row { display: flex; align-items: flex-start; gap: 16px; }
+    .header-icon {
+      width: 52px; height: 52px; border-radius: var(--r);
+      background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; flex-shrink: 0; box-shadow: var(--sh);
+    }
+    .header-title { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+    .header-sub   { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .header-tags  { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+    .tag     { padding: 3px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); font-size: 10.5px; color: var(--muted); }
+    .tag-a1  { border-color: var(--a1); color: var(--a1); }
+    .tag-a2  { border-color: var(--a2); color: var(--a2); }
+    .tag-a3  { border-color: var(--a3); color: var(--a3); }
+
+    /* ── Phase banner ──────────────────────────────────────────────────────── */
+    .phase-banner {
+      margin: 0 24px;
+      margin-top: 20px;
+      padding: 10px 16px;
+      border-radius: var(--r);
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s;
+    }
+    .phase-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--a1); flex-shrink: 0;
+    }
+    .phase-banner.exec .phase-dot { background: var(--a2); }
+    .phase-banner.multi .phase-dot { background: var(--ok); }
+    .phase-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--a1); }
+    .phase-banner.exec .phase-label { color: var(--a2); }
+    .phase-banner.multi .phase-label { color: var(--ok); }
+    .phase-desc { font-size: 12px; color: var(--muted); margin-left: 4px; }
+    .phase-step { margin-left: auto; font-size: 11px; color: var(--muted); font-family: 'Fira Code', monospace; }
+
+    /* ── Layout ────────────────────────────────────────────────────────────── */
+    .main { padding: 20px 24px 40px; display: flex; flex-direction: column; gap: 18px; }
+    .cols {
+      display: grid;
+      grid-template-columns: 5fr 4fr;
+      gap: 18px;
+    }
+    @media (max-width: 860px) {
+      .cols { grid-template-columns: 1fr; }
+    }
+
+    /* ── Panel ─────────────────────────────────────────────────────────────── */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+      box-shadow: var(--sh);
+      transition: box-shadow 0.3s;
+    }
+    /* Dark mode glows */
+    [data-theme="neon"]    .panel-code    { box-shadow: 0 0 22px rgba(6,182,212,0.18); }
+    [data-theme="neon"]    .panel-mem     { box-shadow: 0 0 22px rgba(236,72,153,0.18); }
+    [data-theme="neon"]    .panel-explain { box-shadow: 0 0 16px rgba(168,85,247,0.15); }
+    [data-theme="obsidian"].panel-code    { box-shadow: 0 0 18px rgba(34,211,238,0.15); }
+    [data-theme="obsidian"].panel-mem     { box-shadow: 0 0 18px rgba(245,158,11,0.15); }
+    [data-theme="synth"]   .panel-code    { box-shadow: 0 0 28px rgba(232,121,249,0.3); }
+    [data-theme="synth"]   .panel-mem     { box-shadow: 0 0 28px rgba(251,191,36,0.25); }
+
+    .panel-head {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .panel-dot   { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .panel-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; }
+    .panel-badge { margin-left: auto; font-size: 9.5px; padding: 2px 8px; border-radius: 99px; border: 1px solid currentColor; opacity: 0.65; }
+
+    /* ── Code panel ────────────────────────────────────────────────────────── */
+    .code-body {
+      padding: 12px 0;
+      font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 15px;
+      line-height: 1.8;
+      background: var(--code-bg);
+    }
+    .c-line { display: flex; align-items: baseline; padding: 0 14px; gap: 10px; transition: background 0.2s; }
+    .c-line.active {
+      background: color-mix(in srgb, var(--a1) 10%, transparent);
+      border-left: 2px solid var(--a1);
+      padding-left: 12px;
+    }
+    .c-line.active2 {
+      background: color-mix(in srgb, var(--a2) 10%, transparent);
+      border-left: 2px solid var(--a2);
+      padding-left: 12px;
+    }
+    .c-line.scan {
+      background: color-mix(in srgb, var(--a3) 6%, transparent);
+    }
+    .c-line.returned {
+      background: color-mix(in srgb, var(--ok) 8%, transparent);
+      border-left: 2px solid var(--ok);
+      padding-left: 12px;
+    }
+    .c-num { min-width: 20px; text-align: right; font-size: 13px; color: var(--border); user-select: none; flex-shrink: 0; transition: color 0.2s; }
+    .c-line.active .c-num   { color: var(--a1); }
+    .c-line.active2 .c-num  { color: var(--a2); }
+    .c-line.returned .c-num { color: var(--ok); }
+    .c-code { flex: 1; color: var(--text); }
+
+    /* Syntax */
+    .kw  { color: var(--a2); }
+    .fn  { color: var(--a1); }
+    .str { color: var(--ok); }
+    .num { color: var(--warn); }
+    .cm  { color: var(--muted); font-style: italic; font-size: 13px; }
+    .c-sep { display: block; height: 6px; }
+
+    /* ── Closure State panel ───────────────────────────────────────────────── */
+    .mem-body { padding: 12px 14px; min-height: 160px; }
+    .mem-phase {
+      font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; padding: 3px 10px; border-radius: 99px;
+      display: inline-block; margin-bottom: 12px;
+      border: 1px solid var(--a1);
+      background: color-mix(in srgb, var(--a1) 10%, transparent);
+      color: var(--a1);
+      transition: all 0.2s;
+    }
+    .mem-phase.exec { border-color: var(--a2); background: color-mix(in srgb, var(--a2) 10%, transparent); color: var(--a2); }
+    .mem-phase.multi { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); color: var(--ok); }
+
+    /* Closure environment boxes */
+    .closure-grid { display: flex; flex-direction: column; gap: 10px; }
+    .closure-box {
+      border-radius: calc(var(--r) - 2px);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      transition: all 0.3s;
+      animation: boxFadeIn 0.4s ease;
+    }
+    @keyframes boxFadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .closure-box.alive {
+      border-color: color-mix(in srgb, var(--a1) 40%, var(--border));
+      box-shadow: 0 0 10px color-mix(in srgb, var(--a1) 12%, transparent);
+    }
+    .closure-box.alive2 {
+      border-color: color-mix(in srgb, var(--a2) 40%, var(--border));
+      box-shadow: 0 0 10px color-mix(in srgb, var(--a2) 12%, transparent);
+    }
+    .closure-box-head {
+      padding: 5px 10px;
+      background: var(--surface);
+      display: flex; align-items: center; gap: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .closure-box-icon { font-size: 11px; }
+    .closure-box-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+    .closure-box-status {
+      margin-left: auto; font-size: 9px; padding: 1px 7px;
+      border-radius: 99px; border: 1px solid currentColor;
+    }
+    .closure-box-body { padding: 8px 10px; }
+    .closure-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-family: 'Fira Code', monospace; font-size: 13px; }
+    .closure-row-key { color: var(--muted); min-width: 60px; font-size: 12px; }
+    .closure-row-arrow { color: var(--border); font-size: 11px; }
+    .closure-row-val { font-weight: 600; }
+    .closure-row-val.val-num { color: var(--warn); }
+    .closure-row-val.val-fn  { color: var(--a1); font-size: 12px; }
+    .closure-row-val.val-fn2 { color: var(--a2); font-size: 12px; }
+    .closure-row-val.val-none { color: var(--muted); font-style: italic; }
+    .closure-row.updated .closure-row-val { animation: valPulse 0.5s ease; }
+    @keyframes valPulse { 0%,100% { opacity: 1; } 30% { opacity: 0.3; } }
+
+    .closure-arrow-down {
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; color: var(--muted); padding: 2px 0;
+      font-family: 'Fira Code', monospace;
+    }
+
+    .mem-empty { color: var(--muted); font-size: 14px; font-style: italic; padding: 8px 0; }
+
+    /* ── Explain panel ─────────────────────────────────────────────────────── */
+    .explain-body { padding: 20px 24px; display: flex; gap: 32px; align-items: flex-start; }
+    .explain-main { flex: 1; min-width: 0; }
+    .explain-aside { width: 320px; flex-shrink: 0; }
+    .ex-num   { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 6px; }
+    .ex-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 10px; line-height: 1.3; }
+    .ex-desc  { font-size: 14px; color: var(--muted); line-height: 1.75; }
+    .ex-desc code { font-family: 'Fira Code', monospace; color: var(--a1); font-size: 13px; }
+    .ex-desc strong { color: var(--text); font-weight: 600; }
+    .ex-tip {
+      margin-top: 0; padding: 14px 16px;
+      background: color-mix(in srgb, var(--a1) 7%, transparent);
+      border-left: 3px solid var(--a1); border-radius: 0 6px 6px 0;
+      font-size: 13.5px; color: var(--a1); line-height: 1.65;
+    }
+    .ex-tip code { font-family: 'Fira Code', monospace; font-size: 12.5px; }
+    .ex-tip.warn-tip { background: color-mix(in srgb, var(--warn) 7%, transparent); border-color: var(--warn); color: var(--warn); }
+    .ex-tip.ok-tip   { background: color-mix(in srgb, var(--ok) 7%, transparent); border-color: var(--ok); color: var(--ok); }
+    @media (max-width: 860px) {
+      .explain-body { flex-direction: column; }
+      .explain-aside { width: 100%; }
+    }
+
+    /* ── Step controls ─────────────────────────────────────────────────────── */
+    .steps {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--r);
+      padding: 14px 20px; display: flex; align-items: center; justify-content: center;
+      gap: 14px; flex-wrap: wrap; box-shadow: var(--sh);
+    }
+    .s-btn {
+      padding: 9px 20px; border-radius: calc(var(--r) - 2px);
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit;
+      white-space: nowrap; transition: all 0.15s; user-select: none;
+    }
+    .s-btn:hover:not(:disabled) { border-color: var(--a1); color: var(--a1); }
+    .s-btn:disabled { opacity: 0.35; cursor: default; }
+    .s-btn-primary {
+      background: var(--a1); border-color: var(--a1); color: var(--btn-text);
+      font-weight: 600; min-width: 96px;
+    }
+    .s-btn-primary:hover:not(:disabled) { opacity: 0.88; border-color: var(--a1); color: var(--btn-text); }
+    .s-btn-primary.playing { background: var(--a2); border-color: var(--a2); }
+
+    .s-dots { display: flex; gap: 5px; align-items: center; }
+    .s-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); transition: all 0.2s; cursor: pointer; }
+    .s-dot:hover { background: var(--muted); }
+    .s-dot.on { background: var(--a1); width: 20px; border-radius: 4px; }
+    .s-dot.done { background: color-mix(in srgb, var(--a1) 40%, var(--border)); }
+    .s-counter { font-size: 14px; color: var(--muted); min-width: 160px; text-align: center; font-family: 'Fira Code', monospace; }
+    .s-counter b { color: var(--text); }
+
+    /* ── Console ───────────────────────────────────────────────────────────── */
+    .console {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: var(--r); overflow: hidden; box-shadow: var(--sh);
+    }
+    .con-head {
+      padding: 8px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
+      font-size: 10.5px; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .con-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--a1); }
+    .con-body { padding: 10px 14px; font-family: 'Fira Code', monospace; font-size: 14px; min-height: 44px; }
+    .con-line { display: flex; gap: 8px; padding: 2px 0; animation: fadeIn 0.25s ease; }
+    .con-prompt { color: var(--border); user-select: none; }
+    .co-warn { color: var(--warn); }
+    .co-ok   { color: var(--ok); }
+    .co-err  { color: var(--err); }
+    .co-num  { color: var(--a1); }
+    .con-empty { color: var(--muted); font-style: italic; font-size: 13.5px; padding: 4px 0; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="nav">
+    <a class="nav-back" href="../../index.html">← Back</a>
+    <span class="nav-sep">/</span>
+    <span class="nav-brand">JS Visualized</span>
+    <span class="nav-sep">/</span>
+    <span class="nav-crumb">01 Fundamentals</span>
+    <span class="nav-sep">/</span>
+    <span class="nav-crumb">Closures</span>
+    <span class="nav-space"></span>
+    <span class="nav-pill">Interactive</span>
+    <div class="nav-icon-btn" id="theme-btn" title="Change theme" onclick="toggleThemePanel()">🎨
+      <div class="theme-panel" id="theme-panel">
+        <div class="theme-section-label">Dark Themes</div>
+        <div class="theme-grid" id="dark-themes"></div>
+        <div class="theme-section-label">Light Themes</div>
+        <div class="theme-grid" id="light-themes"></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page header -->
+  <div class="page-header">
+    <div class="header-row">
+      <div class="header-icon">🔒</div>
+      <div>
+        <div class="header-title">Closures</div>
+        <div class="header-sub">Functions that remember their lexical environment long after it's gone</div>
+      </div>
+    </div>
+    <div class="header-tags">
+      <span class="tag tag-a1">Lexical Environment</span>
+      <span class="tag tag-a2">Memory</span>
+      <span class="tag tag-a3">Factory Functions</span>
+      <span class="tag">Data Privacy</span>
+    </div>
+  </div>
+
+  <!-- Phase banner -->
+  <div class="phase-banner" id="phase-banner">
+    <div class="phase-dot"></div>
+    <span class="phase-label" id="phase-label">Definition Phase</span>
+    <span class="phase-desc" id="phase-desc">— outer function is declared in the global scope</span>
+    <span class="phase-step" id="phase-step">Step 1 / 8</span>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Step controls (top) -->
+    <div class="steps">
+      <button class="s-btn" id="btn-prev" onclick="prevStep()">← Prev</button>
+      <div class="s-dots" id="s-dots"></div>
+      <div class="s-counter" id="s-counter"><b>Definition</b> · 1 / 8</div>
+      <button class="s-btn" id="btn-next" onclick="nextStep()">Next →</button>
+      <button class="s-btn s-btn-primary" id="btn-play" onclick="togglePlay()">⏵ Auto-play</button>
+    </div>
+
+    <!-- 2-col panels -->
+    <div class="cols">
+
+      <!-- Code panel -->
+      <div class="panel panel-code" id="panel-code">
+        <div class="panel-head">
+          <div class="panel-dot" style="background:var(--a1)"></div>
+          <span class="panel-title" style="color:var(--a1)">Source Code</span>
+          <span class="panel-badge" id="code-phase-badge" style="color:var(--a1)">Definition Phase</span>
+        </div>
+        <div class="code-body" id="code-body">
+          <div class="c-line" data-line="1"><span class="c-num">1</span><span class="c-code"><span class="kw">function</span> <span class="fn">makeCounter</span>() {</span></div>
+          <div class="c-line" data-line="2"><span class="c-num">2</span><span class="c-code">&nbsp;&nbsp;<span class="kw">let</span> count = <span class="num">0</span>; &nbsp;<span class="cm">// lives in closure scope</span></span></div>
+          <div class="c-line" data-line="3"><span class="c-num">3</span><span class="c-code">&nbsp;&nbsp;<span class="kw">return</span> <span class="kw">function</span>() {</span></div>
+          <div class="c-line" data-line="4"><span class="c-num">4</span><span class="c-code">&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> ++count; <span class="cm">// closes over count</span></span></div>
+          <div class="c-line" data-line="5"><span class="c-num">5</span><span class="c-code">&nbsp;&nbsp;};</span></div>
+          <div class="c-line" data-line="6"><span class="c-num">6</span><span class="c-code">}</span></div>
+          <div class="c-sep"></div>
+          <div class="c-line" data-line="8"><span class="c-num">8</span><span class="c-code"><span class="kw">const</span> counter = <span class="fn">makeCounter</span>(); <span class="cm">// call #1</span></span></div>
+          <div class="c-sep"></div>
+          <div class="c-line" data-line="10"><span class="c-num">10</span><span class="c-code">counter(); &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">// → 1</span></span></div>
+          <div class="c-line" data-line="11"><span class="c-num">11</span><span class="c-code">counter(); &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">// → 2</span></span></div>
+          <div class="c-sep"></div>
+          <div class="c-line" data-line="13"><span class="c-num">13</span><span class="c-code"><span class="kw">const</span> counter2 = <span class="fn">makeCounter</span>(); <span class="cm">// call #2</span></span></div>
+          <div class="c-sep"></div>
+          <div class="c-line" data-line="15"><span class="c-num">15</span><span class="c-code">counter(); &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">// → 3</span></span></div>
+          <div class="c-line" data-line="16"><span class="c-num">16</span><span class="c-code">counter2(); &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">// → 1 (own scope!)</span></span></div>
+        </div>
+      </div>
+
+      <!-- Closure State panel -->
+      <div class="panel panel-mem">
+        <div class="panel-head">
+          <div class="panel-dot" style="background:var(--a2)"></div>
+          <span class="panel-title" style="color:var(--a2)">Closure State</span>
+          <span class="panel-badge" id="mem-badge" style="color:var(--a2)">Lexical Scope</span>
+        </div>
+        <div class="mem-body" id="mem-body">
+          <span class="mem-phase" id="mem-phase">Definition</span>
+          <div id="closure-content">
+            <div class="mem-empty" id="mem-empty">No closures created yet — function defined but not called</div>
+            <div id="closure-boxes" style="display:none"></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- cols -->
+
+    <!-- What's Happening — full-width row -->
+    <div class="panel panel-explain">
+      <div class="panel-head">
+        <div class="panel-dot" style="background:var(--a3)"></div>
+        <span class="panel-title" style="color:var(--a3)">What's Happening</span>
+        <span class="panel-badge" id="ex-badge" style="color:var(--a3)">Step 1 of 8</span>
+      </div>
+      <div class="explain-body">
+        <div class="explain-main">
+          <div class="ex-num" id="ex-num">Step 1 of 8</div>
+          <div class="ex-title" id="ex-title">Defining makeCounter</div>
+          <div class="ex-desc" id="ex-desc">Loading...</div>
+        </div>
+        <div class="explain-aside">
+          <div class="ex-tip" id="ex-tip"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Console -->
+    <div class="console">
+      <div class="con-head"><div class="con-dot"></div>Console Output</div>
+      <div class="con-body" id="con-body">
+        <div class="con-empty" id="con-empty">No output yet — code hasn't executed</div>
+      </div>
+    </div>
+
+  </div><!-- main -->
+
+  <script>
+    // ── Theme data ──────────────────────────────────────────────────────────
+    const THEMES = {
+      dark: {
+        neon:    { label:'Terminal Neon', fg:'#c9d1d9', bg:'#161b22', s:['#0d1117','#06b6d4','#ec4899','#10b981'] },
+        obsidian:{ label:'Obsidian',      fg:'#e4e4e7', bg:'#111115', s:['#09090b','#22d3ee','#f59e0b','#4ade80'] },
+        synth:   { label:'Synthwave',     fg:'#e8d5ff', bg:'#180028', s:['#0d0015','#e879f9','#fbbf24','#67e8f9'] },
+      },
+      light: {
+        slate:   { label:'Slate Cool',   fg:'#0f172a', bg:'#f1f5f9', s:['#f8fafc','#0284c7','#7c3aed','#059669'] },
+        github:  { label:'GitHub Light', fg:'#1f2328', bg:'#f6f8fa', s:['#ffffff','#0969da','#cf222e','#1a7f37'] },
+        paper:   { label:'Paper Warm',   fg:'#2c2416', bg:'#f5f0e8', s:['#fdfbf7','#0891b2','#be185d','#047857'] },
+        lavender:{ label:'Lavender',     fg:'#1e1b4b', bg:'#ede9fe', s:['#f5f3ff','#6d28d9','#db2777','#0891b2'] },
+      },
+    };
+
+    let currentTheme = 'neon';
+
+    function buildThemePicker() {
+      ['dark','light'].forEach(mode => {
+        const el = document.getElementById(mode + '-themes');
+        Object.entries(THEMES[mode]).forEach(([key, t]) => {
+          const d = document.createElement('div');
+          d.className = 'theme-opt' + (key === currentTheme ? ' active' : '');
+          d.dataset.theme = key;
+          d.style.background = t.bg;
+          d.innerHTML = `
+            <div class="theme-swatches">${t.s.map(c=>`<div class="tswatch" style="background:${c}"></div>`).join('')}</div>
+            <div class="theme-opt-name" style="color:${t.fg}">${t.label}</div>`;
+          d.addEventListener('click', e => { e.stopPropagation(); setTheme(key); });
+          el.appendChild(d);
+        });
+      });
+    }
+
+    function setTheme(key) {
+      currentTheme = key;
+      document.documentElement.setAttribute('data-theme', key);
+      document.querySelectorAll('.theme-opt').forEach(o => {
+        o.classList.toggle('active', o.dataset.theme === key);
+      });
+    }
+
+    function toggleThemePanel() {
+      document.getElementById('theme-panel').classList.toggle('open');
+    }
+    document.addEventListener('click', e => {
+      if (!document.getElementById('theme-btn').contains(e.target)) {
+        document.getElementById('theme-panel').classList.remove('open');
+      }
+    });
+
+    // ── Step data ───────────────────────────────────────────────────────────
+    // Closure boxes descriptor:
+    //   { id, label, status, statusColor, vars: [{key, val, cls, updated}], fnRef }
+    const STEPS = [
+      // ── Step 1: Define makeCounter ────────────────────────────────────────
+      {
+        phase: 'define',
+        phaseLabel: 'Definition Phase',
+        phaseDesc: '— outer function is declared in the global scope',
+        activeLines: [1,2,3,4,5,6],
+        scanLines: [],
+        returnedLines: [],
+        active2Lines: [],
+        codeBadge: 'Definition Phase',
+        memPhase: 'Definition',
+        memPhaseCls: '',
+        memBadge: 'Global Scope',
+        closures: [],
+        showEmpty: true,
+        emptyText: 'No closures created yet — function defined but not called',
+        console: [],
+        title: 'Defining makeCounter',
+        desc: 'The <code>makeCounter</code> function is defined and stored in global scope. <strong>Nothing has executed yet.</strong><br><br>Inside the function body we can see two key things: <code>let count = 0</code> (which will become the closed-over variable) and a <code>return</code> statement that returns an inner function.<br><br>At this point, no closure exists — closures are created only when <code>makeCounter()</code> is <em>called</em>.',
+        tip: '💡 A closure is not created when a function is defined — it is created when the function is called and an inner function gains access to the outer scope.',
+        tipCls: '',
+      },
+
+      // ── Step 2: Call makeCounter() — execution context created ────────────
+      {
+        phase: 'call',
+        phaseLabel: 'Execution Phase',
+        phaseDesc: '— makeCounter() is called, creating a new execution context',
+        activeLines: [8],
+        scanLines: [],
+        returnedLines: [],
+        active2Lines: [1,2],
+        codeBadge: 'Calling makeCounter()',
+        memPhase: 'Executing',
+        memPhaseCls: 'exec',
+        memBadge: 'makeCounter Scope',
+        closures: [
+          {
+            id: 'ctx1',
+            label: 'makeCounter() execution context',
+            status: 'running',
+            statusColor: 'var(--a2)',
+            boxCls: '',
+            vars: [
+              { key: 'count', val: '0', cls: 'val-num', updated: true },
+            ],
+            fnRef: null,
+          }
+        ],
+        showEmpty: false,
+        emptyText: '',
+        console: [],
+        title: 'makeCounter() Called',
+        desc: '<code>const counter = makeCounter()</code> begins executing. A new <strong>execution context</strong> is created for <code>makeCounter</code>.<br><br>Inside this context, <code>let count = 0</code> runs — <code>count</code> is initialized to <code>0</code> and lives in <code>makeCounter</code>\'s local scope.<br><br>Normally, when a function returns, its local variables are destroyed. But something special is about to happen…',
+        tip: '💡 Every function call creates its own execution context with its own local scope. count = 0 is initialized right here.',
+        tipCls: '',
+      },
+
+      // ── Step 3: Return the inner function — closure is born ────────────────
+      {
+        phase: 'call',
+        phaseLabel: 'Execution Phase',
+        phaseDesc: '— inner function is returned, capturing the outer scope',
+        activeLines: [3,4,5],
+        scanLines: [],
+        returnedLines: [],
+        active2Lines: [],
+        codeBadge: 'Closure Formed',
+        memPhase: 'Closure Born',
+        memPhaseCls: 'exec',
+        memBadge: 'Scope Captured',
+        closures: [
+          {
+            id: 'ctx1',
+            label: 'makeCounter() scope — CAPTURED',
+            status: 'closed over',
+            statusColor: 'var(--a1)',
+            boxCls: 'alive',
+            vars: [
+              { key: 'count', val: '0', cls: 'val-num', updated: false },
+            ],
+            fnRef: '[[inner fn]] — holds reference to this scope',
+          }
+        ],
+        showEmpty: false,
+        emptyText: '',
+        console: [],
+        title: 'The Inner Function Captures the Scope',
+        desc: 'The <code>return function() { return ++count; }</code> statement does something remarkable: the inner function <strong>captures a reference to the outer scope</strong> — including <code>count</code>.<br><br>Even though <code>makeCounter()</code> is about to finish and its execution context would normally be garbage-collected, the inner function holds a live reference to the scope. The engine keeps <code>count</code> alive in memory.<br><br>This is the closure. The scope box to the right persists — it will outlive the function call.',
+        tip: '💡 The inner function "closes over" the outer scope. This is where the name "closure" comes from — the function closes around its environment.',
+        tipCls: '',
+      },
+
+      // ── Step 4: Assign to const counter ───────────────────────────────────
+      {
+        phase: 'call',
+        phaseLabel: 'Execution Phase',
+        phaseDesc: '— the returned function is assigned to counter',
+        activeLines: [8],
+        scanLines: [],
+        returnedLines: [3,4,5],
+        active2Lines: [],
+        codeBadge: 'Assigned to counter',
+        memPhase: 'Closure Active',
+        memPhaseCls: 'exec',
+        memBadge: 'counter → inner fn',
+        closures: [
+          {
+            id: 'ctx1',
+            label: 'counter\'s closed-over scope',
+            status: 'alive',
+            statusColor: 'var(--a1)',
+            boxCls: 'alive',
+            vars: [
+              { key: 'count', val: '0', cls: 'val-num', updated: false },
+            ],
+            fnRef: 'counter = [[Function]] → this scope',
+          }
+        ],
+        showEmpty: false,
+        emptyText: '',
+        console: [],
+        title: 'counter Holds the Closure',
+        desc: '<code>makeCounter()</code> has returned. Its execution context is gone — but <strong>the scope lives on</strong> because <code>counter</code> holds a reference to the inner function, which holds a reference to the scope.<br><br>The variable <code>counter</code> in the global scope now points to the inner function. That inner function carries its closed-over environment with it like a backpack — wherever <code>counter</code> goes, <code>count</code> goes too.<br><br>Calling <code>counter()</code> will reach into that backpack and access <code>count</code>.',
+        tip: '💡 makeCounter() is gone, but count = 0 is still in memory because counter holds a live reference to the scope.',
+        tipCls: '',
+      },
+
+      // ── Step 5: counter() → 1 ─────────────────────────────────────────────
+      {
+        phase: 'exec',
+        phaseLabel: 'Execution Phase',
+        phaseDesc: '— counter() invoked, reads and mutates closed-over count',
+        activeLines: [10],
+        scanLines: [],
+        returnedLines: [4],
+        active2Lines: [],
+        codeBadge: 'counter() call #1',
+        memPhase: 'count Updated',
+        memPhaseCls: 'exec',
+        memBadge: 'count: 0 → 1',
+        closures: [
+          {
+            id: 'ctx1',
+            label: 'counter\'s closed-over scope',
+            status: 'alive',
+            statusColor: 'var(--a1)',
+            boxCls: 'alive',
+            vars: [
+              { key: 'count', val: '1', cls: 'val-num', updated: true },
+            ],
+            fnRef: 'counter = [[Function]] → this scope',
+          }
+        ],
+        showEmpty: false,
+        emptyText: '',
+        console: [
+          { type: 'num', text: '1' },
+        ],
+        title: 'counter() Returns 1',
+        desc: '<code>counter()</code> executes the inner function. It looks up <code>count</code> through its closure reference and finds it in the captured scope.<br><br>The expression <code>++count</code> increments <code>count</code> from <code>0</code> to <code>1</code> <em>in place</em> — mutating the value inside the closure — and returns <code>1</code>.<br><br>The scope box on the right now shows <code>count = 1</code>. This value persists between calls!',
+        tip: '💡 The inner function can both read AND write the closed-over variable. count is shared state, safely hidden from the outside world.',
+        tipCls: '',
+      },
+
+      // ── Step 6: counter() → 2 ─────────────────────────────────────────────
+      {
+        phase: 'exec',
+        phaseLabel: 'Execution Phase',
+        phaseDesc: '— count persists between calls — this is the power of closures',
+        activeLines: [11],
+        scanLines: [],
+        returnedLines: [4],
+        active2Lines: [],
+        codeBadge: 'counter() call #2',
+        memPhase: 'count Persists',
+        memPhaseCls: 'exec',
+        memBadge: 'count: 1 → 2',
+        closures: [
+          {
+            id: 'ctx1',
+            label: 'counter\'s closed-over scope',
+            status: 'alive',
+            statusColor: 'var(--a1)',
+            boxCls: 'alive',
+            vars: [
+              { key: 'count', val: '2', cls: 'val-num', updated: true },
+            ],
+            fnRef: 'counter = [[Function]] → this scope',
+          }
+        ],
+        showEmpty: false,
+        emptyText: '',
+        console: [
+          { type: 'num', text: '1' },
+          { type: 'num', text: '2' },
+        ],
+        title: 'count Persists! Returns 2',
+        desc: '<code>counter()</code> is called again. The inner function reaches back into the <em>same</em> closure scope — the <strong>same <code>count</code> variable from before</strong>.<br><br><code>count</code> is now <code>1</code> (from the previous call). <code>++count</code> increments it to <code>2</code> and returns <code>2</code>.<br><br>This is the magic of closures: <strong>state persists between calls</strong>, but remains completely private. No code outside of <code>counter</code> can directly touch or see <code>count</code>.',
+        tip: '💡 count = 2 now. Each subsequent call will increment it further. This is a private counter — data encapsulation via closure!',
+        tipCls: '',
+      },
+
+      // ── Step 7: const counter2 = makeCounter() — independent closure ───────
+      {
+        phase: 'multi',
+        phaseLabel: 'Independent Closures',
+        phaseDesc: '— each makeCounter() call creates a brand new, isolated scope',
+        activeLines: [13],
+        scanLines: [],
+        returnedLines: [],
+        active2Lines: [1,2],
+        codeBadge: 'counter2 created',
+        memPhase: 'Two Closures',
+        memPhaseCls: 'multi',
+        memBadge: 'Independent Scopes',
+        closures: [
+          {
+            id: 'ctx1',
+            label: 'counter\'s closed-over scope',
+            status: 'alive',
+            statusColor: 'var(--a1)',
+            boxCls: 'alive',
+            vars: [
+              { key: 'count', val: '2', cls: 'val-num', updated: false },
+            ],
+            fnRef: 'counter → this scope',
+          },
+          {
+            id: 'ctx2',
+            label: 'counter2\'s closed-over scope',
+            status: 'just created',
+            statusColor: 'var(--a2)',
+            boxCls: 'alive2',
+            vars: [
+              { key: 'count', val: '0', cls: 'val-num', updated: true },
+            ],
+            fnRef: 'counter2 → this scope',
+          }
+        ],
+        showEmpty: false,
+        emptyText: '',
+        console: [
+          { type: 'num', text: '1' },
+          { type: 'num', text: '2' },
+        ],
+        title: 'A Second, Independent Closure',
+        desc: '<code>const counter2 = makeCounter()</code> calls <code>makeCounter()</code> again. This is a <strong>completely new execution context</strong> with its own fresh <code>count = 0</code>.<br><br>Now there are <strong>two separate closure scopes</strong> in memory — each owned by its respective inner function. They share the same code, but have completely separate state.<br><br>Watch the right panel: <code>counter</code>\'s <code>count</code> is still <code>2</code>. <code>counter2</code>\'s <code>count</code> starts fresh at <code>0</code>. They are fully independent.',
+        tip: '💡 Each call to makeCounter() produces a new closure with its own private count. This is the factory function pattern — closures as object-like state containers.',
+        tipCls: 'ok-tip',
+      },
+
+      // ── Step 8: Both counters independent ─────────────────────────────────
+      {
+        phase: 'multi',
+        phaseLabel: 'Independent Closures',
+        phaseDesc: '— counter → 3, counter2 → 1: completely separate state',
+        activeLines: [15, 16],
+        scanLines: [],
+        returnedLines: [4],
+        active2Lines: [],
+        codeBadge: 'Both counters fire',
+        memPhase: 'Isolated State',
+        memPhaseCls: 'multi',
+        memBadge: 'No Interference',
+        closures: [
+          {
+            id: 'ctx1',
+            label: 'counter\'s closed-over scope',
+            status: 'alive',
+            statusColor: 'var(--a1)',
+            boxCls: 'alive',
+            vars: [
+              { key: 'count', val: '3', cls: 'val-num', updated: true },
+            ],
+            fnRef: 'counter → this scope',
+          },
+          {
+            id: 'ctx2',
+            label: 'counter2\'s closed-over scope',
+            status: 'alive',
+            statusColor: 'var(--a2)',
+            boxCls: 'alive2',
+            vars: [
+              { key: 'count', val: '1', cls: 'val-num', updated: true },
+            ],
+            fnRef: 'counter2 → this scope',
+          }
+        ],
+        showEmpty: false,
+        emptyText: '',
+        console: [
+          { type: 'num', text: '1' },
+          { type: 'num', text: '2' },
+          { type: 'num', text: '3', label: 'counter()' },
+          { type: 'ok',  text: '1', label: 'counter2()' },
+        ],
+        title: 'Completely Isolated — counter → 3, counter2 → 1',
+        desc: 'Both closures are invoked. <code>counter()</code> increments its private <code>count</code> from <code>2</code> → <code>3</code>. <code>counter2()</code> increments its private <code>count</code> from <code>0</code> → <code>1</code>.<br><br>They <strong>do not interfere with each other</strong>. Each closed-over scope is a separate pocket of memory.<br><br>This is the core power of closures: <strong>private state, independently managed, shared through functions</strong>. No classes, no global variables — just a function returning a function.',
+        tip: '💡 Summary: A closure = a function + its captured lexical environment. Every makeCounter() call creates a new, independent closure. This is why closures are the foundation of data privacy in JavaScript.',
+        tipCls: 'ok-tip',
+      },
+    ];
+
+    // ── State ───────────────────────────────────────────────────────────────
+    let currentStep = 0;
+    let playing = false;
+    let playTimer = null;
+
+    // ── Render closure boxes ─────────────────────────────────────────────────
+    function renderClosureBoxes(closures) {
+      const wrap = document.getElementById('closure-boxes');
+      wrap.innerHTML = '';
+
+      closures.forEach((c, idx) => {
+        const isSecond = c.boxCls === 'alive2';
+
+        // Arrow between boxes
+        if (idx > 0) {
+          const arrow = document.createElement('div');
+          arrow.className = 'closure-arrow-down';
+          arrow.textContent = '— independent from —';
+          wrap.appendChild(arrow);
+        }
+
+        const box = document.createElement('div');
+        box.className = 'closure-box' + (c.boxCls ? ' ' + c.boxCls : '');
+
+        const headColor = isSecond ? 'var(--a2)' : 'var(--a1)';
+        const rows = c.vars.map(v => `
+          <div class="closure-row${v.updated ? ' updated' : ''}">
+            <span class="closure-row-key">count</span>
+            <span class="closure-row-arrow">→</span>
+            <span class="closure-row-val ${v.cls}">${v.val}</span>
+          </div>`).join('');
+
+        const fnRow = c.fnRef ? `
+          <div class="closure-row" style="margin-top:4px;border-top:1px solid var(--border);padding-top:6px;">
+            <span class="closure-row-key" style="font-size:11px;color:var(--muted);">ref</span>
+            <span class="closure-row-arrow">→</span>
+            <span class="closure-row-val ${isSecond ? 'val-fn2' : 'val-fn'}" style="font-size:11px;">${c.fnRef}</span>
+          </div>` : '';
+
+        box.innerHTML = `
+          <div class="closure-box-head">
+            <span class="closure-box-icon">🔒</span>
+            <span class="closure-box-label" style="color:${headColor}">${c.label}</span>
+            <span class="closure-box-status" style="color:${c.statusColor}">${c.status}</span>
+          </div>
+          <div class="closure-box-body">
+            ${rows}
+            ${fnRow}
+          </div>`;
+
+        wrap.appendChild(box);
+      });
+    }
+
+    // ── Render ──────────────────────────────────────────────────────────────
+    function render() {
+      const s = STEPS[currentStep];
+      const total = STEPS.length;
+
+      // Phase banner
+      const banner = document.getElementById('phase-banner');
+      let bannerCls = 'phase-banner';
+      if (s.phase === 'exec' || s.phase === 'call') bannerCls += ' exec';
+      if (s.phase === 'multi') bannerCls += ' multi';
+      banner.className = bannerCls;
+      document.getElementById('phase-label').textContent = s.phaseLabel;
+      document.getElementById('phase-desc').textContent = s.phaseDesc;
+      document.getElementById('phase-step').textContent = `Step ${currentStep + 1} / ${total}`;
+
+      // Code lines
+      document.querySelectorAll('.c-line').forEach(el => {
+        const line = parseInt(el.dataset.line);
+        el.classList.remove('active', 'active2', 'scan', 'returned');
+        if (s.activeLines && s.activeLines.includes(line)) {
+          el.classList.add('active');
+        } else if (s.active2Lines && s.active2Lines.includes(line)) {
+          el.classList.add('active2');
+        } else if (s.returnedLines && s.returnedLines.includes(line)) {
+          el.classList.add('returned');
+        } else if (s.scanLines && s.scanLines.includes(line)) {
+          el.classList.add('scan');
+        }
+      });
+
+      // Code phase badge
+      document.getElementById('code-phase-badge').textContent = s.codeBadge;
+
+      // Mem phase label
+      const mp = document.getElementById('mem-phase');
+      mp.textContent = s.memPhase;
+      mp.className = 'mem-phase' + (s.memPhaseCls ? ' ' + s.memPhaseCls : '');
+
+      // Mem badge
+      document.getElementById('mem-badge').textContent = s.memBadge;
+
+      // Closure state
+      const empty = document.getElementById('mem-empty');
+      const boxes = document.getElementById('closure-boxes');
+
+      if (s.showEmpty) {
+        empty.textContent = s.emptyText;
+        empty.style.display = 'block';
+        boxes.style.display = 'none';
+      } else {
+        empty.style.display = 'none';
+        boxes.style.display = 'block';
+        renderClosureBoxes(s.closures);
+      }
+
+      // Explanation
+      document.getElementById('ex-num').textContent = `Step ${currentStep + 1} of ${total}`;
+      document.getElementById('ex-badge').textContent = `Step ${currentStep + 1} of ${total} — ${s.title}`;
+      document.getElementById('ex-title').textContent = s.title;
+      document.getElementById('ex-desc').innerHTML = s.desc;
+      const tip = document.getElementById('ex-tip');
+      tip.textContent = s.tip;
+      tip.className = 'ex-tip' + (s.tipCls ? ' ' + s.tipCls : '');
+
+      // Console
+      const conBody = document.getElementById('con-body');
+      if (s.console.length === 0) {
+        conBody.innerHTML = '<div class="con-empty">No output yet — code hasn\'t executed</div>';
+      } else {
+        conBody.innerHTML = s.console.map(c => {
+          const label = c.label ? `<span style="color:var(--border);font-size:11px;margin-left:8px;">${c.label}</span>` : '';
+          return `
+            <div class="con-line">
+              <span class="con-prompt">›</span>
+              <span class="co-${c.type}">${c.text}</span>
+              ${label}
+            </div>`;
+        }).join('');
+      }
+
+      // Dots
+      const dots = document.getElementById('s-dots');
+      dots.innerHTML = STEPS.map((_, i) => `
+        <div class="s-dot${i === currentStep ? ' on' : i < currentStep ? ' done' : ''}"
+             onclick="goToStep(${i})" title="Step ${i+1}"></div>`).join('');
+
+      // Counter
+      const phaseWord = s.phase === 'define' ? 'Definition' : s.phase === 'multi' ? 'Multi-Closure' : 'Execution';
+      document.getElementById('s-counter').innerHTML =
+        `<b>${phaseWord}</b> · ${currentStep + 1} / ${total}`;
+
+      // Buttons
+      document.getElementById('btn-prev').disabled = currentStep === 0;
+      document.getElementById('btn-next').disabled = currentStep === total - 1;
+    }
+
+    // ── Navigation ──────────────────────────────────────────────────────────
+    function prevStep() { if (currentStep > 0) { currentStep--; render(); } }
+    function nextStep() {
+      if (currentStep < STEPS.length - 1) { currentStep++; render(); }
+      else if (playing) stopPlay();
+    }
+    function goToStep(i) { currentStep = i; render(); }
+
+    function togglePlay() {
+      playing ? stopPlay() : startPlay();
+    }
+    function startPlay() {
+      playing = true;
+      document.getElementById('btn-play').textContent = '⏸ Pause';
+      document.getElementById('btn-play').classList.add('playing');
+      playTimer = setInterval(() => {
+        if (currentStep < STEPS.length - 1) { currentStep++; render(); }
+        else stopPlay();
+      }, 1800);
+    }
+    function stopPlay() {
+      playing = false;
+      clearInterval(playTimer);
+      document.getElementById('btn-play').textContent = '⏵ Auto-play';
+      document.getElementById('btn-play').classList.remove('playing');
+    }
+
+    // Keyboard nav
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextStep();
+      if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   prevStep();
+      if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+    });
+
+    // Init
+    buildThemePicker();
+    render();
+  </script>
+</body>
+</html>

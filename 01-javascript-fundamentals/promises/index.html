@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="neon">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Promises | JavaScript Visualized</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ── Theme tokens ──────────────────────────────────────────────────────── */
+    [data-theme="neon"] {
+      --bg: #0d1117; --surface: #161b22; --card: #1c2128; --border: #30363d;
+      --text: #e6edf3; --muted: #8b949e; --subtle: #21262d;
+      --a1: #06b6d4; --a2: #ec4899; --a3: #a855f7;
+      --ok: #10b981; --warn: #f97316; --err: #ef4444;
+      --r: 8px; --code-bg: #0d1117; --btn-text: #000;
+      --sh: none;
+    }
+    [data-theme="obsidian"] {
+      --bg: #09090b; --surface: #111115; --card: #18181c; --border: #27272a;
+      --text: #fafafa; --muted: #71717a; --subtle: #1c1c1f;
+      --a1: #22d3ee; --a2: #f59e0b; --a3: #4ade80;
+      --ok: #22c55e; --warn: #f59e0b; --err: #f87171;
+      --r: 5px; --code-bg: #050507; --btn-text: #000;
+      --sh: none;
+    }
+    [data-theme="slate"] {
+      --bg: #f8fafc; --surface: #f1f5f9; --card: #e2e8f0; --border: #cbd5e1;
+      --text: #0f172a; --muted: #475569; --subtle: #e8edf4;
+      --a1: #0284c7; --a2: #7c3aed; --a3: #0891b2;
+      --ok: #059669; --warn: #d97706; --err: #dc2626;
+      --r: 6px; --code-bg: #f1f5f9; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="github"] {
+      --bg: #ffffff; --surface: #f6f8fa; --card: #f0f2f5; --border: #d0d7de;
+      --text: #1f2328; --muted: #656d76; --subtle: #eaeef2;
+      --a1: #0969da; --a2: #cf222e; --a3: #8250df;
+      --ok: #1a7f37; --warn: #9a6700; --err: #cf222e;
+      --r: 8px; --code-bg: #f6f8fa; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="paper"] {
+      --bg: #fdfbf7; --surface: #f5f0e8; --card: #ede8dd; --border: #d4c9b8;
+      --text: #2c2416; --muted: #7a6a54; --subtle: #ece7db;
+      --a1: #0891b2; --a2: #be185d; --a3: #7c3aed;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 10px; --code-bg: #f5f0e8; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.04);
+    }
+    [data-theme="lavender"] {
+      --bg: #f5f3ff; --surface: #ede9fe; --card: #ddd6fe; --border: #c4b5fd;
+      --text: #1e1b4b; --muted: #5b21b6; --subtle: #e8e4fc;
+      --a1: #6d28d9; --a2: #db2777; --a3: #0891b2;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 12px; --code-bg: #ede9fe; --btn-text: #fff;
+      --sh: 0 3px 10px rgba(109,40,217,0.12), 0 1px 4px rgba(109,40,217,0.06);
+    }
+    [data-theme="synth"] {
+      --bg: #0d0015; --surface: #180028; --card: #220040; --border: #400080;
+      --text: #f0e8ff; --muted: #8050b0; --subtle: #1e0035;
+      --a1: #e879f9; --a2: #fbbf24; --a3: #67e8f9;
+      --ok: #4ade80; --warn: #fbbf24; --err: #f87171;
+      --r: 4px; --code-bg: #0a000f; --btn-text: #000;
+      --sh: none;
+    }
+
+    /* ── Reset + Base ──────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      transition: background 0.25s, color 0.25s;
+      min-height: 100vh;
+    }
+    code, .mono {
+      font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ── Navbar ────────────────────────────────────────────────────────────── */
+    .nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--sh);
+    }
+    .nav-back { font-size: 12px; color: var(--muted); text-decoration: none; display: flex; align-items: center; gap: 4px; }
+    .nav-back:hover { color: var(--a1); }
+    .nav-sep  { color: var(--border); font-size: 16px; }
+    .nav-brand { font-size: 14px; font-weight: 700; color: var(--a1); letter-spacing: -0.01em; }
+    .nav-crumb { font-size: 12px; color: var(--muted); }
+    .nav-space { flex: 1; }
+    .nav-pill  {
+      font-size: 10px; font-weight: 600; padding: 3px 10px;
+      border-radius: 99px; border: 1px solid var(--a1); color: var(--a1); opacity: 0.7;
+    }
+    .nav-icon-btn {
+      width: 32px; height: 32px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--card);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 14px; transition: all 0.15s;
+      position: relative;
+    }
+    .nav-icon-btn:hover { border-color: var(--a1); color: var(--a1); }
+
+    /* Theme panel */
+    .theme-panel {
+      position: absolute; top: calc(100% + 8px); right: 0;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px;
+      width: 290px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 200;
+    }
+    .theme-panel.open { display: block; }
+    .theme-section-label {
+      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.12em; color: var(--muted); margin-bottom: 8px;
+    }
+    .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 12px; }
+    .theme-grid:last-child { margin-bottom: 0; }
+    .theme-opt {
+      padding: 7px 9px; border-radius: 6px; border: 2px solid transparent;
+      cursor: pointer; display: flex; align-items: center; gap: 7px;
+      transition: border-color 0.15s; overflow: hidden; min-width: 0;
+    }
+    .theme-opt:hover { border-color: rgba(128,128,200,0.3); }
+    .theme-opt.active { border-color: var(--a1); }
+    .theme-swatches { display: flex; gap: 2px; flex-shrink: 0; }
+    .tswatch { width: 11px; height: 11px; border-radius: 2px; }
+    .theme-opt-name { font-size: 10.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+    /* ── Page header ───────────────────────────────────────────────────────── */
+    .page-header {
+      padding: 28px 24px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-row { display: flex; align-items: flex-start; gap: 16px; }
+    .header-icon {
+      width: 52px; height: 52px; border-radius: var(--r);
+      background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; flex-shrink: 0; box-shadow: var(--sh);
+    }
+    .header-title { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+    .header-sub   { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .header-tags  { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+    .tag     { padding: 3px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); font-size: 10.5px; color: var(--muted); }
+    .tag-a1  { border-color: var(--a1); color: var(--a1); }
+    .tag-a2  { border-color: var(--a2); color: var(--a2); }
+    .tag-a3  { border-color: var(--a3); color: var(--a3); }
+
+    /* ── Phase banner ──────────────────────────────────────────────────────── */
+    .phase-banner {
+      margin: 0 24px;
+      margin-top: 20px;
+      padding: 10px 16px;
+      border-radius: var(--r);
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s;
+    }
+    .phase-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--a1); flex-shrink: 0;
+    }
+    .phase-banner.exec .phase-dot { background: var(--ok); }
+    .phase-banner.reject .phase-dot { background: var(--err); }
+    .phase-banner.async .phase-dot { background: var(--a3); }
+    .phase-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--a1); }
+    .phase-banner.exec .phase-label { color: var(--ok); }
+    .phase-banner.reject .phase-label { color: var(--err); }
+    .phase-banner.async .phase-label { color: var(--a3); }
+    .phase-desc { font-size: 12px; color: var(--muted); margin-left: 4px; }
+    .phase-step { margin-left: auto; font-size: 11px; color: var(--muted); font-family: 'Fira Code', monospace; }
+
+    /* ── Layout ────────────────────────────────────────────────────────────── */
+    .main { padding: 20px 24px 40px; display: flex; flex-direction: column; gap: 18px; }
+    .cols {
+      display: grid;
+      grid-template-columns: 5fr 4fr;
+      gap: 18px;
+    }
+    @media (max-width: 860px) {
+      .cols { grid-template-columns: 1fr; }
+    }
+
+    /* ── Panel ─────────────────────────────────────────────────────────────── */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+      box-shadow: var(--sh);
+      transition: box-shadow 0.3s;
+    }
+    /* Dark mode glows */
+    [data-theme="neon"]    .panel-code    { box-shadow: 0 0 22px rgba(6,182,212,0.18); }
+    [data-theme="neon"]    .panel-mem     { box-shadow: 0 0 22px rgba(236,72,153,0.18); }
+    [data-theme="neon"]    .panel-explain { box-shadow: 0 0 16px rgba(168,85,247,0.15); }
+    [data-theme="obsidian"].panel-code    { box-shadow: 0 0 18px rgba(34,211,238,0.15); }
+    [data-theme="obsidian"].panel-mem     { box-shadow: 0 0 18px rgba(245,158,11,0.15); }
+    [data-theme="synth"]   .panel-code    { box-shadow: 0 0 28px rgba(232,121,249,0.3); }
+    [data-theme="synth"]   .panel-mem     { box-shadow: 0 0 28px rgba(251,191,36,0.25); }
+    /* Error state glow */
+    .panel.error-glow { box-shadow: 0 0 28px rgba(239,68,68,0.35) !important; }
+    /* Fulfilled glow */
+    .panel.ok-glow { box-shadow: 0 0 28px rgba(16,185,129,0.35) !important; }
+
+    .panel-head {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .panel-dot   { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .panel-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; }
+    .panel-badge { margin-left: auto; font-size: 9.5px; padding: 2px 8px; border-radius: 99px; border: 1px solid currentColor; opacity: 0.65; }
+
+    /* ── Code panel ────────────────────────────────────────────────────────── */
+    .code-body {
+      padding: 12px 0;
+      font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 15px;
+      line-height: 1.8;
+      background: var(--code-bg);
+    }
+    .c-line { display: flex; align-items: baseline; padding: 0 14px; gap: 10px; transition: background 0.2s; }
+    .c-line.active {
+      background: color-mix(in srgb, var(--a1) 10%, transparent);
+      border-left: 2px solid var(--a1);
+      padding-left: 12px;
+    }
+    .c-line.active-ok {
+      background: color-mix(in srgb, var(--ok) 10%, transparent);
+      border-left: 2px solid var(--ok);
+      padding-left: 12px;
+    }
+    .c-line.active-err {
+      background: color-mix(in srgb, var(--err) 10%, transparent);
+      border-left: 2px solid var(--err);
+      padding-left: 12px;
+    }
+    .c-line.active-a3 {
+      background: color-mix(in srgb, var(--a3) 10%, transparent);
+      border-left: 2px solid var(--a3);
+      padding-left: 12px;
+    }
+    .c-line.dim { opacity: 0.35; }
+    .c-num { min-width: 20px; text-align: right; font-size: 13px; color: var(--border); user-select: none; flex-shrink: 0; transition: color 0.2s; }
+    .c-line.active .c-num   { color: var(--a1); }
+    .c-line.active-ok .c-num  { color: var(--ok); }
+    .c-line.active-err .c-num { color: var(--err); }
+    .c-line.active-a3 .c-num  { color: var(--a3); }
+    .c-code { flex: 1; color: var(--text); }
+
+    /* Syntax */
+    .kw  { color: var(--a2); }
+    .fn  { color: var(--a1); }
+    .str { color: var(--ok); }
+    .cm  { color: var(--muted); font-style: italic; font-size: 13px; }
+    .num { color: var(--warn); }
+    .c-sep { display: block; height: 6px; }
+
+    /* ── Promise State panel ───────────────────────────────────────────────── */
+    .state-body { padding: 16px 16px 20px; min-height: 200px; display: flex; flex-direction: column; gap: 14px; }
+
+    /* Big state badge */
+    .promise-obj {
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: calc(var(--r) + 2px);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .promise-obj-label {
+      font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--muted);
+    }
+    .promise-state-row { display: flex; align-items: center; gap: 10px; }
+    .promise-state-key { font-family: 'Fira Code', monospace; font-size: 13px; color: var(--muted); min-width: 60px; }
+    .state-badge {
+      font-size: 12px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; padding: 4px 14px; border-radius: 99px;
+      border: 2px solid currentColor;
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .state-badge.pending  { color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent); }
+    .state-badge.fulfilled { color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); animation: badgePop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .state-badge.rejected  { color: var(--err); background: color-mix(in srgb, var(--err) 10%, transparent); animation: badgePop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes badgePop {
+      0%   { transform: scale(0.75); opacity: 0.4; }
+      60%  { transform: scale(1.1); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .promise-value-row { display: flex; align-items: baseline; gap: 10px; }
+    .promise-value-val {
+      font-family: 'Fira Code', monospace; font-size: 14px;
+      transition: all 0.3s;
+    }
+    .pv-undef { color: var(--muted); font-style: italic; }
+    .pv-ok    { color: var(--ok); }
+    .pv-err   { color: var(--err); }
+
+    /* Handler slots */
+    .handlers-section { display: flex; flex-direction: column; gap: 6px; }
+    .handlers-label {
+      font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--muted); margin-bottom: 2px;
+    }
+    .handler-row {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 10px; border-radius: calc(var(--r) - 2px);
+      border: 1px solid var(--border);
+      background: var(--code-bg);
+      font-family: 'Fira Code', monospace; font-size: 13px;
+      transition: all 0.25s;
+    }
+    .handler-row.active-handler {
+      border-color: var(--ok);
+      background: color-mix(in srgb, var(--ok) 8%, transparent);
+    }
+    .handler-row.inactive-handler { opacity: 0.35; }
+    .handler-row.err-handler {
+      border-color: var(--err);
+      background: color-mix(in srgb, var(--err) 8%, transparent);
+    }
+    .handler-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border); flex-shrink: 0; transition: background 0.25s; }
+    .active-handler .handler-dot { background: var(--ok); }
+    .err-handler .handler-dot { background: var(--err); }
+    .handler-name { color: var(--a1); }
+    .handler-state-text { margin-left: auto; font-size: 10px; color: var(--muted); }
+    .active-handler .handler-state-text { color: var(--ok); }
+    .err-handler .handler-state-text { color: var(--err); }
+
+    /* State machine flow diagram */
+    .state-flow {
+      display: flex; align-items: center; justify-content: center; gap: 0;
+      padding: 10px 8px 4px;
+    }
+    .sf-node {
+      padding: 5px 12px; border-radius: 99px; font-size: 11px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.06em; border: 1px solid var(--border);
+      color: var(--muted); background: var(--code-bg);
+      transition: all 0.3s;
+      text-align: center;
+    }
+    .sf-node.sf-active-pending  { color: var(--warn); border-color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent); }
+    .sf-node.sf-active-ok       { color: var(--ok);   border-color: var(--ok);   background: color-mix(in srgb, var(--ok)   10%, transparent); }
+    .sf-node.sf-active-err      { color: var(--err);  border-color: var(--err);  background: color-mix(in srgb, var(--err)  10%, transparent); }
+    .sf-node.sf-active-a3       { color: var(--a3);   border-color: var(--a3);   background: color-mix(in srgb, var(--a3)   10%, transparent); }
+    .sf-arrow { font-size: 16px; color: var(--border); padding: 0 4px; }
+    .sf-arrow.sf-arrow-ok  { color: var(--ok); }
+    .sf-arrow.sf-arrow-err { color: var(--err); }
+
+    /* ── Explain panel ─────────────────────────────────────────────────────── */
+    .explain-body { padding: 20px 24px; display: flex; gap: 32px; align-items: flex-start; }
+    .explain-main { flex: 1; min-width: 0; }
+    .explain-aside { width: 320px; flex-shrink: 0; }
+    .ex-num   { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 6px; }
+    .ex-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 10px; line-height: 1.3; }
+    .ex-desc  { font-size: 14px; color: var(--muted); line-height: 1.75; }
+    .ex-desc code { font-family: 'Fira Code', monospace; color: var(--a1); font-size: 13px; }
+    .ex-desc strong { color: var(--text); font-weight: 600; }
+    .ex-tip {
+      margin-top: 0; padding: 14px 16px;
+      background: color-mix(in srgb, var(--a1) 7%, transparent);
+      border-left: 3px solid var(--a1); border-radius: 0 6px 6px 0;
+      font-size: 13.5px; color: var(--a1); line-height: 1.65;
+    }
+    .ex-tip code { font-family: 'Fira Code', monospace; font-size: 12.5px; }
+    .ex-tip.warn-tip { background: color-mix(in srgb, var(--err) 7%, transparent); border-color: var(--err); color: var(--err); }
+    .ex-tip.ok-tip   { background: color-mix(in srgb, var(--ok) 7%, transparent); border-color: var(--ok); color: var(--ok); }
+    .ex-tip.a3-tip   { background: color-mix(in srgb, var(--a3) 7%, transparent); border-color: var(--a3); color: var(--a3); }
+    @media (max-width: 860px) {
+      .explain-body { flex-direction: column; }
+      .explain-aside { width: 100%; }
+    }
+
+    /* ── Step controls ─────────────────────────────────────────────────────── */
+    .steps {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--r);
+      padding: 14px 20px; display: flex; align-items: center; justify-content: center;
+      gap: 14px; flex-wrap: wrap; box-shadow: var(--sh);
+    }
+    .s-btn {
+      padding: 9px 20px; border-radius: calc(var(--r) - 2px);
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit;
+      white-space: nowrap; transition: all 0.15s; user-select: none;
+    }
+    .s-btn:hover:not(:disabled) { border-color: var(--a1); color: var(--a1); }
+    .s-btn:disabled { opacity: 0.35; cursor: default; }
+    .s-btn-primary {
+      background: var(--a1); border-color: var(--a1); color: var(--btn-text);
+      font-weight: 600; min-width: 96px;
+    }
+    .s-btn-primary:hover:not(:disabled) { opacity: 0.88; border-color: var(--a1); color: var(--btn-text); }
+    .s-btn-primary.playing { background: var(--a2); border-color: var(--a2); }
+
+    .s-dots { display: flex; gap: 5px; align-items: center; }
+    .s-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); transition: all 0.2s; cursor: pointer; }
+    .s-dot:hover { background: var(--muted); }
+    .s-dot.on { background: var(--a1); width: 20px; border-radius: 4px; }
+    .s-dot.done { background: color-mix(in srgb, var(--a1) 40%, var(--border)); }
+    .s-counter { font-size: 14px; color: var(--muted); min-width: 160px; text-align: center; font-family: 'Fira Code', monospace; }
+    .s-counter b { color: var(--text); }
+
+    /* ── Console ───────────────────────────────────────────────────────────── */
+    .console {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: var(--r); overflow: hidden; box-shadow: var(--sh);
+    }
+    .con-head {
+      padding: 8px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
+      font-size: 10.5px; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .con-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--a1); }
+    .con-body { padding: 10px 14px; font-family: 'Fira Code', monospace; font-size: 14px; min-height: 44px; }
+    .con-line { display: flex; gap: 8px; padding: 2px 0; animation: fadeIn 0.25s ease; }
+    .con-prompt { color: var(--border); user-select: none; }
+    .co-warn { color: var(--warn); }
+    .co-ok   { color: var(--ok); }
+    .co-err  { color: var(--err); }
+    .co-info { color: var(--a1); }
+    .co-muted { color: var(--muted); }
+    .con-empty { color: var(--muted); font-style: italic; font-size: 13.5px; padding: 4px 0; }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="nav">
+    <a class="nav-back" href="../../index.html">← Back</a>
+    <span class="nav-sep">/</span>
+    <span class="nav-brand">JS Visualized</span>
+    <span class="nav-sep">/</span>
+    <span class="nav-crumb">01 Fundamentals</span>
+    <span class="nav-sep">/</span>
+    <span class="nav-crumb">Promises</span>
+    <span class="nav-space"></span>
+    <span class="nav-pill">Interactive</span>
+    <div class="nav-icon-btn" id="theme-btn" title="Change theme" onclick="toggleThemePanel()">🎨
+      <div class="theme-panel" id="theme-panel">
+        <div class="theme-section-label">Dark Themes</div>
+        <div class="theme-grid" id="dark-themes"></div>
+        <div class="theme-section-label">Light Themes</div>
+        <div class="theme-grid" id="light-themes"></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page header -->
+  <div class="page-header">
+    <div class="header-row">
+      <div class="header-icon">🤝</div>
+      <div>
+        <div class="header-title">Promises</div>
+        <div class="header-sub">Async operations, state machines, and chaining with .then() and async/await</div>
+      </div>
+    </div>
+    <div class="header-tags">
+      <span class="tag tag-a1">Async</span>
+      <span class="tag tag-a2">Pending</span>
+      <span class="tag tag-a3">Fulfilled</span>
+      <span class="tag">Rejected</span>
+      <span class="tag">async/await</span>
+    </div>
+  </div>
+
+  <!-- Phase banner -->
+  <div class="phase-banner" id="phase-banner">
+    <div class="phase-dot"></div>
+    <span class="phase-label" id="phase-label">Creation</span>
+    <span class="phase-desc" id="phase-desc">— new Promise(executor) allocates a promise object</span>
+    <span class="phase-step" id="phase-step">Step 1 / 8</span>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Step controls (top) -->
+    <div class="steps">
+      <button class="s-btn" id="btn-prev" onclick="prevStep()">← Prev</button>
+      <div class="s-dots" id="s-dots"></div>
+      <div class="s-counter" id="s-counter"><b>Creation</b> · 1 / 8</div>
+      <button class="s-btn" id="btn-next" onclick="nextStep()">Next →</button>
+      <button class="s-btn s-btn-primary" id="btn-play" onclick="togglePlay()">⏵ Auto-play</button>
+    </div>
+
+    <!-- 2-col panels -->
+    <div class="cols">
+
+      <!-- Code panel -->
+      <div class="panel panel-code" id="panel-code">
+        <div class="panel-head">
+          <div class="panel-dot" style="background:var(--a1)"></div>
+          <span class="panel-title" style="color:var(--a1)">Source Code</span>
+          <span class="panel-badge" id="code-phase-badge" style="color:var(--a1)">Promise Creation</span>
+        </div>
+        <div class="code-body" id="code-body">
+          <!-- Lines populated by JS -->
+        </div>
+      </div>
+
+      <!-- Promise State panel -->
+      <div class="panel panel-mem" id="panel-state">
+        <div class="panel-head">
+          <div class="panel-dot" style="background:var(--a2)"></div>
+          <span class="panel-title" style="color:var(--a2)">Promise State</span>
+          <span class="panel-badge" id="state-badge" style="color:var(--a2)">State Machine</span>
+        </div>
+        <div class="state-body" id="state-body">
+
+          <!-- State machine flow -->
+          <div class="state-flow" id="state-flow">
+            <div class="sf-node" id="sf-pending">Pending</div>
+            <span class="sf-arrow" id="sf-arrow-ok">→</span>
+            <div class="sf-node" id="sf-fulfilled">Fulfilled</div>
+            <span class="sf-arrow" id="sf-arrow-err">→</span>
+            <div class="sf-node" id="sf-rejected">Rejected</div>
+          </div>
+
+          <!-- Promise object visualization -->
+          <div class="promise-obj" id="promise-obj">
+            <div class="promise-obj-label">Promise Object</div>
+            <div class="promise-state-row">
+              <span class="promise-state-key">[[State]]</span>
+              <span class="state-badge pending" id="state-badge-main">pending</span>
+            </div>
+            <div class="promise-value-row">
+              <span class="promise-state-key">[[Value]]</span>
+              <span class="promise-value-val pv-undef" id="promise-value">undefined</span>
+            </div>
+          </div>
+
+          <!-- Handlers -->
+          <div class="handlers-section" id="handlers-section">
+            <div class="handlers-label">Registered Handlers</div>
+            <div class="handler-row inactive-handler" id="handler-then">
+              <div class="handler-dot"></div>
+              <span class="handler-name">.then(</span><span style="color:var(--muted)">result =&gt; …</span><span class="handler-name">)</span>
+              <span class="handler-state-text" id="handler-then-state">waiting</span>
+            </div>
+            <div class="handler-row inactive-handler" id="handler-catch">
+              <div class="handler-dot"></div>
+              <span class="handler-name">.catch(</span><span style="color:var(--muted)">err =&gt; …</span><span class="handler-name">)</span>
+              <span class="handler-state-text" id="handler-catch-state">waiting</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div><!-- cols -->
+
+    <!-- What's Happening — full-width row -->
+    <div class="panel panel-explain">
+      <div class="panel-head">
+        <div class="panel-dot" style="background:var(--a3)"></div>
+        <span class="panel-title" style="color:var(--a3)">What's Happening</span>
+        <span class="panel-badge" id="ex-badge" style="color:var(--a3)">Step 1 of 8</span>
+      </div>
+      <div class="explain-body">
+        <div class="explain-main">
+          <div class="ex-num" id="ex-num">Step 1 of 8</div>
+          <div class="ex-title" id="ex-title">Promise Created</div>
+          <div class="ex-desc" id="ex-desc">Loading...</div>
+        </div>
+        <div class="explain-aside">
+          <div class="ex-tip" id="ex-tip"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Console -->
+    <div class="console">
+      <div class="con-head"><div class="con-dot"></div>Console Output</div>
+      <div class="con-body" id="con-body">
+        <div class="con-empty" id="con-empty">No output yet — promise is pending</div>
+      </div>
+    </div>
+
+  </div><!-- main -->
+
+  <script>
+    // ── Theme data ──────────────────────────────────────────────────────────
+    const THEMES = {
+      dark: {
+        neon:    { label:'Terminal Neon', fg:'#c9d1d9', bg:'#161b22', s:['#0d1117','#06b6d4','#ec4899','#10b981'] },
+        obsidian:{ label:'Obsidian',      fg:'#e4e4e7', bg:'#111115', s:['#09090b','#22d3ee','#f59e0b','#4ade80'] },
+        synth:   { label:'Synthwave',     fg:'#e8d5ff', bg:'#180028', s:['#0d0015','#e879f9','#fbbf24','#67e8f9'] },
+      },
+      light: {
+        slate:   { label:'Slate Cool',   fg:'#0f172a', bg:'#f1f5f9', s:['#f8fafc','#0284c7','#7c3aed','#059669'] },
+        github:  { label:'GitHub Light', fg:'#1f2328', bg:'#f6f8fa', s:['#ffffff','#0969da','#cf222e','#1a7f37'] },
+        paper:   { label:'Paper Warm',   fg:'#2c2416', bg:'#f5f0e8', s:['#fdfbf7','#0891b2','#be185d','#047857'] },
+        lavender:{ label:'Lavender',     fg:'#1e1b4b', bg:'#ede9fe', s:['#f5f3ff','#6d28d9','#db2777','#0891b2'] },
+      },
+    };
+
+    let currentTheme = 'neon';
+
+    function buildThemePicker() {
+      ['dark','light'].forEach(mode => {
+        const el = document.getElementById(mode + '-themes');
+        Object.entries(THEMES[mode]).forEach(([key, t]) => {
+          const d = document.createElement('div');
+          d.className = 'theme-opt' + (key === currentTheme ? ' active' : '');
+          d.dataset.theme = key;
+          d.style.background = t.bg;
+          d.innerHTML = `
+            <div class="theme-swatches">${t.s.map(c=>`<div class="tswatch" style="background:${c}"></div>`).join('')}</div>
+            <div class="theme-opt-name" style="color:${t.fg}">${t.label}</div>`;
+          d.addEventListener('click', e => { e.stopPropagation(); setTheme(key); });
+          el.appendChild(d);
+        });
+      });
+    }
+
+    function setTheme(key) {
+      currentTheme = key;
+      document.documentElement.setAttribute('data-theme', key);
+      document.querySelectorAll('.theme-opt').forEach(o => {
+        o.classList.toggle('active', o.dataset.theme === key);
+      });
+    }
+
+    function toggleThemePanel() {
+      document.getElementById('theme-panel').classList.toggle('open');
+    }
+    document.addEventListener('click', e => {
+      if (!document.getElementById('theme-btn').contains(e.target)) {
+        document.getElementById('theme-panel').classList.remove('open');
+      }
+    });
+
+    // ── Code line definitions ────────────────────────────────────────────────
+    // All lines of the full example; each step lights up specific line numbers.
+    const ALL_LINES = [
+      { n:1,  html: `<span class="cm">// Simulating an async fetch with Promise</span>` },
+      { n:2,  html: `<span class="kw">const</span> promise = <span class="kw">new</span> <span class="fn">Promise</span>((resolve, reject) => {` },
+      { n:3,  html: `&nbsp;&nbsp;<span class="cm">// executor runs synchronously</span>` },
+      { n:4,  html: `&nbsp;&nbsp;<span class="fn">console</span>.log(<span class="str">'Executor: starting async work'</span>);` },
+      { n:5,  html: `&nbsp;&nbsp;<span class="fn">setTimeout</span>(() => {` },
+      { n:6,  html: `&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">// async work finishes after 1 s</span>` },
+      { n:7,  html: `&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">resolve</span>(<span class="str">'data!'</span>); <span class="cm">// fulfil the promise</span>` },
+      { n:8,  html: `&nbsp;&nbsp;}, <span class="num">1000</span>);` },
+      { n:9,  html: `});` },
+      { n:'sep1', sep: true },
+      { n:11, html: `<span class="fn">console</span>.log(<span class="str">'Promise created, still pending'</span>);` },
+      { n:12, html: `<span class="fn">console</span>.log(promise); <span class="cm">// Promise { &lt;pending&gt; }</span>` },
+      { n:'sep2', sep: true },
+      { n:14, html: `<span class="cm">// .then() + .catch() register handlers</span>` },
+      { n:15, html: `promise` },
+      { n:16, html: `&nbsp;&nbsp;.<span class="fn">then</span>(result => {` },
+      { n:17, html: `&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">console</span>.log(<span class="str">'Fulfilled:'</span>, result);` },
+      { n:18, html: `&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> result + <span class="str">' processed'</span>; <span class="cm">// new Promise</span>` },
+      { n:19, html: `&nbsp;&nbsp;})` },
+      { n:20, html: `&nbsp;&nbsp;.<span class="fn">then</span>(data => <span class="fn">console</span>.log(<span class="str">'Chained:'</span>, data))` },
+      { n:21, html: `&nbsp;&nbsp;.<span class="fn">catch</span>(err => <span class="fn">console</span>.error(<span class="str">'Error:'</span>, err.message));` },
+      { n:'sep3', sep: true },
+      { n:23, html: `<span class="cm">// async/await — same promise, cleaner syntax</span>` },
+      { n:24, html: `<span class="kw">async</span> <span class="kw">function</span> <span class="fn">fetchData</span>() {` },
+      { n:25, html: `&nbsp;&nbsp;<span class="kw">try</span> {` },
+      { n:26, html: `&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">const</span> result = <span class="kw">await</span> promise;` },
+      { n:27, html: `&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">console</span>.log(<span class="str">'await result:'</span>, result);` },
+      { n:28, html: `&nbsp;&nbsp;} <span class="kw">catch</span> (err) {` },
+      { n:29, html: `&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">console</span>.error(<span class="str">'await error:'</span>, err.message);` },
+      { n:30, html: `&nbsp;&nbsp;}` },
+      { n:31, html: `}` },
+    ];
+
+    // ── Step data ────────────────────────────────────────────────────────────
+    const STEPS = [
+      // ── Step 1: Promise Created ──────────────────────────────────────────
+      {
+        phase: 'create',
+        phaseLabel: 'Creation',
+        phaseDesc: '— new Promise(executor) allocates a promise object',
+        badgeText: 'Promise Creation',
+        activeLines: [2],         // line numbers to highlight with --a1
+        okLines: [],
+        errLines: [],
+        a3Lines: [],
+        dimFrom: null,            // dim lines from this index onwards (null = no dim)
+
+        // State machine
+        sfPending: 'sf-active-pending',
+        sfFulfilled: '',
+        sfRejected: '',
+        arrowOk: '', arrowErr: '',
+
+        // Promise object
+        stateBadge: 'pending',
+        stateBadgeText: 'pending',
+        promiseValue: 'undefined',
+        promiseValueCls: 'pv-undef',
+
+        // Handlers
+        thenState: 'waiting',      thenCls: 'inactive-handler',
+        catchState: 'waiting',     catchCls: 'inactive-handler',
+
+        // Panel glows
+        codeGlow: '', stateGlow: '',
+
+        // Explain
+        title: 'Promise Created',
+        desc: `<code>new Promise(executor)</code> is called. JavaScript immediately allocates a new Promise object with two internal slots: <strong>[[State]]</strong> and <strong>[[Value]]</strong>.<br><br>Right now, [[State]] is <strong>pending</strong> and [[Value]] is <strong>undefined</strong>. The executor function has not yet run — that happens synchronously on the next tick, before any other code.`,
+        tip: '💡 A Promise starts life in the pending state — it represents a value that isn\'t known yet.',
+        tipCls: '',
+
+        // Console
+        console: [],
+      },
+
+      // ── Step 2: Executor Runs Synchronously ──────────────────────────────
+      {
+        phase: 'create',
+        phaseLabel: 'Executor Runs',
+        phaseDesc: '— executor function is called immediately, synchronously',
+        badgeText: 'Synchronous',
+        activeLines: [3,4,5,8],
+        okLines: [],
+        errLines: [],
+        a3Lines: [],
+        dimFrom: null,
+
+        sfPending: 'sf-active-pending',
+        sfFulfilled: '',
+        sfRejected: '',
+        arrowOk: '', arrowErr: '',
+
+        stateBadge: 'pending',
+        stateBadgeText: 'pending',
+        promiseValue: 'undefined',
+        promiseValueCls: 'pv-undef',
+
+        thenState: 'waiting',      thenCls: 'inactive-handler',
+        catchState: 'waiting',     catchCls: 'inactive-handler',
+
+        codeGlow: '', stateGlow: '',
+
+        title: 'Executor Runs Synchronously',
+        desc: `The executor <code>(resolve, reject) => { … }</code> runs <strong>immediately and synchronously</strong> inside the <code>new Promise()</code> call.<br><br>It logs <code>'Executor: starting async work'</code> to the console, then calls <code>setTimeout()</code> to kick off the 1-second async delay. The executor returns, but <code>resolve</code> hasn't been called yet — so the promise stays <strong>pending</strong>.`,
+        tip: '💡 The executor is synchronous — it runs before the next line of your code. Only the async callback inside setTimeout is deferred.',
+        tipCls: '',
+
+        console: [
+          { type:'ok', text:"'Executor: starting async work'" },
+        ],
+      },
+
+      // ── Step 3: Pending — Code Continues ─────────────────────────────────
+      {
+        phase: 'create',
+        phaseLabel: 'Pending State',
+        phaseDesc: '— code after new Promise() keeps running while async work waits',
+        badgeText: 'Pending',
+        activeLines: [11,12],
+        okLines: [],
+        errLines: [],
+        a3Lines: [],
+        dimFrom: null,
+
+        sfPending: 'sf-active-pending',
+        sfFulfilled: '',
+        sfRejected: '',
+        arrowOk: '', arrowErr: '',
+
+        stateBadge: 'pending',
+        stateBadgeText: 'pending',
+        promiseValue: 'undefined',
+        promiseValueCls: 'pv-undef',
+
+        thenState: 'waiting',      thenCls: 'inactive-handler',
+        catchState: 'waiting',     catchCls: 'inactive-handler',
+
+        codeGlow: '', stateGlow: '',
+
+        title: 'Code Keeps Running While Pending',
+        desc: `After <code>new Promise()</code> returns, execution continues synchronously. Lines 11–12 run <em>before</em> the setTimeout fires.<br><br>The key insight: <strong>promises are non-blocking</strong>. Your program doesn't pause here — it prints <code>'Promise created, still pending'</code> and logs the promise object itself, which shows <code>Promise { &lt;pending&gt; }</code>.`,
+        tip: '💡 This is why JavaScript can handle I/O without freezing the browser. The event loop handles the pending promise in the background.',
+        tipCls: '',
+
+        console: [
+          { type:'ok',   text:"'Executor: starting async work'" },
+          { type:'info', text:"'Promise created, still pending'" },
+          { type:'muted',text:'Promise { <pending> }' },
+        ],
+      },
+
+      // ── Step 4: Promise Resolves ─────────────────────────────────────────
+      {
+        phase: 'exec',
+        phaseLabel: 'Fulfilled',
+        phaseDesc: '— resolve(\'data!\') called — pending → fulfilled',
+        badgeText: 'State Transition',
+        activeLines: [],
+        okLines: [7],
+        errLines: [],
+        a3Lines: [],
+        dimFrom: null,
+
+        sfPending: '',
+        sfFulfilled: 'sf-active-ok',
+        sfRejected: '',
+        arrowOk: 'sf-arrow-ok', arrowErr: '',
+
+        stateBadge: 'fulfilled',
+        stateBadgeText: 'fulfilled',
+        promiseValue: "'data!'",
+        promiseValueCls: 'pv-ok',
+
+        thenState: 'queued ✓',   thenCls: 'active-handler',
+        catchState: 'skipped',    catchCls: 'inactive-handler',
+
+        codeGlow: 'ok-glow', stateGlow: 'ok-glow',
+
+        title: 'Promise Resolves → fulfilled',
+        desc: `After ~1 second, the <code>setTimeout</code> callback fires. <code>resolve(<span style="color:inherit">'data!'</span>)</code> is called — and the promise transitions from <strong>pending → fulfilled</strong>.<br><br>The internal [[State]] becomes <code>fulfilled</code> and [[Value]] is locked to <code>'data!'</code>. <strong>This state is now immutable</strong> — the promise can never change again. Any registered <code>.then()</code> callbacks are queued in the <em>microtask queue</em>.`,
+        tip: '💡 Once a promise settles (fulfilled or rejected) it is frozen — calling resolve() or reject() again has no effect.',
+        tipCls: 'ok-tip',
+
+        console: [
+          { type:'ok',   text:"'Executor: starting async work'" },
+          { type:'info', text:"'Promise created, still pending'" },
+          { type:'muted',text:'Promise { <pending> }' },
+          { type:'muted',text:'// …1000 ms later…' },
+        ],
+      },
+
+      // ── Step 5: .then() Handler Runs ─────────────────────────────────────
+      {
+        phase: 'exec',
+        phaseLabel: 'Fulfilled',
+        phaseDesc: '— .then() callback fires with the fulfilled value',
+        badgeText: '.then() fires',
+        activeLines: [],
+        okLines: [16,17,18,19],
+        errLines: [],
+        a3Lines: [],
+        dimFrom: null,
+
+        sfPending: '',
+        sfFulfilled: 'sf-active-ok',
+        sfRejected: '',
+        arrowOk: 'sf-arrow-ok', arrowErr: '',
+
+        stateBadge: 'fulfilled',
+        stateBadgeText: 'fulfilled',
+        promiseValue: "'data!'",
+        promiseValueCls: 'pv-ok',
+
+        thenState: 'running ▶',  thenCls: 'active-handler',
+        catchState: 'skipped',   catchCls: 'inactive-handler',
+
+        codeGlow: 'ok-glow', stateGlow: 'ok-glow',
+
+        title: '.then() Handler Fires',
+        desc: `The <code>.then(result => { … })</code> callback is placed in the <strong>microtask queue</strong> when the promise fulfils, and runs before any <code>setTimeout</code> callbacks.<br><br><code>result</code> receives <code>'data!'</code> — the fulfilled value. The handler logs it and <em>returns</em> a new value. That return value becomes the resolved value of the <strong>new Promise</strong> that <code>.then()</code> itself returns.`,
+        tip: '💡 .then() always returns a new Promise — that\'s the foundation of chaining. The returned value is wrapped into Promise.resolve(returnValue) automatically.',
+        tipCls: 'ok-tip',
+
+        console: [
+          { type:'ok',   text:"'Executor: starting async work'" },
+          { type:'info', text:"'Promise created, still pending'" },
+          { type:'muted',text:'Promise { <pending> }' },
+          { type:'muted',text:'// …1000 ms later…' },
+          { type:'ok',   text:"'Fulfilled:' 'data!'" },
+        ],
+      },
+
+      // ── Step 6: Promise Chaining ─────────────────────────────────────────
+      {
+        phase: 'exec',
+        phaseLabel: 'Chaining',
+        phaseDesc: '— each .then() returns a new Promise, enabling sequential async ops',
+        badgeText: 'Chain',
+        activeLines: [],
+        okLines: [20],
+        errLines: [],
+        a3Lines: [],
+        dimFrom: null,
+
+        sfPending: '',
+        sfFulfilled: 'sf-active-ok',
+        sfRejected: '',
+        arrowOk: 'sf-arrow-ok', arrowErr: '',
+
+        stateBadge: 'fulfilled',
+        stateBadgeText: 'fulfilled',
+        promiseValue: "'data! processed'",
+        promiseValueCls: 'pv-ok',
+
+        thenState: 'done ✓',     thenCls: 'active-handler',
+        catchState: 'skipped',   catchCls: 'inactive-handler',
+
+        codeGlow: 'ok-glow', stateGlow: 'ok-glow',
+
+        title: 'Promise Chaining',
+        desc: `The second <code>.then(data => …)</code> receives <code>'data! processed'</code> — the value returned by the first handler. This is <strong>promise chaining</strong>: each <code>.then()</code> creates a new Promise whose value is whatever the previous handler returned.<br><br>If a handler returns another Promise, the chain waits for that inner promise to settle before passing its value downstream.`,
+        tip: '💡 Chain rule: always return from .then() — a missing return means the next handler receives undefined.',
+        tipCls: 'ok-tip',
+
+        console: [
+          { type:'ok',   text:"'Executor: starting async work'" },
+          { type:'info', text:"'Promise created, still pending'" },
+          { type:'muted',text:'Promise { <pending> }' },
+          { type:'muted',text:'// …1000 ms later…' },
+          { type:'ok',   text:"'Fulfilled:' 'data!'" },
+          { type:'ok',   text:"'Chained:' 'data! processed'" },
+        ],
+      },
+
+      // ── Step 7: Rejection Path ───────────────────────────────────────────
+      {
+        phase: 'reject',
+        phaseLabel: 'Rejected',
+        phaseDesc: '— reject(new Error(\'failed\')) called — pending → rejected',
+        badgeText: 'Rejection',
+        activeLines: [],
+        okLines: [],
+        errLines: [21],
+        a3Lines: [],
+        dimFrom: null,
+
+        sfPending: '',
+        sfFulfilled: '',
+        sfRejected: 'sf-active-err',
+        arrowOk: '', arrowErr: 'sf-arrow-err',
+
+        stateBadge: 'rejected',
+        stateBadgeText: 'rejected',
+        promiseValue: "Error: 'network failed'",
+        promiseValueCls: 'pv-err',
+
+        thenState: 'skipped',    thenCls: 'inactive-handler',
+        catchState: 'running ▶', catchCls: 'err-handler',
+
+        codeGlow: 'error-glow', stateGlow: 'error-glow',
+
+        title: 'Rejection Path — .catch() Handles the Error',
+        desc: `If instead of <code>resolve()</code> the executor calls <code>reject(new Error('network failed'))</code>, the promise transitions to <strong>rejected</strong>.<br><br>The [[Value]] becomes the error object. All <code>.then()</code> handlers in the chain are <em>skipped</em> until a <code>.catch()</code> (or a second argument to <code>.then()</code>) intercepts the rejection. <code>.catch(err => …)</code> receives the error and can handle or re-throw it.`,
+        tip: '⚠️ Always add .catch() to your promise chains. An unhandled rejection will throw an UnhandledPromiseRejection warning in Node.js or the browser console.',
+        tipCls: 'warn-tip',
+
+        console: [
+          { type:'ok',   text:"'Executor: starting async work'" },
+          { type:'info', text:"'Promise created, still pending'" },
+          { type:'muted',text:'Promise { <pending> }' },
+          { type:'muted',text:'// (promise rejected instead)' },
+          { type:'err',  text:"'Error:' 'network failed'" },
+        ],
+      },
+
+      // ── Step 8: async/await Syntax ───────────────────────────────────────
+      {
+        phase: 'async',
+        phaseLabel: 'async/await',
+        phaseDesc: '— syntactic sugar over promises — same mechanics, cleaner syntax',
+        badgeText: 'async/await',
+        activeLines: [],
+        okLines: [],
+        errLines: [],
+        a3Lines: [24,25,26,27,28,29,30,31],
+        dimFrom: null,
+
+        sfPending: '',
+        sfFulfilled: 'sf-active-a3',
+        sfRejected: '',
+        arrowOk: 'sf-arrow-ok', arrowErr: '',
+
+        stateBadge: 'fulfilled',
+        stateBadgeText: 'fulfilled',
+        promiseValue: "'data!'",
+        promiseValueCls: 'pv-ok',
+
+        thenState: 'done ✓',    thenCls: 'active-handler',
+        catchState: 'done ✓',   catchCls: 'active-handler',
+
+        codeGlow: '', stateGlow: '',
+
+        title: 'async/await — Syntactic Sugar Over Promises',
+        desc: `<code>async/await</code> is not a new concept — it's <strong>syntactic sugar over Promises</strong>. Every <code>async</code> function returns a Promise. Every <code>await</code> expression pauses the function and resumes when the awaited Promise settles.<br><br><code>try/catch</code> replaces <code>.catch()</code> — thrown errors and rejected promises are both caught the same way. Under the hood, the engine generates the same <code>.then()</code>/<code>.catch()</code> chain you wrote manually in steps 5–7.`,
+        tip: '💡 async/await reads like synchronous code but is fully asynchronous. Prefer it for new code — it produces cleaner stack traces and is easier to reason about.',
+        tipCls: 'a3-tip',
+
+        console: [
+          { type:'ok',   text:"'Executor: starting async work'" },
+          { type:'info', text:"'Promise created, still pending'" },
+          { type:'muted',text:'Promise { <pending> }' },
+          { type:'muted',text:'// …await resolves…' },
+          { type:'ok',   text:"'await result:' 'data!'" },
+        ],
+      },
+    ];
+
+    // ── Build code panel HTML ────────────────────────────────────────────────
+    function buildCodePanel() {
+      const body = document.getElementById('code-body');
+      body.innerHTML = ALL_LINES.map(l => {
+        if (l.sep) return `<div class="c-sep"></div>`;
+        return `<div class="c-line" data-line="${l.n}"><span class="c-num">${l.n}</span><span class="c-code">${l.html}</span></div>`;
+      }).join('');
+    }
+
+    // ── State ────────────────────────────────────────────────────────────────
+    let currentStep = 0;
+    let playing = false;
+    let playTimer = null;
+
+    // ── Render ───────────────────────────────────────────────────────────────
+    function render() {
+      const s = STEPS[currentStep];
+      const total = STEPS.length;
+
+      // Phase banner
+      const banner = document.getElementById('phase-banner');
+      banner.className = 'phase-banner' + (
+        s.phase === 'exec'   ? ' exec'   :
+        s.phase === 'reject' ? ' reject' :
+        s.phase === 'async'  ? ' async'  : ''
+      );
+      document.getElementById('phase-label').textContent = s.phaseLabel;
+      document.getElementById('phase-desc').textContent  = s.phaseDesc;
+      document.getElementById('phase-step').textContent  = `Step ${currentStep + 1} / ${total}`;
+
+      // Code lines
+      document.querySelectorAll('.c-line').forEach(el => {
+        const line = parseInt(el.dataset.line);
+        el.classList.remove('active', 'active-ok', 'active-err', 'active-a3', 'dim');
+        if (s.activeLines.includes(line))  el.classList.add('active');
+        else if (s.okLines.includes(line)) el.classList.add('active-ok');
+        else if (s.errLines.includes(line))el.classList.add('active-err');
+        else if (s.a3Lines.includes(line)) el.classList.add('active-a3');
+      });
+
+      // Code phase badge
+      document.getElementById('code-phase-badge').textContent = s.badgeText;
+
+      // Panel glows
+      const panelCode  = document.getElementById('panel-code');
+      const panelState = document.getElementById('panel-state');
+      panelCode.classList.remove('error-glow','ok-glow');
+      panelState.classList.remove('error-glow','ok-glow');
+      if (s.codeGlow)  panelCode.classList.add(s.codeGlow);
+      if (s.stateGlow) panelState.classList.add(s.stateGlow);
+
+      // State flow diagram
+      document.getElementById('sf-pending').className   = 'sf-node ' + (s.sfPending || '');
+      document.getElementById('sf-fulfilled').className = 'sf-node ' + (s.sfFulfilled || '');
+      document.getElementById('sf-rejected').className  = 'sf-node ' + (s.sfRejected || '');
+      document.getElementById('sf-arrow-ok').className  = 'sf-arrow ' + (s.arrowOk || '');
+      document.getElementById('sf-arrow-err').className = 'sf-arrow ' + (s.arrowErr || '');
+
+      // Promise state badge
+      const badge = document.getElementById('state-badge-main');
+      badge.className = 'state-badge ' + s.stateBadge;
+      badge.textContent = s.stateBadgeText;
+
+      // Promise value
+      const val = document.getElementById('promise-value');
+      val.className = 'promise-value-val ' + s.promiseValueCls;
+      val.textContent = s.promiseValue;
+
+      // Handlers
+      const thenEl  = document.getElementById('handler-then');
+      const catchEl = document.getElementById('handler-catch');
+      thenEl.className  = 'handler-row ' + s.thenCls;
+      catchEl.className = 'handler-row ' + s.catchCls;
+      document.getElementById('handler-then-state').textContent  = s.thenState;
+      document.getElementById('handler-catch-state').textContent = s.catchState;
+
+      // State badge in header
+      document.getElementById('state-badge').textContent = `Step ${currentStep + 1} of ${total}`;
+
+      // Explanation
+      document.getElementById('ex-num').textContent   = `Step ${currentStep + 1} of ${total}`;
+      document.getElementById('ex-badge').textContent = `Step ${currentStep + 1} of ${total} — ${s.title}`;
+      document.getElementById('ex-title').textContent = s.title;
+      document.getElementById('ex-desc').innerHTML    = s.desc;
+      const tip = document.getElementById('ex-tip');
+      tip.innerHTML   = s.tip;
+      tip.className   = 'ex-tip' + (s.tipCls ? ' ' + s.tipCls : '');
+
+      // Console
+      const conBody = document.getElementById('con-body');
+      if (s.console.length === 0) {
+        conBody.innerHTML = '<div class="con-empty">No output yet — promise is pending</div>';
+      } else {
+        conBody.innerHTML = s.console.map(c => `
+          <div class="con-line">
+            <span class="con-prompt">${c.type === 'err' ? '✕' : '›'}</span>
+            <span class="co-${c.type}">${c.text}</span>
+          </div>`).join('');
+      }
+
+      // Counter text
+      const phaseLabel = { create:'Creation', exec:'Fulfilled', reject:'Rejected', async:'async/await' };
+      document.getElementById('s-counter').innerHTML =
+        `<b>${phaseLabel[s.phase] || s.phase}</b> · ${currentStep + 1} / ${total}`;
+
+      // Dots
+      const dots = document.getElementById('s-dots');
+      dots.innerHTML = STEPS.map((_, i) => `
+        <div class="s-dot${i === currentStep ? ' on' : i < currentStep ? ' done' : ''}"
+             onclick="goToStep(${i})" title="Step ${i+1}"></div>`).join('');
+
+      // Buttons
+      document.getElementById('btn-prev').disabled = currentStep === 0;
+      document.getElementById('btn-next').disabled = currentStep === total - 1;
+    }
+
+    // ── Navigation ───────────────────────────────────────────────────────────
+    function prevStep() { if (currentStep > 0) { currentStep--; render(); } }
+    function nextStep() {
+      if (currentStep < STEPS.length - 1) { currentStep++; render(); }
+      else if (playing) stopPlay();
+    }
+    function goToStep(i) { currentStep = i; render(); }
+
+    function togglePlay() {
+      playing ? stopPlay() : startPlay();
+    }
+    function startPlay() {
+      playing = true;
+      document.getElementById('btn-play').textContent = '⏸ Pause';
+      document.getElementById('btn-play').classList.add('playing');
+      playTimer = setInterval(() => {
+        if (currentStep < STEPS.length - 1) { currentStep++; render(); }
+        else stopPlay();
+      }, 1800);
+    }
+    function stopPlay() {
+      playing = false;
+      clearInterval(playTimer);
+      document.getElementById('btn-play').textContent = '⏵ Auto-play';
+      document.getElementById('btn-play').classList.remove('playing');
+    }
+
+    // Keyboard nav
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextStep();
+      if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   prevStep();
+      if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+    });
+
+    // Init
+    buildThemePicker();
+    buildCodePanel();
+    render();
+  </script>
+</body>
+</html>

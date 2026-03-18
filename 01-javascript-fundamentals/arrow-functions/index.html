@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="neon">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arrow Functions | JavaScript Visualized</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ── Theme tokens ──────────────────────────────────────────────────────── */
+    [data-theme="neon"] {
+      --bg: #0d1117; --surface: #161b22; --card: #1c2128; --border: #30363d;
+      --text: #e6edf3; --muted: #8b949e; --subtle: #21262d;
+      --a1: #06b6d4; --a2: #ec4899; --a3: #a855f7;
+      --ok: #10b981; --warn: #f97316; --err: #ef4444;
+      --r: 8px; --code-bg: #0d1117; --btn-text: #000;
+      --sh: none;
+    }
+    [data-theme="obsidian"] {
+      --bg: #09090b; --surface: #111115; --card: #18181c; --border: #27272a;
+      --text: #fafafa; --muted: #71717a; --subtle: #1c1c1f;
+      --a1: #22d3ee; --a2: #f59e0b; --a3: #4ade80;
+      --ok: #22c55e; --warn: #f59e0b; --err: #f87171;
+      --r: 5px; --code-bg: #050507; --btn-text: #000;
+      --sh: none;
+    }
+    [data-theme="slate"] {
+      --bg: #f8fafc; --surface: #f1f5f9; --card: #e2e8f0; --border: #cbd5e1;
+      --text: #0f172a; --muted: #475569; --subtle: #e8edf4;
+      --a1: #0284c7; --a2: #7c3aed; --a3: #0891b2;
+      --ok: #059669; --warn: #d97706; --err: #dc2626;
+      --r: 6px; --code-bg: #f1f5f9; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="github"] {
+      --bg: #ffffff; --surface: #f6f8fa; --card: #f0f2f5; --border: #d0d7de;
+      --text: #1f2328; --muted: #656d76; --subtle: #eaeef2;
+      --a1: #0969da; --a2: #cf222e; --a3: #8250df;
+      --ok: #1a7f37; --warn: #9a6700; --err: #cf222e;
+      --r: 8px; --code-bg: #f6f8fa; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="paper"] {
+      --bg: #fdfbf7; --surface: #f5f0e8; --card: #ede8dd; --border: #d4c9b8;
+      --text: #2c2416; --muted: #7a6a54; --subtle: #ece7db;
+      --a1: #0891b2; --a2: #be185d; --a3: #7c3aed;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 10px; --code-bg: #f5f0e8; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.04);
+    }
+    [data-theme="lavender"] {
+      --bg: #f5f3ff; --surface: #ede9fe; --card: #ddd6fe; --border: #c4b5fd;
+      --text: #1e1b4b; --muted: #5b21b6; --subtle: #e8e4fc;
+      --a1: #6d28d9; --a2: #db2777; --a3: #0891b2;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 12px; --code-bg: #ede9fe; --btn-text: #fff;
+      --sh: 0 3px 10px rgba(109,40,217,0.12), 0 1px 4px rgba(109,40,217,0.06);
+    }
+    [data-theme="synth"] {
+      --bg: #0d0015; --surface: #180028; --card: #220040; --border: #400080;
+      --text: #f0e8ff; --muted: #8050b0; --subtle: #1e0035;
+      --a1: #e879f9; --a2: #fbbf24; --a3: #67e8f9;
+      --ok: #4ade80; --warn: #fbbf24; --err: #f87171;
+      --r: 4px; --code-bg: #0a000f; --btn-text: #000;
+      --sh: none;
+    }
+
+    /* ── Reset + Base ──────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      transition: background 0.25s, color 0.25s;
+      min-height: 100vh;
+    }
+    code, .mono {
+      font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ── Navbar ────────────────────────────────────────────────────────────── */
+    .nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--sh);
+    }
+    .nav-back { font-size: 12px; color: var(--muted); text-decoration: none; display: flex; align-items: center; gap: 4px; }
+    .nav-back:hover { color: var(--a1); }
+    .nav-sep  { color: var(--border); font-size: 16px; }
+    .nav-brand { font-size: 14px; font-weight: 700; color: var(--a1); letter-spacing: -0.01em; }
+    .nav-crumb { font-size: 12px; color: var(--muted); }
+    .nav-space { flex: 1; }
+    .nav-pill  {
+      font-size: 10px; font-weight: 600; padding: 3px 10px;
+      border-radius: 99px; border: 1px solid var(--a1); color: var(--a1); opacity: 0.7;
+    }
+    .nav-icon-btn {
+      width: 32px; height: 32px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--card);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 14px; transition: all 0.15s;
+      position: relative;
+    }
+    .nav-icon-btn:hover { border-color: var(--a1); color: var(--a1); }
+
+    /* Theme panel */
+    .theme-panel {
+      position: absolute; top: calc(100% + 8px); right: 0;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px;
+      width: 290px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 200;
+    }
+    .theme-panel.open { display: block; }
+    .theme-section-label {
+      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.12em; color: var(--muted); margin-bottom: 8px;
+    }
+    .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 12px; }
+    .theme-grid:last-child { margin-bottom: 0; }
+    .theme-opt {
+      padding: 7px 9px; border-radius: 6px; border: 2px solid transparent;
+      cursor: pointer; display: flex; align-items: center; gap: 7px;
+      transition: border-color 0.15s; overflow: hidden; min-width: 0;
+    }
+    .theme-opt:hover { border-color: rgba(128,128,200,0.3); }
+    .theme-opt.active { border-color: var(--a1); }
+    .theme-swatches { display: flex; gap: 2px; flex-shrink: 0; }
+    .tswatch { width: 11px; height: 11px; border-radius: 2px; }
+    .theme-opt-name { font-size: 10.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+    /* ── Page header ───────────────────────────────────────────────────────── */
+    .page-header {
+      padding: 28px 24px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-row { display: flex; align-items: flex-start; gap: 16px; }
+    .header-icon {
+      width: 52px; height: 52px; border-radius: var(--r);
+      background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; flex-shrink: 0; box-shadow: var(--sh);
+    }
+    .header-title { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+    .header-sub   { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .header-tags  { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+    .tag     { padding: 3px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); font-size: 10.5px; color: var(--muted); }
+    .tag-a1  { border-color: var(--a1); color: var(--a1); }
+    .tag-a2  { border-color: var(--a2); color: var(--a2); }
+    .tag-a3  { border-color: var(--a3); color: var(--a3); }
+
+    /* ── Phase banner ──────────────────────────────────────────────────────── */
+    .phase-banner {
+      margin: 0 24px;
+      margin-top: 20px;
+      padding: 10px 16px;
+      border-radius: var(--r);
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s;
+    }
+    .phase-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--a1); flex-shrink: 0;
+    }
+    .phase-banner.exec .phase-dot { background: var(--a2); }
+    .phase-banner.warn .phase-dot { background: var(--err); }
+    .phase-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--a1); }
+    .phase-banner.exec .phase-label { color: var(--a2); }
+    .phase-banner.warn .phase-label { color: var(--err); }
+    .phase-desc { font-size: 12px; color: var(--muted); margin-left: 4px; }
+    .phase-step { margin-left: auto; font-size: 11px; color: var(--muted); font-family: 'Fira Code', monospace; }
+
+    /* ── Layout ────────────────────────────────────────────────────────────── */
+    .main { padding: 20px 24px 40px; display: flex; flex-direction: column; gap: 18px; }
+    .cols {
+      display: grid;
+      grid-template-columns: 5fr 4fr;
+      gap: 18px;
+    }
+    @media (max-width: 860px) {
+      .cols { grid-template-columns: 1fr; }
+    }
+
+    /* ── Panel ─────────────────────────────────────────────────────────────── */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+      box-shadow: var(--sh);
+      transition: box-shadow 0.3s;
+    }
+    /* Dark mode glows */
+    [data-theme="neon"]    .panel-code    { box-shadow: 0 0 22px rgba(6,182,212,0.18); }
+    [data-theme="neon"]    .panel-mem     { box-shadow: 0 0 22px rgba(236,72,153,0.18); }
+    [data-theme="neon"]    .panel-explain { box-shadow: 0 0 16px rgba(168,85,247,0.15); }
+    [data-theme="obsidian"].panel-code    { box-shadow: 0 0 18px rgba(34,211,238,0.15); }
+    [data-theme="obsidian"].panel-mem     { box-shadow: 0 0 18px rgba(245,158,11,0.15); }
+    [data-theme="synth"]   .panel-code    { box-shadow: 0 0 28px rgba(232,121,249,0.3); }
+    [data-theme="synth"]   .panel-mem     { box-shadow: 0 0 28px rgba(251,191,36,0.25); }
+    /* Error state glow */
+    .panel.error-glow { box-shadow: 0 0 28px rgba(239,68,68,0.35) !important; }
+
+    .panel-head {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .panel-dot   { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .panel-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; }
+    .panel-badge { margin-left: auto; font-size: 9.5px; padding: 2px 8px; border-radius: 99px; border: 1px solid currentColor; opacity: 0.65; }
+
+    /* ── Code panel ────────────────────────────────────────────────────────── */
+    .code-body {
+      padding: 12px 0;
+      font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 15px;
+      line-height: 1.8;
+      background: var(--code-bg);
+    }
+    .c-line { display: flex; align-items: baseline; padding: 0 14px; gap: 10px; transition: background 0.2s; }
+    .c-line.active {
+      background: color-mix(in srgb, var(--a1) 10%, transparent);
+      border-left: 2px solid var(--a1);
+      padding-left: 12px;
+    }
+    .c-line.highlight {
+      background: color-mix(in srgb, var(--a2) 10%, transparent);
+      border-left: 2px solid var(--a2);
+      padding-left: 12px;
+    }
+    .c-line.scan {
+      background: color-mix(in srgb, var(--a3) 6%, transparent);
+    }
+    .c-line.error-line {
+      background: color-mix(in srgb, var(--err) 10%, transparent);
+      border-left: 2px solid var(--err);
+      padding-left: 12px;
+    }
+    .c-num { min-width: 20px; text-align: right; font-size: 13px; color: var(--border); user-select: none; flex-shrink: 0; transition: color 0.2s; }
+    .c-line.active    .c-num { color: var(--a1); }
+    .c-line.highlight .c-num { color: var(--a2); }
+    .c-line.error-line .c-num { color: var(--err); }
+    .c-code { flex: 1; color: var(--text); }
+
+    /* Syntax */
+    .kw  { color: var(--a2); }
+    .fn  { color: var(--a1); }
+    .str { color: var(--ok); }
+    .cm  { color: var(--muted); font-style: italic; font-size: 13px; }
+    .num { color: var(--warn); }
+    .op  { color: var(--a3); }
+    .c-sep { display: block; height: 6px; }
+
+    /* ── Context State panel ───────────────────────────────────────────────── */
+    .mem-body { padding: 12px 14px; min-height: 160px; }
+    .mem-phase {
+      font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; padding: 3px 10px; border-radius: 99px;
+      display: inline-block; margin-bottom: 12px;
+      border: 1px solid var(--a1);
+      background: color-mix(in srgb, var(--a1) 10%, transparent);
+      color: var(--a1);
+      transition: all 0.2s;
+    }
+    .mem-phase.exec { border-color: var(--a2); background: color-mix(in srgb, var(--a2) 10%, transparent); color: var(--a2); }
+    .mem-phase.warn { border-color: var(--err); background: color-mix(in srgb, var(--err) 10%, transparent); color: var(--err); }
+
+    .mem-table { width: 100%; border-collapse: collapse; font-family: 'Fira Code', monospace; }
+    .mem-table th { text-align: left; padding: 4px 8px; font-size: 9.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid var(--border); }
+    .mem-table td { padding: 7px 8px; border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent); font-size: 14px; transition: all 0.2s; }
+    .mem-table tr:last-child td { border-bottom: none; }
+    .mem-table tr.row-new td { animation: rowFadeIn 0.4s ease; }
+    @keyframes rowFadeIn { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+
+    .mv-var   { color: var(--warn); }
+    .mv-let   { color: var(--a2); }
+    .mv-const { color: var(--a1); }
+    .mv-undef { color: var(--muted); }
+    .mv-val   { color: var(--ok); }
+    .mv-err   { color: var(--err); font-weight: 600; }
+    .mv-this  { color: var(--a3); font-weight: 600; }
+
+    .mem-empty { color: var(--muted); font-size: 14px; font-style: italic; padding: 8px 0; }
+
+    .mem-error-box {
+      margin-top: 12px; padding: 10px 12px; border-radius: calc(var(--r) - 2px);
+      background: color-mix(in srgb, var(--err) 8%, transparent);
+      border: 1px solid color-mix(in srgb, var(--err) 30%, transparent);
+      animation: fadeIn 0.3s ease;
+    }
+    .mem-error-label { font-size: 9.5px; font-weight: 700; color: var(--err); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+    .mem-error-msg   { font-family: 'Fira Code', monospace; font-size: 13px; color: var(--err); opacity: 0.85; line-height: 1.5; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    /* Context "this" indicator */
+    .this-indicator {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: calc(var(--r) - 2px);
+      background: color-mix(in srgb, var(--a3) 8%, transparent);
+      border: 1px solid color-mix(in srgb, var(--a3) 30%, transparent);
+    }
+    .this-label { font-size: 9.5px; font-weight: 700; color: var(--a3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 5px; }
+    .this-value { font-family: 'Fira Code', monospace; font-size: 13px; color: var(--a3); opacity: 0.9; line-height: 1.6; }
+    .this-indicator.dynamic { background: color-mix(in srgb, var(--a2) 8%, transparent); border-color: color-mix(in srgb, var(--a2) 30%, transparent); }
+    .this-indicator.dynamic .this-label { color: var(--a2); }
+    .this-indicator.dynamic .this-value { color: var(--a2); }
+    .this-indicator.error { background: color-mix(in srgb, var(--err) 8%, transparent); border-color: color-mix(in srgb, var(--err) 30%, transparent); }
+    .this-indicator.error .this-label { color: var(--err); }
+    .this-indicator.error .this-value { color: var(--err); }
+
+    /* ── Explain panel ─────────────────────────────────────────────────────── */
+    .explain-body { padding: 20px 24px; display: flex; gap: 32px; align-items: flex-start; }
+    .explain-main { flex: 1; min-width: 0; }
+    .explain-aside { width: 320px; flex-shrink: 0; }
+    .ex-num   { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 6px; }
+    .ex-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 10px; line-height: 1.3; }
+    .ex-desc  { font-size: 14px; color: var(--muted); line-height: 1.75; }
+    .ex-desc code { font-family: 'Fira Code', monospace; color: var(--a1); font-size: 13px; }
+    .ex-desc strong { color: var(--text); font-weight: 600; }
+    .ex-tip {
+      margin-top: 0; padding: 14px 16px;
+      background: color-mix(in srgb, var(--a1) 7%, transparent);
+      border-left: 3px solid var(--a1); border-radius: 0 6px 6px 0;
+      font-size: 13.5px; color: var(--a1); line-height: 1.65;
+    }
+    .ex-tip code { font-family: 'Fira Code', monospace; font-size: 12.5px; }
+    .ex-tip.warn-tip { background: color-mix(in srgb, var(--err) 7%, transparent); border-color: var(--err); color: var(--err); }
+    @media (max-width: 860px) {
+      .explain-body { flex-direction: column; }
+      .explain-aside { width: 100%; }
+    }
+
+    /* ── Step controls ─────────────────────────────────────────────────────── */
+    .steps {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--r);
+      padding: 14px 20px; display: flex; align-items: center; justify-content: center;
+      gap: 14px; flex-wrap: wrap; box-shadow: var(--sh);
+    }
+    .s-btn {
+      padding: 9px 20px; border-radius: calc(var(--r) - 2px);
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit;
+      white-space: nowrap; transition: all 0.15s; user-select: none;
+    }
+    .s-btn:hover:not(:disabled) { border-color: var(--a1); color: var(--a1); }
+    .s-btn:disabled { opacity: 0.35; cursor: default; }
+    .s-btn-primary {
+      background: var(--a1); border-color: var(--a1); color: var(--btn-text);
+      font-weight: 600; min-width: 96px;
+    }
+    .s-btn-primary:hover:not(:disabled) { opacity: 0.88; border-color: var(--a1); color: var(--btn-text); }
+    .s-btn-primary.playing { background: var(--a2); border-color: var(--a2); }
+
+    .s-dots { display: flex; gap: 5px; align-items: center; }
+    .s-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); transition: all 0.2s; cursor: pointer; }
+    .s-dot:hover { background: var(--muted); }
+    .s-dot.on { background: var(--a1); width: 20px; border-radius: 4px; }
+    .s-dot.done { background: color-mix(in srgb, var(--a1) 40%, var(--border)); }
+    .s-counter { font-size: 14px; color: var(--muted); min-width: 160px; text-align: center; font-family: 'Fira Code', monospace; }
+    .s-counter b { color: var(--text); }
+
+    /* ── Console ───────────────────────────────────────────────────────────── */
+    .console {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: var(--r); overflow: hidden; box-shadow: var(--sh);
+    }
+    .con-head {
+      padding: 8px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
+      font-size: 10.5px; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .con-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--a1); }
+    .con-body { padding: 10px 14px; font-family: 'Fira Code', monospace; font-size: 14px; min-height: 44px; }
+    .con-line { display: flex; gap: 8px; padding: 2px 0; animation: fadeIn 0.25s ease; }
+    .con-prompt { color: var(--border); user-select: none; }
+    .co-warn { color: var(--warn); }
+    .co-ok   { color: var(--ok); }
+    .co-err  { color: var(--err); }
+    .con-empty { color: var(--muted); font-style: italic; font-size: 13.5px; padding: 4px 0; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="nav">
+    <a class="nav-back" href="../../index.html">← Back</a>
+    <span class="nav-sep">/</span>
+    <span class="nav-brand">JS Visualized</span>
+    <span class="nav-sep">/</span>
+    <span class="nav-crumb">01 Fundamentals</span>
+    <span class="nav-sep">/</span>
+    <span class="nav-crumb">Arrow Functions</span>
+    <span class="nav-space"></span>
+    <span class="nav-pill">Interactive</span>
+    <div class="nav-icon-btn" id="theme-btn" title="Change theme" onclick="toggleThemePanel()">🎨
+      <div class="theme-panel" id="theme-panel">
+        <div class="theme-section-label">Dark Themes</div>
+        <div class="theme-grid" id="dark-themes"></div>
+        <div class="theme-section-label">Light Themes</div>
+        <div class="theme-grid" id="light-themes"></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page header -->
+  <div class="page-header">
+    <div class="header-row">
+      <div class="header-icon">➡️</div>
+      <div>
+        <div class="header-title">Arrow Functions</div>
+        <div class="header-sub">Concise syntax, implicit returns, and lexical this binding</div>
+      </div>
+    </div>
+    <div class="header-tags">
+      <span class="tag tag-a1">ES6</span>
+      <span class="tag tag-a2">Syntax</span>
+      <span class="tag tag-a3">this Binding</span>
+      <span class="tag">Lexical Scope</span>
+    </div>
+  </div>
+
+  <!-- Phase banner -->
+  <div class="phase-banner" id="phase-banner">
+    <div class="phase-dot"></div>
+    <span class="phase-label" id="phase-label">Syntax</span>
+    <span class="phase-desc" id="phase-desc">— Regular function vs arrow function</span>
+    <span class="phase-step" id="phase-step">Step 1 / 7</span>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Step controls (top) -->
+    <div class="steps">
+      <button class="s-btn" id="btn-prev" onclick="prevStep()">← Prev</button>
+      <div class="s-dots" id="s-dots"></div>
+      <div class="s-counter" id="s-counter"><b>Syntax</b> · 1 / 7</div>
+      <button class="s-btn" id="btn-next" onclick="nextStep()">Next →</button>
+      <button class="s-btn s-btn-primary" id="btn-play" onclick="togglePlay()">⏵ Auto-play</button>
+    </div>
+
+    <!-- 2-col panels -->
+    <div class="cols">
+
+      <!-- Code panel -->
+      <div class="panel panel-code" id="panel-code">
+        <div class="panel-head">
+          <div class="panel-dot" style="background:var(--a1)"></div>
+          <span class="panel-title" style="color:var(--a1)">Source Code</span>
+          <span class="panel-badge" id="code-phase-badge" style="color:var(--a1)">Syntax Comparison</span>
+        </div>
+        <div class="code-body" id="code-body">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Context State panel -->
+      <div class="panel panel-mem">
+        <div class="panel-head">
+          <div class="panel-dot" style="background:var(--a2)"></div>
+          <span class="panel-title" style="color:var(--a2)">Context State</span>
+          <span class="panel-badge" id="ctx-badge" style="color:var(--a2)">this · Scope</span>
+        </div>
+        <div class="mem-body" id="mem-body">
+          <span class="mem-phase" id="mem-phase">Syntax</span>
+          <div id="mem-table-wrap">
+            <div class="mem-empty" id="mem-empty">No context to show yet...</div>
+            <table class="mem-table" id="mem-table" style="display:none">
+              <thead><tr><th>Identifier</th><th>Kind</th><th>Value</th></tr></thead>
+              <tbody id="mem-rows"></tbody>
+            </table>
+          </div>
+          <div id="this-indicator" style="display:none">
+            <div class="this-indicator" id="this-box">
+              <div class="this-label" id="this-label">this →</div>
+              <div class="this-value" id="this-value"></div>
+            </div>
+          </div>
+          <div id="mem-error" style="display:none">
+            <div class="mem-error-box">
+              <div class="mem-error-label" id="mem-error-label">TypeError</div>
+              <div class="mem-error-msg" id="mem-error-msg"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- cols -->
+
+    <!-- What's Happening — full-width row -->
+    <div class="panel panel-explain">
+      <div class="panel-head">
+        <div class="panel-dot" style="background:var(--a3)"></div>
+        <span class="panel-title" style="color:var(--a3)">What's Happening</span>
+        <span class="panel-badge" id="ex-badge" style="color:var(--a3)">Step 1 of 7</span>
+      </div>
+      <div class="explain-body">
+        <div class="explain-main">
+          <div class="ex-num" id="ex-num">Step 1 of 7</div>
+          <div class="ex-title" id="ex-title">Syntax Comparison</div>
+          <div class="ex-desc" id="ex-desc">Loading...</div>
+        </div>
+        <div class="explain-aside">
+          <div class="ex-tip" id="ex-tip"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Console -->
+    <div class="console">
+      <div class="con-head"><div class="con-dot"></div>Console Output</div>
+      <div class="con-body" id="con-body">
+        <div class="con-empty" id="con-empty">No output yet</div>
+      </div>
+    </div>
+
+  </div><!-- main -->
+
+  <script>
+    // ── Theme data ──────────────────────────────────────────────────────────
+    const THEMES = {
+      dark: {
+        neon:    { label:'Terminal Neon', fg:'#c9d1d9', bg:'#161b22', s:['#0d1117','#06b6d4','#ec4899','#10b981'] },
+        obsidian:{ label:'Obsidian',      fg:'#e4e4e7', bg:'#111115', s:['#09090b','#22d3ee','#f59e0b','#4ade80'] },
+        synth:   { label:'Synthwave',     fg:'#e8d5ff', bg:'#180028', s:['#0d0015','#e879f9','#fbbf24','#67e8f9'] },
+      },
+      light: {
+        slate:   { label:'Slate Cool',   fg:'#0f172a', bg:'#f1f5f9', s:['#f8fafc','#0284c7','#7c3aed','#059669'] },
+        github:  { label:'GitHub Light', fg:'#1f2328', bg:'#f6f8fa', s:['#ffffff','#0969da','#cf222e','#1a7f37'] },
+        paper:   { label:'Paper Warm',   fg:'#2c2416', bg:'#f5f0e8', s:['#fdfbf7','#0891b2','#be185d','#047857'] },
+        lavender:{ label:'Lavender',     fg:'#1e1b4b', bg:'#ede9fe', s:['#f5f3ff','#6d28d9','#db2777','#0891b2'] },
+      },
+    };
+
+    let currentTheme = 'neon';
+
+    function buildThemePicker() {
+      ['dark','light'].forEach(mode => {
+        const el = document.getElementById(mode + '-themes');
+        Object.entries(THEMES[mode]).forEach(([key, t]) => {
+          const d = document.createElement('div');
+          d.className = 'theme-opt' + (key === currentTheme ? ' active' : '');
+          d.dataset.theme = key;
+          d.style.background = t.bg;
+          d.innerHTML = `
+            <div class="theme-swatches">${t.s.map(c=>`<div class="tswatch" style="background:${c}"></div>`).join('')}</div>
+            <div class="theme-opt-name" style="color:${t.fg}">${t.label}</div>`;
+          d.addEventListener('click', e => { e.stopPropagation(); setTheme(key); });
+          el.appendChild(d);
+        });
+      });
+    }
+
+    function setTheme(key) {
+      currentTheme = key;
+      document.documentElement.setAttribute('data-theme', key);
+      document.querySelectorAll('.theme-opt').forEach(o => {
+        o.classList.toggle('active', o.dataset.theme === key);
+      });
+    }
+
+    function toggleThemePanel() {
+      document.getElementById('theme-panel').classList.toggle('open');
+    }
+    document.addEventListener('click', e => {
+      if (!document.getElementById('theme-btn').contains(e.target)) {
+        document.getElementById('theme-panel').classList.remove('open');
+      }
+    });
+
+    // ── Code block HTML for each step ───────────────────────────────────────
+    // Each step defines its own HTML for the code panel
+    const CODE_BLOCKS = [
+
+      // Step 1: Syntax comparison
+      `<div class="c-line" data-line="1"><span class="c-num">1</span><span class="c-code"><span class="cm">// Regular function declaration</span></span></div>
+<div class="c-line active" data-line="2"><span class="c-num">2</span><span class="c-code"><span class="kw">function</span> <span class="fn">greet</span>(name) {</span></div>
+<div class="c-line active" data-line="3"><span class="c-num">3</span><span class="c-code">  <span class="kw">return</span> <span class="str">\`Hello, \${name}!\`</span>;</span></div>
+<div class="c-line active" data-line="4"><span class="c-num">4</span><span class="c-code">}</span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="6"><span class="c-num">6</span><span class="c-code"><span class="cm">// Arrow function equivalent</span></span></div>
+<div class="c-line highlight" data-line="7"><span class="c-num">7</span><span class="c-code"><span class="kw">const</span> greet = (name) <span class="op">=&gt;</span> {</span></div>
+<div class="c-line highlight" data-line="8"><span class="c-num">8</span><span class="c-code">  <span class="kw">return</span> <span class="str">\`Hello, \${name}!\`</span>;</span></div>
+<div class="c-line highlight" data-line="9"><span class="c-num">9</span><span class="c-code">};</span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="11"><span class="c-num">11</span><span class="c-code"><span class="fn">console</span>.log(<span class="fn">greet</span>(<span class="str">'Alice'</span>)); <span class="cm">// "Hello, Alice!"</span></span></div>`,
+
+      // Step 2: Implicit return
+      `<div class="c-line" data-line="1"><span class="c-num">1</span><span class="c-code"><span class="cm">// Explicit return (curly braces required)</span></span></div>
+<div class="c-line" data-line="2"><span class="c-num">2</span><span class="c-code"><span class="kw">const</span> addExplicit = (a, b) <span class="op">=&gt;</span> {</span></div>
+<div class="c-line" data-line="3"><span class="c-num">3</span><span class="c-code">  <span class="kw">return</span> a + b;</span></div>
+<div class="c-line" data-line="4"><span class="c-num">4</span><span class="c-code">};</span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="6"><span class="c-num">6</span><span class="c-code"><span class="cm">// Implicit return (single expression, no braces)</span></span></div>
+<div class="c-line active" data-line="7"><span class="c-num">7</span><span class="c-code"><span class="kw">const</span> add = (a, b) <span class="op">=&gt;</span> a + b;</span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="9"><span class="c-num">9</span><span class="c-code"><span class="cm">// Returning an object literal — wrap in ()</span></span></div>
+<div class="c-line active" data-line="10"><span class="c-num">10</span><span class="c-code"><span class="kw">const</span> makePerson = (name, age) <span class="op">=&gt;</span> ({ name, age });</span></div>
+<div class="c-sep"></div>
+<div class="c-line error-line" data-line="12"><span class="c-num">12</span><span class="c-code"><span class="cm">// ❌ Without () — JS reads {} as a code block!</span></span></div>
+<div class="c-line error-line" data-line="13"><span class="c-num">13</span><span class="c-code"><span class="kw">const</span> broken = (name, age) <span class="op">=&gt;</span> { name, age }; <span class="cm">// undefined</span></span></div>`,
+
+      // Step 3: Parentheses rules
+      `<div class="c-line" data-line="1"><span class="c-num">1</span><span class="c-code"><span class="cm">// No parameters — empty () required</span></span></div>
+<div class="c-line active" data-line="2"><span class="c-num">2</span><span class="c-code"><span class="kw">const</span> getRandom = () <span class="op">=&gt;</span> <span class="fn">Math</span>.random();</span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="4"><span class="c-num">4</span><span class="c-code"><span class="cm">// Single parameter — () optional</span></span></div>
+<div class="c-line highlight" data-line="5"><span class="c-num">5</span><span class="c-code"><span class="kw">const</span> double = n <span class="op">=&gt;</span> n * <span class="num">2</span>;       <span class="cm">// no parens</span></span></div>
+<div class="c-line highlight" data-line="6"><span class="c-num">6</span><span class="c-code"><span class="kw">const</span> double = (n) <span class="op">=&gt;</span> n * <span class="num">2</span>;     <span class="cm">// with parens</span></span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="8"><span class="c-num">8</span><span class="c-code"><span class="cm">// Multiple parameters — () required</span></span></div>
+<div class="c-line active" data-line="9"><span class="c-num">9</span><span class="c-code"><span class="kw">const</span> add = (a, b) <span class="op">=&gt;</span> a + b;</span></div>
+<div class="c-line active" data-line="10"><span class="c-num">10</span><span class="c-code"><span class="kw">const</span> sum3 = (a, b, c) <span class="op">=&gt;</span> a + b + c;</span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="12"><span class="c-num">12</span><span class="c-code"><span class="fn">console</span>.log(<span class="fn">getRandom</span>());       <span class="cm">// 0.742...</span></span></div>
+<div class="c-line" data-line="13"><span class="c-num">13</span><span class="c-code"><span class="fn">console</span>.log(<span class="fn">double</span>(<span class="num">5</span>));           <span class="cm">// 10</span></span></div>
+<div class="c-line" data-line="14"><span class="c-num">14</span><span class="c-code"><span class="fn">console</span>.log(<span class="fn">add</span>(<span class="num">3</span>, <span class="num">4</span>));           <span class="cm">// 7</span></span></div>`,
+
+      // Step 4: this in regular function
+      `<div class="c-line" data-line="1"><span class="c-num">1</span><span class="c-code"><span class="kw">const</span> person = {</span></div>
+<div class="c-line" data-line="2"><span class="c-num">2</span><span class="c-code">  name: <span class="str">'Alice'</span>,</span></div>
+<div class="c-line active" data-line="3"><span class="c-num">3</span><span class="c-code">  greet: <span class="kw">function</span>() {                  <span class="cm">// regular</span></span></div>
+<div class="c-line active" data-line="4"><span class="c-num">4</span><span class="c-code">    <span class="fn">console</span>.log(<span class="str">\`Hi, \${<span class="op">this</span>.name}\`</span>); <span class="cm">// dynamic this</span></span></div>
+<div class="c-line active" data-line="5"><span class="c-num">5</span><span class="c-code">  }</span></div>
+<div class="c-line" data-line="6"><span class="c-num">6</span><span class="c-code">};</span></div>
+<div class="c-sep"></div>
+<div class="c-line active" data-line="8"><span class="c-num">8</span><span class="c-code">person.greet();               <span class="cm">// "Hi, Alice" — this = person</span></span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="10"><span class="c-num">10</span><span class="c-code"><span class="kw">const</span> fn = person.greet;       <span class="cm">// detach method</span></span></div>
+<div class="c-line highlight" data-line="11"><span class="c-num">11</span><span class="c-code"><span class="fn">fn</span>();                         <span class="cm">// "Hi, undefined" — this = window</span></span></div>`,
+
+      // Step 5: this in arrow function
+      `<div class="c-line" data-line="1"><span class="c-num">1</span><span class="c-code"><span class="kw">class</span> <span class="fn">Timer</span> {</span></div>
+<div class="c-line" data-line="2"><span class="c-num">2</span><span class="c-code">  <span class="fn">constructor</span>() { <span class="kw">this</span>.count = <span class="num">0</span>; }</span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="4"><span class="c-num">4</span><span class="c-code">  <span class="cm">// ❌ Regular function loses 'this'</span></span></div>
+<div class="c-line" data-line="5"><span class="c-num">5</span><span class="c-code">  <span class="fn">startBad</span>() {</span></div>
+<div class="c-line error-line" data-line="6"><span class="c-num">6</span><span class="c-code">    <span class="fn">setInterval</span>(<span class="kw">function</span>() {</span></div>
+<div class="c-line error-line" data-line="7"><span class="c-num">7</span><span class="c-code">      <span class="kw">this</span>.count++; <span class="cm">// ❌ this = window, not Timer!</span></span></div>
+<div class="c-line error-line" data-line="8"><span class="c-num">8</span><span class="c-code">    }, <span class="num">1000</span>);</span></div>
+<div class="c-line" data-line="9"><span class="c-num">9</span><span class="c-code">  }</span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="11"><span class="c-num">11</span><span class="c-code">  <span class="cm">// ✅ Arrow inherits 'this' from enclosing scope</span></span></div>
+<div class="c-line" data-line="12"><span class="c-num">12</span><span class="c-code">  <span class="fn">startGood</span>() {</span></div>
+<div class="c-line active" data-line="13"><span class="c-num">13</span><span class="c-code">    <span class="fn">setInterval</span>(() <span class="op">=&gt;</span> {</span></div>
+<div class="c-line active" data-line="14"><span class="c-num">14</span><span class="c-code">      <span class="kw">this</span>.count++; <span class="cm">// ✅ this = Timer instance</span></span></div>
+<div class="c-line active" data-line="15"><span class="c-num">15</span><span class="c-code">      <span class="fn">console</span>.log(<span class="kw">this</span>.count); <span class="cm">// 1, 2, 3...</span></span></div>
+<div class="c-line active" data-line="16"><span class="c-num">16</span><span class="c-code">    }, <span class="num">1000</span>);</span></div>
+<div class="c-line" data-line="17"><span class="c-num">17</span><span class="c-code">  }</span></div>
+<div class="c-line" data-line="18"><span class="c-num">18</span><span class="c-code">}</span></div>`,
+
+      // Step 6: Arrow as callbacks
+      `<div class="c-line" data-line="1"><span class="c-num">1</span><span class="c-code"><span class="kw">const</span> numbers = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>];</span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="3"><span class="c-num">3</span><span class="c-code"><span class="cm">// map — transform each element</span></span></div>
+<div class="c-line active" data-line="4"><span class="c-num">4</span><span class="c-code"><span class="kw">const</span> doubled = numbers.<span class="fn">map</span>(n <span class="op">=&gt;</span> n * <span class="num">2</span>);</span></div>
+<div class="c-line" data-line="5"><span class="c-num">5</span><span class="c-code"><span class="cm">// [2, 4, 6, 8, 10]</span></span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="7"><span class="c-num">7</span><span class="c-code"><span class="cm">// filter — keep matching elements</span></span></div>
+<div class="c-line active" data-line="8"><span class="c-num">8</span><span class="c-code"><span class="kw">const</span> evens = numbers.<span class="fn">filter</span>(n <span class="op">=&gt;</span> n % <span class="num">2</span> === <span class="num">0</span>);</span></div>
+<div class="c-line" data-line="9"><span class="c-num">9</span><span class="c-code"><span class="cm">// [2, 4]</span></span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="11"><span class="c-num">11</span><span class="c-code"><span class="cm">// reduce — accumulate into one value</span></span></div>
+<div class="c-line active" data-line="12"><span class="c-num">12</span><span class="c-code"><span class="kw">const</span> sum = numbers.<span class="fn">reduce</span>((acc, n) <span class="op">=&gt;</span> acc + n, <span class="num">0</span>);</span></div>
+<div class="c-line" data-line="13"><span class="c-num">13</span><span class="c-code"><span class="cm">// 15</span></span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="15"><span class="c-num">15</span><span class="c-code"><span class="fn">console</span>.log(doubled); <span class="cm">// [2, 4, 6, 8, 10]</span></span></div>
+<div class="c-line" data-line="16"><span class="c-num">16</span><span class="c-code"><span class="fn">console</span>.log(evens);   <span class="cm">// [2, 4]</span></span></div>
+<div class="c-line" data-line="17"><span class="c-num">17</span><span class="c-code"><span class="fn">console</span>.log(sum);     <span class="cm">// 15</span></span></div>`,
+
+      // Step 7: What arrow functions CANNOT do
+      `<div class="c-line" data-line="1"><span class="c-num">1</span><span class="c-code"><span class="cm">// ❌ 1. No 'arguments' object</span></span></div>
+<div class="c-line error-line" data-line="2"><span class="c-num">2</span><span class="c-code"><span class="kw">const</span> showArgs = () <span class="op">=&gt;</span> <span class="fn">console</span>.log(arguments); <span class="cm">// ReferenceError</span></span></div>
+<div class="c-line active" data-line="3"><span class="c-num">3</span><span class="c-code"><span class="kw">const</span> showArgs = (...args) <span class="op">=&gt;</span> <span class="fn">console</span>.log(args); <span class="cm">// ✅ use rest</span></span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="5"><span class="c-num">5</span><span class="c-code"><span class="cm">// ❌ 2. Cannot use 'new' (no constructor)</span></span></div>
+<div class="c-line error-line" data-line="6"><span class="c-num">6</span><span class="c-code"><span class="kw">const</span> <span class="fn">Foo</span> = () <span class="op">=&gt;</span> {};</span></div>
+<div class="c-line error-line" data-line="7"><span class="c-num">7</span><span class="c-code"><span class="kw">new</span> <span class="fn">Foo</span>(); <span class="cm">// TypeError: Foo is not a constructor</span></span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="9"><span class="c-num">9</span><span class="c-code"><span class="cm">// ❌ 3. No prototype property</span></span></div>
+<div class="c-line error-line" data-line="10"><span class="c-num">10</span><span class="c-code"><span class="kw">const</span> <span class="fn">Bar</span> = () <span class="op">=&gt;</span> {};</span></div>
+<div class="c-line error-line" data-line="11"><span class="c-num">11</span><span class="c-code"><span class="fn">console</span>.log(<span class="fn">Bar</span>.prototype); <span class="cm">// undefined</span></span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="13"><span class="c-num">13</span><span class="c-code"><span class="cm">// ❌ 4. call/apply/bind cannot change 'this'</span></span></div>
+<div class="c-line error-line" data-line="14"><span class="c-num">14</span><span class="c-code"><span class="kw">const</span> fn = () <span class="op">=&gt;</span> <span class="fn">console</span>.log(<span class="kw">this</span>);</span></div>
+<div class="c-line error-line" data-line="15"><span class="c-num">15</span><span class="c-code">fn.<span class="fn">call</span>({ name: <span class="str">'Alice'</span> }); <span class="cm">// still global — 'this' is fixed</span></span></div>`,
+
+    ];
+
+    // ── Step data ───────────────────────────────────────────────────────────
+    const STEPS = [
+      // Step 1 — Syntax comparison
+      {
+        phase: 'syntax',
+        phaseLabel: 'Syntax',
+        phaseDesc: '— Regular function vs arrow function',
+        bannerClass: '',
+        codeBlock: 0,
+        codeBadge: 'Syntax Comparison',
+        memPhase: 'Syntax',
+        memPhaseClass: '',
+        rows: [],
+        showThis: false,
+        showError: false,
+        console: [
+          { type: 'ok', text: '"Hello, Alice!"' },
+        ],
+        title: 'Syntax Comparison: Regular vs Arrow',
+        desc: 'Both functions do the same thing — but arrow functions have a more concise syntax.<br><br>The <strong>regular function</strong> uses the <code>function</code> keyword and a named declaration. The <strong>arrow function</strong> uses the <code>=></code> "fat arrow" operator and is always an expression assigned to a variable.<br><br>The <span style="color:var(--a1)">blue lines</span> show the regular function. The <span style="color:var(--a2)">pink lines</span> show the arrow equivalent.',
+        tip: '💡 Arrow functions are always expressions — they can\'t be declared standalone like function declarations. Use <code>const</code> or <code>let</code> to store them.',
+        tipWarn: false,
+      },
+
+      // Step 2 — Implicit return
+      {
+        phase: 'syntax',
+        phaseLabel: 'Syntax',
+        phaseDesc: '— Implicit return: drop the braces and return keyword',
+        bannerClass: '',
+        codeBlock: 1,
+        codeBadge: 'Implicit Return',
+        memPhase: 'Implicit Return',
+        memPhaseClass: '',
+        rows: [
+          { name: 'add(3, 4)', kind: 'result', value: '7', cls: 'mv-val', isNew: true },
+          { name: 'makePerson("Ali", 25)', kind: 'result', value: '{ name: "Ali", age: 25 }', cls: 'mv-val', isNew: true },
+          { name: 'broken("Ali", 25)', kind: 'result', value: 'undefined', cls: 'mv-undef', isNew: false },
+        ],
+        showThis: false,
+        showError: false,
+        console: [
+          { type: 'ok',   text: '7' },
+          { type: 'ok',   text: '{ name: "Ali", age: 25 }' },
+          { type: 'warn', text: 'undefined' },
+        ],
+        title: 'Implicit Return',
+        desc: 'When an arrow function body is a <strong>single expression</strong>, you can omit the curly braces <code>{}</code> and the <code>return</code> keyword. The expression\'s value is returned automatically.<br><br><strong>Returning an object literal?</strong> Wrap it in parentheses <code>({})</code> — otherwise JavaScript confuses the curly braces with a function body block and returns <code>undefined</code>.',
+        tip: '⚠️ If you add curly braces, you MUST write <code>return</code> explicitly. No braces = implicit return. Braces = explicit return required.',
+        tipWarn: true,
+      },
+
+      // Step 3 — Parentheses rules
+      {
+        phase: 'syntax',
+        phaseLabel: 'Syntax',
+        phaseDesc: '— When do you need parentheses around parameters?',
+        bannerClass: '',
+        codeBlock: 2,
+        codeBadge: 'Parentheses Rules',
+        memPhase: 'Parameters',
+        memPhaseClass: '',
+        rows: [
+          { name: 'getRandom()', kind: 'call', value: '0.742...', cls: 'mv-val', isNew: false },
+          { name: 'double(5)', kind: 'call', value: '10', cls: 'mv-val', isNew: false },
+          { name: 'add(3, 4)', kind: 'call', value: '7', cls: 'mv-val', isNew: false },
+          { name: 'sum3(1,2,3)', kind: 'call', value: '6', cls: 'mv-val', isNew: false },
+        ],
+        showThis: false,
+        showError: false,
+        console: [
+          { type: 'ok', text: '0.742...' },
+          { type: 'ok', text: '10' },
+          { type: 'ok', text: '7' },
+        ],
+        title: 'Parentheses Rules for Parameters',
+        desc: 'Arrow functions have three rules for parentheses around parameters:<br><br><strong>Zero params</strong> → <code>()</code> required — you must have empty parens.<br><strong>One param</strong> → <code>()</code> optional — <code>n =></code> and <code>(n) =></code> are both valid.<br><strong>Two+ params</strong> → <code>()</code> required — always wrap multiple params.',
+        tip: '💡 Many style guides (like Airbnb\'s) require parentheses even for single parameters for consistency: <code>(n) => n * 2</code> rather than <code>n => n * 2</code>.',
+        tipWarn: false,
+      },
+
+      // Step 4 — this in regular function
+      {
+        phase: 'exec',
+        phaseLabel: 'this Binding',
+        phaseDesc: '— Regular functions: dynamic this determined by call-site',
+        bannerClass: 'exec',
+        codeBlock: 3,
+        codeBadge: 'Dynamic this',
+        memPhase: 'Dynamic',
+        memPhaseClass: 'exec',
+        rows: [
+          { name: 'person', kind: 'object', value: '{ name: "Alice", greet: fn }', cls: 'mv-const', isNew: false },
+          { name: 'fn', kind: 'ref', value: 'person.greet (detached)', cls: 'mv-var', isNew: false },
+        ],
+        showThis: true,
+        thisType: 'dynamic',
+        thisLabel: 'this at call-site →',
+        thisValue: 'person.greet()  → this = person { name: "Alice" }\nfn()            → this = window (or undefined in strict)',
+        showError: false,
+        console: [
+          { type: 'ok',   text: '"Hi, Alice"' },
+          { type: 'warn', text: '"Hi, undefined"' },
+        ],
+        title: 'Regular Functions: Dynamic this',
+        desc: 'Regular functions get <code>this</code> from <strong>how they are called</strong>, not where they are defined. This is called <em>dynamic binding</em>.<br><br>When called as <code>person.greet()</code>, the engine sets <code>this = person</code> — so <code>this.name</code> is <code>"Alice"</code>.<br><br>When the same function is detached and called as <code>fn()</code>, there is no object context — so <code>this</code> becomes <code>window</code> (or <code>undefined</code> in strict mode), and <code>this.name</code> is <code>undefined</code>.',
+        tip: '⚠️ This dynamic behavior is one of JavaScript\'s most common sources of bugs. Arrow functions were introduced in ES6 partly to solve this.',
+        tipWarn: true,
+      },
+
+      // Step 5 — this in arrow function (lexical)
+      {
+        phase: 'exec',
+        phaseLabel: 'this Binding',
+        phaseDesc: '— Arrow functions: lexical this inherited from enclosing scope',
+        bannerClass: 'exec',
+        codeBlock: 4,
+        codeBadge: 'Lexical this',
+        memPhase: 'Lexical',
+        memPhaseClass: '',
+        rows: [
+          { name: 'timer', kind: 'instance', value: 'Timer { count: 0 }', cls: 'mv-const', isNew: false },
+        ],
+        showThis: true,
+        thisType: 'lexical',
+        thisLabel: 'this in arrow callback →',
+        thisValue: 'Inherited from startGood() method\n= Timer instance { count: 1, 2, 3... }\n\nFixed at definition — call site irrelevant.',
+        showError: false,
+        console: [
+          { type: 'ok', text: '1' },
+          { type: 'ok', text: '2' },
+          { type: 'ok', text: '3' },
+        ],
+        title: 'Arrow Functions: Lexical this',
+        desc: 'Arrow functions <strong>do not have their own <code>this</code></strong>. They inherit <code>this</code> from the surrounding scope where they were <em>defined</em> — this is called <em>lexical binding</em>.<br><br>In <code>startGood()</code>, the arrow function inside <code>setInterval</code> captures <code>this</code> from the method — which is the <code>Timer</code> instance. It stays bound to that instance no matter how the callback is later invoked.<br><br>The red lines show the broken version where a regular function loses <code>this</code>.',
+        tip: '💡 Lexical this is why arrow functions are perfect for callbacks inside class methods, setTimeout, setInterval, and array methods.',
+        tipWarn: false,
+      },
+
+      // Step 6 — Arrow functions as callbacks
+      {
+        phase: 'exec',
+        phaseLabel: 'Callbacks',
+        phaseDesc: '— Arrow functions shine as concise array method callbacks',
+        bannerClass: '',
+        codeBlock: 5,
+        codeBadge: 'Array Methods',
+        memPhase: 'Callbacks',
+        memPhaseClass: '',
+        rows: [
+          { name: 'numbers', kind: 'const', value: '[1, 2, 3, 4, 5]', cls: 'mv-const', isNew: false },
+          { name: 'doubled', kind: 'const', value: '[2, 4, 6, 8, 10]', cls: 'mv-val', isNew: true },
+          { name: 'evens',   kind: 'const', value: '[2, 4]', cls: 'mv-val', isNew: true },
+          { name: 'sum',     kind: 'const', value: '15', cls: 'mv-val', isNew: true },
+        ],
+        showThis: false,
+        showError: false,
+        console: [
+          { type: 'ok', text: '[2, 4, 6, 8, 10]' },
+          { type: 'ok', text: '[2, 4]' },
+          { type: 'ok', text: '15' },
+        ],
+        title: 'Arrow Functions as Callbacks',
+        desc: 'Arrow functions make array methods like <code>map</code>, <code>filter</code>, and <code>reduce</code> dramatically more readable.<br><br><code>map(n => n * 2)</code> — transforms each element (multiply by 2)<br><code>filter(n => n % 2 === 0)</code> — keeps only even numbers<br><code>reduce((acc, n) => acc + n, 0)</code> — sums all values<br><br>The concise implicit-return syntax means these single-purpose callbacks are expressed in one line each.',
+        tip: '💡 The shorter syntax isn\'t just cosmetic — shorter callbacks reduce cognitive load and make the data transformation pipeline easier to read at a glance.',
+        tipWarn: false,
+      },
+
+      // Step 7 — What arrow functions cannot do
+      {
+        phase: 'warn',
+        phaseLabel: 'Limitations',
+        phaseDesc: '— What arrow functions CANNOT do',
+        bannerClass: 'warn',
+        codeBlock: 6,
+        codeBadge: 'Limitations',
+        memPhase: 'Limitations',
+        memPhaseClass: 'warn',
+        rows: [
+          { name: 'ArrowFn.prototype', kind: 'prop', value: 'undefined', cls: 'mv-err', isNew: false },
+          { name: 'new ArrowFn()', kind: 'call', value: 'TypeError!', cls: 'mv-err', isNew: false },
+          { name: 'fn.call({...})', kind: 'call', value: 'this unchanged', cls: 'mv-err', isNew: false },
+          { name: 'arguments', kind: 'obj', value: 'ReferenceError!', cls: 'mv-err', isNew: false },
+        ],
+        showThis: true,
+        thisType: 'error',
+        thisLabel: 'What arrows lack →',
+        thisValue: 'No own this\nNo arguments object\nNo prototype\nNo [[Construct]] (new)\nNo generator support',
+        showError: true,
+        errorLabel: 'TypeError',
+        errorMsg: 'Foo is not a constructor\n(arrow functions cannot be called with new)',
+        console: [
+          { type: 'err', text: 'TypeError: Foo is not a constructor' },
+          { type: 'warn', text: 'undefined  // Bar.prototype' },
+          { type: 'err', text: 'ReferenceError: arguments is not defined' },
+        ],
+        title: 'What Arrow Functions CANNOT Do',
+        desc: 'Arrow functions sacrifice some capabilities for their conciseness and lexical <code>this</code>:<br><br><strong>No <code>arguments</code> object</strong> — use rest params <code>...args</code> instead.<br><strong>No <code>new</code></strong> — they lack the internal <code>[[Construct]]</code> method. Use regular functions or classes for constructors.<br><strong>No <code>prototype</code></strong> — <code>ArrowFn.prototype</code> is <code>undefined</code>.<br><strong><code>call/apply/bind</code> don\'t change <code>this</code></strong> — <code>this</code> is permanently set at definition.<br><strong>No generators</strong> — <code>function*</code> syntax does not exist for arrows.',
+        tip: '⚠️ The rule of thumb: use arrow functions for callbacks and short utilities. Use regular functions or classes for object methods, constructors, and anything that needs dynamic this.',
+        tipWarn: true,
+      },
+    ];
+
+    // ── State ───────────────────────────────────────────────────────────────
+    let currentStep = 0;
+    let playing = false;
+    let playTimer = null;
+
+    // ── Render ──────────────────────────────────────────────────────────────
+    function render() {
+      const s = STEPS[currentStep];
+      const total = STEPS.length;
+
+      // Phase banner
+      const banner = document.getElementById('phase-banner');
+      banner.className = 'phase-banner' + (s.bannerClass ? ' ' + s.bannerClass : '');
+      document.getElementById('phase-label').textContent = s.phaseLabel;
+      document.getElementById('phase-desc').textContent = s.phaseDesc;
+      document.getElementById('phase-step').textContent = `Step ${currentStep + 1} / ${total}`;
+
+      // Code panel
+      document.getElementById('code-body').innerHTML = CODE_BLOCKS[s.codeBlock];
+      document.getElementById('code-phase-badge').textContent = s.codeBadge;
+
+      // Panel error glow
+      document.getElementById('panel-code').classList.toggle('error-glow', s.phase === 'warn');
+
+      // Memory phase label
+      const mp = document.getElementById('mem-phase');
+      mp.textContent = s.memPhase;
+      mp.className = 'mem-phase' + (s.memPhaseClass ? ' ' + s.memPhaseClass : '');
+
+      // Memory rows
+      const empty = document.getElementById('mem-empty');
+      const table = document.getElementById('mem-table');
+      const rows  = document.getElementById('mem-rows');
+
+      if (!s.rows || s.rows.length === 0) {
+        empty.style.display = 'block';
+        table.style.display = 'none';
+      } else {
+        empty.style.display = 'none';
+        table.style.display = 'table';
+        rows.innerHTML = s.rows.map(m => `
+          <tr class="${m.isNew ? 'row-new' : ''}">
+            <td class="mv-const">${m.name}</td>
+            <td><span class="tag" style="font-size:9.5px;padding:1px 7px;color:var(--muted);border-color:var(--border)">${m.kind}</span></td>
+            <td class="${m.cls}">${m.value}</td>
+          </tr>`).join('');
+      }
+
+      // This indicator
+      const thisInd = document.getElementById('this-indicator');
+      if (s.showThis) {
+        thisInd.style.display = 'block';
+        const box = document.getElementById('this-box');
+        box.className = 'this-indicator' + (s.thisType === 'dynamic' ? ' dynamic' : s.thisType === 'error' ? ' error' : '');
+        document.getElementById('this-label').textContent = s.thisLabel;
+        document.getElementById('this-value').textContent = s.thisValue;
+      } else {
+        thisInd.style.display = 'none';
+      }
+
+      // Error box
+      const errBox = document.getElementById('mem-error');
+      if (s.showError) {
+        errBox.style.display = 'block';
+        document.getElementById('mem-error-label').textContent = s.errorLabel || 'TypeError';
+        document.getElementById('mem-error-msg').textContent = s.errorMsg || '';
+      } else {
+        errBox.style.display = 'none';
+      }
+
+      // Explanation
+      document.getElementById('ex-num').textContent = `Step ${currentStep + 1} of ${total}`;
+      document.getElementById('ex-badge').textContent = `Step ${currentStep + 1} of ${total} — ${s.title}`;
+      document.getElementById('ex-title').textContent = s.title;
+      document.getElementById('ex-desc').innerHTML = s.desc;
+      const tip = document.getElementById('ex-tip');
+      tip.innerHTML = s.tip;
+      tip.className = 'ex-tip' + (s.tipWarn ? ' warn-tip' : '');
+
+      // Console
+      const conBody = document.getElementById('con-body');
+      if (!s.console || s.console.length === 0) {
+        conBody.innerHTML = '<div class="con-empty">No output yet</div>';
+      } else {
+        conBody.innerHTML = s.console.map(c => `
+          <div class="con-line">
+            <span class="con-prompt">${c.type === 'err' ? '✕' : '›'}</span>
+            <span class="co-${c.type}">${c.text}</span>
+          </div>`).join('');
+      }
+
+      // Dots
+      const dots = document.getElementById('s-dots');
+      dots.innerHTML = STEPS.map((_, i) => `
+        <div class="s-dot${i === currentStep ? ' on' : i < currentStep ? ' done' : ''}"
+             onclick="goToStep(${i})" title="Step ${i+1}"></div>`).join('');
+
+      // Counter
+      document.getElementById('s-counter').innerHTML =
+        `<b>${s.phaseLabel}</b> · ${currentStep + 1} / ${total}`;
+
+      // Buttons
+      document.getElementById('btn-prev').disabled = currentStep === 0;
+      document.getElementById('btn-next').disabled = currentStep === total - 1;
+    }
+
+    // ── Navigation ──────────────────────────────────────────────────────────
+    function prevStep() { if (currentStep > 0) { currentStep--; render(); } }
+    function nextStep() {
+      if (currentStep < STEPS.length - 1) { currentStep++; render(); }
+      else if (playing) stopPlay();
+    }
+    function goToStep(i) { currentStep = i; render(); }
+
+    function togglePlay() {
+      playing ? stopPlay() : startPlay();
+    }
+    function startPlay() {
+      playing = true;
+      document.getElementById('btn-play').textContent = '⏸ Pause';
+      document.getElementById('btn-play').classList.add('playing');
+      playTimer = setInterval(() => {
+        if (currentStep < STEPS.length - 1) { currentStep++; render(); }
+        else stopPlay();
+      }, 1800);
+    }
+    function stopPlay() {
+      playing = false;
+      clearInterval(playTimer);
+      document.getElementById('btn-play').textContent = '⏵ Auto-play';
+      document.getElementById('btn-play').classList.remove('playing');
+    }
+
+    // Keyboard nav
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextStep();
+      if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   prevStep();
+      if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+    });
+
+    // Init
+    buildThemePicker();
+    render();
+  </script>
+</body>
+</html>

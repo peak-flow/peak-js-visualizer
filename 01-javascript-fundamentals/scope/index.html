@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="neon">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scope | JavaScript Visualized</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ── Theme tokens ──────────────────────────────────────────────────────── */
+    [data-theme="neon"] {
+      --bg: #0d1117; --surface: #161b22; --card: #1c2128; --border: #30363d;
+      --text: #e6edf3; --muted: #8b949e; --subtle: #21262d;
+      --a1: #06b6d4; --a2: #ec4899; --a3: #a855f7;
+      --ok: #10b981; --warn: #f97316; --err: #ef4444;
+      --r: 8px; --code-bg: #0d1117; --btn-text: #000;
+      --sh: none;
+    }
+    [data-theme="obsidian"] {
+      --bg: #09090b; --surface: #111115; --card: #18181c; --border: #27272a;
+      --text: #fafafa; --muted: #71717a; --subtle: #1c1c1f;
+      --a1: #22d3ee; --a2: #f59e0b; --a3: #4ade80;
+      --ok: #22c55e; --warn: #f59e0b; --err: #f87171;
+      --r: 5px; --code-bg: #050507; --btn-text: #000;
+      --sh: none;
+    }
+    [data-theme="slate"] {
+      --bg: #f8fafc; --surface: #f1f5f9; --card: #e2e8f0; --border: #cbd5e1;
+      --text: #0f172a; --muted: #475569; --subtle: #e8edf4;
+      --a1: #0284c7; --a2: #7c3aed; --a3: #0891b2;
+      --ok: #059669; --warn: #d97706; --err: #dc2626;
+      --r: 6px; --code-bg: #f1f5f9; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="github"] {
+      --bg: #ffffff; --surface: #f6f8fa; --card: #f0f2f5; --border: #d0d7de;
+      --text: #1f2328; --muted: #656d76; --subtle: #eaeef2;
+      --a1: #0969da; --a2: #cf222e; --a3: #8250df;
+      --ok: #1a7f37; --warn: #9a6700; --err: #cf222e;
+      --r: 8px; --code-bg: #f6f8fa; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="paper"] {
+      --bg: #fdfbf7; --surface: #f5f0e8; --card: #ede8dd; --border: #d4c9b8;
+      --text: #2c2416; --muted: #7a6a54; --subtle: #ece7db;
+      --a1: #0891b2; --a2: #be185d; --a3: #7c3aed;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 10px; --code-bg: #f5f0e8; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.04);
+    }
+    [data-theme="lavender"] {
+      --bg: #f5f3ff; --surface: #ede9fe; --card: #ddd6fe; --border: #c4b5fd;
+      --text: #1e1b4b; --muted: #5b21b6; --subtle: #e8e4fc;
+      --a1: #6d28d9; --a2: #db2777; --a3: #0891b2;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 12px; --code-bg: #ede9fe; --btn-text: #fff;
+      --sh: 0 3px 10px rgba(109,40,217,0.12), 0 1px 4px rgba(109,40,217,0.06);
+    }
+    [data-theme="synth"] {
+      --bg: #0d0015; --surface: #180028; --card: #220040; --border: #400080;
+      --text: #f0e8ff; --muted: #8050b0; --subtle: #1e0035;
+      --a1: #e879f9; --a2: #fbbf24; --a3: #67e8f9;
+      --ok: #4ade80; --warn: #fbbf24; --err: #f87171;
+      --r: 4px; --code-bg: #0a000f; --btn-text: #000;
+      --sh: none;
+    }
+
+    /* ── Reset + Base ──────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      transition: background 0.25s, color 0.25s;
+      min-height: 100vh;
+    }
+    code, .mono {
+      font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ── Navbar ────────────────────────────────────────────────────────────── */
+    .nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--sh);
+    }
+    .nav-back { font-size: 12px; color: var(--muted); text-decoration: none; display: flex; align-items: center; gap: 4px; }
+    .nav-back:hover { color: var(--a1); }
+    .nav-sep  { color: var(--border); font-size: 16px; }
+    .nav-brand { font-size: 14px; font-weight: 700; color: var(--a1); letter-spacing: -0.01em; }
+    .nav-crumb { font-size: 12px; color: var(--muted); }
+    .nav-space { flex: 1; }
+    .nav-pill  {
+      font-size: 10px; font-weight: 600; padding: 3px 10px;
+      border-radius: 99px; border: 1px solid var(--a1); color: var(--a1); opacity: 0.7;
+    }
+    .nav-icon-btn {
+      width: 32px; height: 32px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--card);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 14px; transition: all 0.15s;
+      position: relative;
+    }
+    .nav-icon-btn:hover { border-color: var(--a1); color: var(--a1); }
+
+    /* Theme panel */
+    .theme-panel {
+      position: absolute; top: calc(100% + 8px); right: 0;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px;
+      width: 290px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 200;
+    }
+    .theme-panel.open { display: block; }
+    .theme-section-label {
+      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.12em; color: var(--muted); margin-bottom: 8px;
+    }
+    .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 12px; }
+    .theme-grid:last-child { margin-bottom: 0; }
+    .theme-opt {
+      padding: 7px 9px; border-radius: 6px; border: 2px solid transparent;
+      cursor: pointer; display: flex; align-items: center; gap: 7px;
+      transition: border-color 0.15s; overflow: hidden; min-width: 0;
+    }
+    .theme-opt:hover { border-color: rgba(128,128,200,0.3); }
+    .theme-opt.active { border-color: var(--a1); }
+    .theme-swatches { display: flex; gap: 2px; flex-shrink: 0; }
+    .tswatch { width: 11px; height: 11px; border-radius: 2px; }
+    .theme-opt-name { font-size: 10.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+    /* ── Page header ───────────────────────────────────────────────────────── */
+    .page-header {
+      padding: 28px 24px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-row { display: flex; align-items: flex-start; gap: 16px; }
+    .header-icon {
+      width: 52px; height: 52px; border-radius: var(--r);
+      background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; flex-shrink: 0; box-shadow: var(--sh);
+    }
+    .header-title { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+    .header-sub   { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .header-tags  { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+    .tag     { padding: 3px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); font-size: 10.5px; color: var(--muted); }
+    .tag-a1  { border-color: var(--a1); color: var(--a1); }
+    .tag-a2  { border-color: var(--a2); color: var(--a2); }
+    .tag-a3  { border-color: var(--a3); color: var(--a3); }
+
+    /* ── Phase banner ──────────────────────────────────────────────────────── */
+    .phase-banner {
+      margin: 0 24px;
+      margin-top: 20px;
+      padding: 10px 16px;
+      border-radius: var(--r);
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s;
+    }
+    .phase-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--a1); flex-shrink: 0;
+    }
+    .phase-banner.exec .phase-dot { background: var(--a2); }
+    .phase-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--a1); }
+    .phase-banner.exec .phase-label { color: var(--a2); }
+    .phase-desc { font-size: 12px; color: var(--muted); margin-left: 4px; }
+    .phase-step { margin-left: auto; font-size: 11px; color: var(--muted); font-family: 'Fira Code', monospace; }
+
+    /* ── Layout ────────────────────────────────────────────────────────────── */
+    .main { padding: 20px 24px 40px; display: flex; flex-direction: column; gap: 18px; }
+    .cols {
+      display: grid;
+      grid-template-columns: 5fr 4fr;
+      gap: 18px;
+    }
+    @media (max-width: 860px) {
+      .cols { grid-template-columns: 1fr; }
+    }
+
+    /* ── Panel ─────────────────────────────────────────────────────────────── */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+      box-shadow: var(--sh);
+      transition: box-shadow 0.3s;
+    }
+    /* Dark mode glows */
+    [data-theme="neon"]    .panel-code    { box-shadow: 0 0 22px rgba(6,182,212,0.18); }
+    [data-theme="neon"]    .panel-mem     { box-shadow: 0 0 22px rgba(236,72,153,0.18); }
+    [data-theme="neon"]    .panel-explain { box-shadow: 0 0 16px rgba(168,85,247,0.15); }
+    [data-theme="obsidian"].panel-code    { box-shadow: 0 0 18px rgba(34,211,238,0.15); }
+    [data-theme="obsidian"].panel-mem     { box-shadow: 0 0 18px rgba(245,158,11,0.15); }
+    [data-theme="synth"]   .panel-code    { box-shadow: 0 0 28px rgba(232,121,249,0.3); }
+    [data-theme="synth"]   .panel-mem     { box-shadow: 0 0 28px rgba(251,191,36,0.25); }
+    /* Error state glow */
+    .panel.error-glow { box-shadow: 0 0 28px rgba(239,68,68,0.35) !important; }
+
+    .panel-head {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .panel-dot   { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .panel-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; }
+    .panel-badge { margin-left: auto; font-size: 9.5px; padding: 2px 8px; border-radius: 99px; border: 1px solid currentColor; opacity: 0.65; }
+
+    /* ── Code panel ────────────────────────────────────────────────────────── */
+    .code-body {
+      padding: 12px 0;
+      font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 15px;
+      line-height: 1.8;
+      background: var(--code-bg);
+    }
+    .c-line { display: flex; align-items: baseline; padding: 0 14px; gap: 10px; transition: background 0.2s; }
+    .c-line.active {
+      background: color-mix(in srgb, var(--a1) 10%, transparent);
+      border-left: 2px solid var(--a1);
+      padding-left: 12px;
+    }
+    .c-line.scan {
+      background: color-mix(in srgb, var(--a3) 6%, transparent);
+    }
+    .c-line.hoisted {
+      background: color-mix(in srgb, var(--warn) 8%, transparent);
+      border-left: 2px solid var(--warn);
+      padding-left: 12px;
+    }
+    .c-line.error-line {
+      background: color-mix(in srgb, var(--err) 10%, transparent);
+      border-left: 2px solid var(--err);
+      padding-left: 12px;
+    }
+    .c-num { min-width: 20px; text-align: right; font-size: 13px; color: var(--border); user-select: none; flex-shrink: 0; transition: color 0.2s; }
+    .c-line.active .c-num  { color: var(--a1); }
+    .c-line.hoisted .c-num { color: var(--warn); }
+    .c-line.error-line .c-num { color: var(--err); }
+    .c-code { flex: 1; color: var(--text); }
+
+    /* Syntax */
+    .kw  { color: var(--a2); }
+    .fn  { color: var(--a1); }
+    .str { color: var(--ok); }
+    .cm  { color: var(--muted); font-style: italic; font-size: 13px; }
+    .c-sep { display: block; height: 6px; }
+
+    /* ── Scope chain panel ─────────────────────────────────────────────────── */
+    .scope-body { padding: 14px 14px 16px; min-height: 180px; }
+
+    /* Nested scope boxes */
+    .scope-box {
+      border: 1.5px solid var(--border);
+      border-radius: calc(var(--r) + 2px);
+      padding: 10px 12px 12px;
+      position: relative;
+      margin-bottom: 0;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .scope-box + .scope-box-inner-wrap { margin-top: 4px; }
+
+    .scope-box.scope-global {
+      border-color: var(--a1);
+      background: color-mix(in srgb, var(--a1) 5%, transparent);
+    }
+    .scope-box.scope-function {
+      border-color: var(--a2);
+      background: color-mix(in srgb, var(--a2) 5%, transparent);
+    }
+    .scope-box.scope-block {
+      border-color: var(--a3);
+      background: color-mix(in srgb, var(--a3) 5%, transparent);
+    }
+    .scope-box.scope-inactive {
+      border-color: var(--border);
+      background: color-mix(in srgb, var(--border) 8%, transparent);
+      opacity: 0.45;
+    }
+    .scope-box.scope-active {
+      box-shadow: 0 0 14px color-mix(in srgb, var(--a1) 30%, transparent);
+    }
+    .scope-box.scope-active.scope-function {
+      box-shadow: 0 0 14px color-mix(in srgb, var(--a2) 30%, transparent);
+    }
+    .scope-box.scope-active.scope-block {
+      box-shadow: 0 0 14px color-mix(in srgb, var(--a3) 30%, transparent);
+    }
+
+    .scope-label {
+      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.12em; margin-bottom: 8px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .scope-label-text { opacity: 0.9; }
+    .scope-global .scope-label { color: var(--a1); }
+    .scope-function .scope-label { color: var(--a2); }
+    .scope-block .scope-label { color: var(--a3); }
+    .scope-inactive .scope-label { color: var(--muted); }
+
+    .scope-vars {
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .scope-var-row {
+      display: flex; align-items: center; gap: 6px;
+      font-family: 'Fira Code', monospace; font-size: 12.5px;
+      padding: 3px 6px; border-radius: 4px;
+      background: color-mix(in srgb, var(--surface) 60%, transparent);
+      transition: all 0.2s;
+      animation: rowFadeIn 0.35s ease;
+    }
+    .scope-var-name { color: var(--text); font-weight: 500; }
+    .scope-var-kind {
+      font-size: 9px; font-weight: 700; padding: 1px 5px;
+      border-radius: 3px; flex-shrink: 0;
+    }
+    .kind-var  { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+    .kind-let  { background: color-mix(in srgb, var(--a2)  18%, transparent); color: var(--a2);  }
+    .kind-const{ background: color-mix(in srgb, var(--ok)   18%, transparent); color: var(--ok);  }
+    .scope-var-eq  { color: var(--muted); font-size: 11px; }
+    .scope-var-val { color: var(--ok); }
+    .scope-var-undef { color: var(--muted); font-style: italic; }
+    .scope-var-shadow { color: var(--warn); }
+    .scope-var-err { color: var(--err); }
+
+    .scope-empty { color: var(--muted); font-size: 12px; font-style: italic; padding: 2px 4px; }
+
+    /* Nested scope indentation */
+    .scope-inner-wrap {
+      margin-top: 8px;
+      padding-left: 10px;
+      border-left: 2px dashed color-mix(in srgb, var(--border) 60%, transparent);
+    }
+
+    /* Lookup arrow */
+    .scope-lookup {
+      display: flex; align-items: center; gap: 6px;
+      margin: 6px 0 2px 2px;
+      font-size: 11px; color: var(--muted); font-family: 'Fira Code', monospace;
+    }
+    .scope-lookup-arrow { color: var(--a1); font-weight: 700; }
+    .scope-lookup.lookup-err .scope-lookup-arrow { color: var(--err); }
+    .scope-lookup.lookup-err { color: var(--err); }
+
+    /* Phase badge inside scope panel */
+    .scope-phase-badge {
+      font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; padding: 3px 10px; border-radius: 99px;
+      display: inline-block; margin-bottom: 12px;
+      border: 1px solid var(--a1);
+      background: color-mix(in srgb, var(--a1) 10%, transparent);
+      color: var(--a1);
+      transition: all 0.2s;
+    }
+    .scope-phase-badge.exec { border-color: var(--a2); background: color-mix(in srgb, var(--a2) 10%, transparent); color: var(--a2); }
+
+    @keyframes rowFadeIn { from { opacity: 0; transform: translateX(-5px); } to { opacity: 1; transform: none; } }
+
+    /* ── Explain panel ─────────────────────────────────────────────────────── */
+    .explain-body { padding: 20px 24px; display: flex; gap: 32px; align-items: flex-start; }
+    .explain-main { flex: 1; min-width: 0; }
+    .explain-aside { width: 320px; flex-shrink: 0; }
+    .ex-num   { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 6px; }
+    .ex-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 10px; line-height: 1.3; }
+    .ex-desc  { font-size: 14px; color: var(--muted); line-height: 1.75; }
+    .ex-desc code { font-family: 'Fira Code', monospace; color: var(--a1); font-size: 13px; }
+    .ex-desc strong { color: var(--text); font-weight: 600; }
+    .ex-tip {
+      margin-top: 0; padding: 14px 16px;
+      background: color-mix(in srgb, var(--a1) 7%, transparent);
+      border-left: 3px solid var(--a1); border-radius: 0 6px 6px 0;
+      font-size: 13.5px; color: var(--a1); line-height: 1.65;
+    }
+    .ex-tip code { font-family: 'Fira Code', monospace; font-size: 12.5px; }
+    .ex-tip.warn-tip { background: color-mix(in srgb, var(--err) 7%, transparent); border-color: var(--err); color: var(--err); }
+    @media (max-width: 860px) {
+      .explain-body { flex-direction: column; }
+      .explain-aside { width: 100%; }
+    }
+
+    /* ── Step controls ─────────────────────────────────────────────────────── */
+    .steps {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--r);
+      padding: 14px 20px; display: flex; align-items: center; justify-content: center;
+      gap: 14px; flex-wrap: wrap; box-shadow: var(--sh);
+    }
+    .s-btn {
+      padding: 9px 20px; border-radius: calc(var(--r) - 2px);
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit;
+      white-space: nowrap; transition: all 0.15s; user-select: none;
+    }
+    .s-btn:hover:not(:disabled) { border-color: var(--a1); color: var(--a1); }
+    .s-btn:disabled { opacity: 0.35; cursor: default; }
+    .s-btn-primary {
+      background: var(--a1); border-color: var(--a1); color: var(--btn-text);
+      font-weight: 600; min-width: 96px;
+    }
+    .s-btn-primary:hover:not(:disabled) { opacity: 0.88; border-color: var(--a1); color: var(--btn-text); }
+    .s-btn-primary.playing { background: var(--a2); border-color: var(--a2); }
+
+    .s-dots { display: flex; gap: 5px; align-items: center; }
+    .s-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); transition: all 0.2s; cursor: pointer; }
+    .s-dot:hover { background: var(--muted); }
+    .s-dot.on { background: var(--a1); width: 20px; border-radius: 4px; }
+    .s-dot.done { background: color-mix(in srgb, var(--a1) 40%, var(--border)); }
+    .s-counter { font-size: 14px; color: var(--muted); min-width: 160px; text-align: center; font-family: 'Fira Code', monospace; }
+    .s-counter b { color: var(--text); }
+
+    /* ── Console ───────────────────────────────────────────────────────────── */
+    .console {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: var(--r); overflow: hidden; box-shadow: var(--sh);
+    }
+    .con-head {
+      padding: 8px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
+      font-size: 10.5px; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .con-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--a1); }
+    .con-body { padding: 10px 14px; font-family: 'Fira Code', monospace; font-size: 14px; min-height: 44px; }
+    .con-line { display: flex; gap: 8px; padding: 2px 0; animation: fadeIn 0.25s ease; }
+    .con-prompt { color: var(--border); user-select: none; }
+    .co-warn { color: var(--warn); }
+    .co-ok   { color: var(--ok); }
+    .co-err  { color: var(--err); }
+    .con-empty { color: var(--muted); font-style: italic; font-size: 13.5px; padding: 4px 0; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="nav">
+    <a class="nav-back" href="../../index.html">← Back</a>
+    <span class="nav-sep">/</span>
+    <span class="nav-brand">JS Visualized</span>
+    <span class="nav-sep">/</span>
+    <span class="nav-crumb">01 Fundamentals</span>
+    <span class="nav-sep">/</span>
+    <span class="nav-crumb">Scope</span>
+    <span class="nav-space"></span>
+    <span class="nav-pill">Interactive</span>
+    <div class="nav-icon-btn" id="theme-btn" title="Change theme" onclick="toggleThemePanel()">🎨
+      <div class="theme-panel" id="theme-panel">
+        <div class="theme-section-label">Dark Themes</div>
+        <div class="theme-grid" id="dark-themes"></div>
+        <div class="theme-section-label">Light Themes</div>
+        <div class="theme-grid" id="light-themes"></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page header -->
+  <div class="page-header">
+    <div class="header-row">
+      <div class="header-icon">🔭</div>
+      <div>
+        <div class="header-title">Scope</div>
+        <div class="header-sub">Lexical scope, block scope, and how JavaScript looks up variables</div>
+      </div>
+    </div>
+    <div class="header-tags">
+      <span class="tag tag-a1">Lexical Scope</span>
+      <span class="tag tag-a2">Block Scope</span>
+      <span class="tag tag-a3">Scope Chain</span>
+      <span class="tag">var</span>
+      <span class="tag">let</span>
+    </div>
+  </div>
+
+  <!-- Phase banner -->
+  <div class="phase-banner" id="phase-banner">
+    <div class="phase-dot"></div>
+    <span class="phase-label" id="phase-label">Global Scope</span>
+    <span class="phase-desc" id="phase-desc">— variables declared at the top level</span>
+    <span class="phase-step" id="phase-step">Step 1 / 7</span>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Step controls (top) -->
+    <div class="steps">
+      <button class="s-btn" id="btn-prev" onclick="prevStep()">← Prev</button>
+      <div class="s-dots" id="s-dots"></div>
+      <div class="s-counter" id="s-counter"><b>Global Scope</b> · 1 / 7</div>
+      <button class="s-btn" id="btn-next" onclick="nextStep()">Next →</button>
+      <button class="s-btn s-btn-primary" id="btn-play" onclick="togglePlay()">⏵ Auto-play</button>
+    </div>
+
+    <!-- 2-col panels -->
+    <div class="cols">
+
+      <!-- Code panel -->
+      <div class="panel panel-code" id="panel-code">
+        <div class="panel-head">
+          <div class="panel-dot" style="background:var(--a1)"></div>
+          <span class="panel-title" style="color:var(--a1)">Source Code</span>
+          <span class="panel-badge" id="code-phase-badge" style="color:var(--a1)">Global Scope</span>
+        </div>
+        <div class="code-body" id="code-body">
+          <!-- Lines rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Scope Chain panel -->
+      <div class="panel panel-mem">
+        <div class="panel-head">
+          <div class="panel-dot" style="background:var(--a2)"></div>
+          <span class="panel-title" style="color:var(--a2)">Scope Chain</span>
+          <span class="panel-badge" id="scope-badge" style="color:var(--a2)">Live View</span>
+        </div>
+        <div class="scope-body" id="scope-body">
+          <!-- Scope boxes rendered by JS -->
+        </div>
+      </div>
+
+    </div><!-- cols -->
+
+    <!-- What's Happening — full-width row -->
+    <div class="panel panel-explain">
+      <div class="panel-head">
+        <div class="panel-dot" style="background:var(--a3)"></div>
+        <span class="panel-title" style="color:var(--a3)">What's Happening</span>
+        <span class="panel-badge" id="ex-badge" style="color:var(--a3)">Step 1 of 7</span>
+      </div>
+      <div class="explain-body">
+        <div class="explain-main">
+          <div class="ex-num" id="ex-num">Step 1 of 7</div>
+          <div class="ex-title" id="ex-title">Global Scope</div>
+          <div class="ex-desc" id="ex-desc">Loading...</div>
+        </div>
+        <div class="explain-aside">
+          <div class="ex-tip" id="ex-tip"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Console -->
+    <div class="console">
+      <div class="con-head"><div class="con-dot"></div>Console Output</div>
+      <div class="con-body" id="con-body">
+        <div class="con-empty" id="con-empty">No output yet — step through the code to see results</div>
+      </div>
+    </div>
+
+  </div><!-- main -->
+
+  <script>
+    // ── Theme data ──────────────────────────────────────────────────────────
+    const THEMES = {
+      dark: {
+        neon:    { label:'Terminal Neon', fg:'#c9d1d9', bg:'#161b22', s:['#0d1117','#06b6d4','#ec4899','#10b981'] },
+        obsidian:{ label:'Obsidian',      fg:'#e4e4e7', bg:'#111115', s:['#09090b','#22d3ee','#f59e0b','#4ade80'] },
+        synth:   { label:'Synthwave',     fg:'#e8d5ff', bg:'#180028', s:['#0d0015','#e879f9','#fbbf24','#67e8f9'] },
+      },
+      light: {
+        slate:   { label:'Slate Cool',   fg:'#0f172a', bg:'#f1f5f9', s:['#f8fafc','#0284c7','#7c3aed','#059669'] },
+        github:  { label:'GitHub Light', fg:'#1f2328', bg:'#f6f8fa', s:['#ffffff','#0969da','#cf222e','#1a7f37'] },
+        paper:   { label:'Paper Warm',   fg:'#2c2416', bg:'#f5f0e8', s:['#fdfbf7','#0891b2','#be185d','#047857'] },
+        lavender:{ label:'Lavender',     fg:'#1e1b4b', bg:'#ede9fe', s:['#f5f3ff','#6d28d9','#db2777','#0891b2'] },
+      },
+    };
+
+    let currentTheme = 'neon';
+
+    function buildThemePicker() {
+      ['dark','light'].forEach(mode => {
+        const el = document.getElementById(mode + '-themes');
+        Object.entries(THEMES[mode]).forEach(([key, t]) => {
+          const d = document.createElement('div');
+          d.className = 'theme-opt' + (key === currentTheme ? ' active' : '');
+          d.dataset.theme = key;
+          d.style.background = t.bg;
+          d.innerHTML = `
+            <div class="theme-swatches">${t.s.map(c=>`<div class="tswatch" style="background:${c}"></div>`).join('')}</div>
+            <div class="theme-opt-name" style="color:${t.fg}">${t.label}</div>`;
+          d.addEventListener('click', e => { e.stopPropagation(); setTheme(key); });
+          el.appendChild(d);
+        });
+      });
+    }
+
+    function setTheme(key) {
+      currentTheme = key;
+      document.documentElement.setAttribute('data-theme', key);
+      document.querySelectorAll('.theme-opt').forEach(o => {
+        o.classList.toggle('active', o.dataset.theme === key);
+      });
+    }
+
+    function toggleThemePanel() {
+      document.getElementById('theme-panel').classList.toggle('open');
+    }
+    document.addEventListener('click', e => {
+      if (!document.getElementById('theme-btn').contains(e.target)) {
+        document.getElementById('theme-panel').classList.remove('open');
+      }
+    });
+
+    // ── Code definitions per step ────────────────────────────────────────────
+    // Each step has its own code block (array of line objects) and scope state.
+    // line: { num, html, active, scan, hoisted, errorLine }
+
+    const CODE_BLOCKS = [
+      // Step 1 — Global scope
+      [
+        { num:1,  html:`<span class="kw">const</span> city = <span class="str">'NYC'</span>;`,          active:true },
+        { num:2,  html:`<span class="kw">var</span>   population = <span class="str">8_336_817</span>;`, active:true },
+        { num:3,  html:`<span class="kw">let</span>   country = <span class="str">'USA'</span>;`,         active:true },
+        { num:null },
+        { num:5,  html:`<span class="fn">console</span>.log(city);        <span class="cm">// 'NYC'</span>` },
+        { num:6,  html:`<span class="fn">console</span>.log(population);  <span class="cm">// 8336817</span>` },
+        { num:7,  html:`<span class="fn">console</span>.log(country);     <span class="cm">// 'USA'</span>` },
+      ],
+      // Step 2 — Function scope
+      [
+        { num:1,  html:`<span class="kw">function</span> <span class="fn">greet</span>() {` },
+        { num:2,  html:`  <span class="kw">var</span> message = <span class="str">'Hello!'</span>; <span class="cm">// function-scoped</span>`, active:true },
+        { num:3,  html:`  <span class="fn">console</span>.log(message); <span class="cm">// ✅ 'Hello!'</span>`, active:true },
+        { num:4,  html:`}` },
+        { num:null },
+        { num:6,  html:`<span class="fn">greet</span>();` },
+        { num:7,  html:`<span class="fn">console</span>.log(message); <span class="cm">// ❌ ReferenceError</span>`, errorLine:true },
+      ],
+      // Step 3 — Block scope
+      [
+        { num:1,  html:`<span class="kw">if</span> (<span class="kw">true</span>) {` },
+        { num:2,  html:`  <span class="kw">let</span>   blockLet   = <span class="str">'block'</span>;   <span class="cm">// block-scoped</span>`, active:true },
+        { num:3,  html:`  <span class="kw">const</span> blockConst = <span class="str">'also block'</span>; <span class="cm">// block-scoped</span>`, active:true },
+        { num:4,  html:`  <span class="kw">var</span>   blockVar   = <span class="str">'NOT block'</span>;  <span class="cm">// function-scoped!</span>`, hoisted:true },
+        { num:5,  html:`}` },
+        { num:null },
+        { num:7,  html:`<span class="fn">console</span>.log(blockVar);   <span class="cm">// ✅ 'NOT block'  (var leaks)</span>` },
+        { num:8,  html:`<span class="fn">console</span>.log(blockLet);   <span class="cm">// ❌ ReferenceError</span>`, errorLine:true },
+        { num:9,  html:`<span class="fn">console</span>.log(blockConst); <span class="cm">// ❌ ReferenceError</span>`, errorLine:true },
+      ],
+      // Step 4 — Scope chain lookup
+      [
+        { num:1,  html:`<span class="kw">const</span> globalVal = <span class="str">'global'</span>;` },
+        { num:null },
+        { num:3,  html:`<span class="kw">function</span> <span class="fn">outer</span>() {` },
+        { num:4,  html:`  <span class="kw">const</span> outerVal = <span class="str">'outer'</span>;` },
+        { num:null },
+        { num:6,  html:`  <span class="kw">function</span> <span class="fn">inner</span>() {` },
+        { num:7,  html:`    <span class="fn">console</span>.log(outerVal);  <span class="cm">// ✅ walks chain → outer</span>`, active:true },
+        { num:8,  html:`    <span class="fn">console</span>.log(globalVal); <span class="cm">// ✅ walks chain → global</span>`, active:true },
+        { num:9,  html:`  }` },
+        { num:10, html:`}` },
+      ],
+      // Step 5 — Variable shadowing
+      [
+        { num:1,  html:`<span class="kw">const</span> name = <span class="str">'Global'</span>;` },
+        { num:null },
+        { num:3,  html:`<span class="kw">function</span> <span class="fn">outer</span>() {` },
+        { num:4,  html:`  <span class="kw">const</span> name = <span class="str">'Outer'</span>; <span class="cm">// shadows global name</span>`, hoisted:true },
+        { num:null },
+        { num:6,  html:`  <span class="kw">function</span> <span class="fn">inner</span>() {` },
+        { num:7,  html:`    <span class="kw">const</span> name = <span class="str">'Inner'</span>; <span class="cm">// shadows outer name</span>`, hoisted:true },
+        { num:8,  html:`    <span class="fn">console</span>.log(name); <span class="cm">// 'Inner' — closest match</span>`, active:true },
+        { num:9,  html:`  }` },
+        { num:10, html:`  <span class="fn">console</span>.log(name);   <span class="cm">// 'Outer' — inner not visible here</span>`, active:true },
+        { num:11, html:`}` },
+      ],
+      // Step 6 — var leaks out of blocks
+      [
+        { num:1,  html:`<span class="kw">if</span> (<span class="kw">true</span>) {` },
+        { num:2,  html:`  <span class="kw">var</span> leaked = <span class="str">'I escape blocks!'</span>;`, hoisted:true },
+        { num:3,  html:`  <span class="kw">let</span> safe   = <span class="str">'I stay put'</span>;`, active:true },
+        { num:4,  html:`}` },
+        { num:null },
+        { num:6,  html:`<span class="fn">console</span>.log(leaked); <span class="cm">// ✅ 'I escape blocks!'  (var leaks)</span>`, active:true },
+        { num:7,  html:`<span class="fn">console</span>.log(safe);   <span class="cm">// ❌ ReferenceError      (let stays)</span>`, errorLine:true },
+      ],
+      // Step 7 — Closure preview
+      [
+        { num:1,  html:`<span class="kw">function</span> <span class="fn">makeCounter</span>() {` },
+        { num:2,  html:`  <span class="kw">let</span> count = <span class="str">0</span>; <span class="cm">// lives in makeCounter's scope</span>`, active:true },
+        { num:null },
+        { num:4,  html:`  <span class="kw">return</span> <span class="kw">function</span> <span class="fn">increment</span>() {` },
+        { num:5,  html:`    count++;              <span class="cm">// still accesses outer scope!</span>`, active:true },
+        { num:6,  html:`    <span class="kw">return</span> count;` },
+        { num:7,  html:`  };` },
+        { num:8,  html:`}` },
+        { num:null },
+        { num:10, html:`<span class="kw">const</span> counter = <span class="fn">makeCounter</span>();` },
+        { num:11, html:`<span class="fn">console</span>.log(<span class="fn">counter</span>()); <span class="cm">// 1</span>`, active:true },
+        { num:12, html:`<span class="fn">console</span>.log(<span class="fn">counter</span>()); <span class="cm">// 2</span>`, active:true },
+      ],
+    ];
+
+    // ── Scope chain shapes per step ──────────────────────────────────────────
+    // Each step provides a scope tree to render as nested boxes.
+    // scopeTree: array of scope objects (outermost first)
+    //   { type: 'global'|'function'|'block', label, vars: [{name, kind, value, style}], children: [...] }
+    // lookup: optional string shown below tree
+    // lookupErr: bool
+
+    const SCOPE_TREES = [
+      // Step 1 — Global scope
+      {
+        phase: 'global', phaseExec: false,
+        tree: {
+          type: 'global', label: 'Global Scope', active: true,
+          vars: [
+            { name: 'city',       kind: 'const', value: "'NYC'",      style: 'val' },
+            { name: 'population', kind: 'var',   value: '8_336_817',  style: 'val' },
+            { name: 'country',    kind: 'let',   value: "'USA'",       style: 'val' },
+          ],
+          children: [],
+        },
+        lookup: null,
+      },
+      // Step 2 — Function scope
+      {
+        phase: 'function', phaseExec: false,
+        tree: {
+          type: 'global', label: 'Global Scope', active: false,
+          vars: [],
+          children: [
+            {
+              type: 'function', label: 'greet() Scope', active: true,
+              vars: [
+                { name: 'message', kind: 'var', value: "'Hello!'", style: 'val' },
+              ],
+              children: [],
+            }
+          ],
+        },
+        lookup: null,
+        errorNote: "message not accessible outside greet()",
+      },
+      // Step 3 — Block scope
+      {
+        phase: 'block', phaseExec: false,
+        tree: {
+          type: 'global', label: 'Global / Function Scope', active: false,
+          vars: [
+            { name: 'blockVar', kind: 'var', value: "'NOT block'", style: 'warn' },
+          ],
+          children: [
+            {
+              type: 'block', label: 'if { } Block Scope', active: true,
+              vars: [
+                { name: 'blockLet',   kind: 'let',   value: "'block'",      style: 'val' },
+                { name: 'blockConst', kind: 'const', value: "'also block'", style: 'val' },
+              ],
+              children: [],
+            }
+          ],
+        },
+        lookup: null,
+      },
+      // Step 4 — Scope chain lookup
+      {
+        phase: 'chain', phaseExec: true,
+        tree: {
+          type: 'global', label: 'Global Scope', active: false,
+          vars: [
+            { name: 'globalVal', kind: 'const', value: "'global'", style: 'val' },
+          ],
+          children: [
+            {
+              type: 'function', label: 'outer() Scope', active: false,
+              vars: [
+                { name: 'outerVal', kind: 'const', value: "'outer'", style: 'val' },
+              ],
+              children: [
+                {
+                  type: 'function', label: 'inner() Scope', active: true,
+                  vars: [],
+                  children: [],
+                }
+              ],
+            }
+          ],
+        },
+        lookup: "inner → outer (found outerVal) → global (found globalVal)",
+        lookupErr: false,
+      },
+      // Step 5 — Variable shadowing
+      {
+        phase: 'shadow', phaseExec: true,
+        tree: {
+          type: 'global', label: 'Global Scope', active: false,
+          vars: [
+            { name: 'name', kind: 'const', value: "'Global'", style: 'val' },
+          ],
+          children: [
+            {
+              type: 'function', label: 'outer() Scope', active: false,
+              vars: [
+                { name: 'name', kind: 'const', value: "'Outer'", style: 'shadow' },
+              ],
+              children: [
+                {
+                  type: 'function', label: 'inner() Scope', active: true,
+                  vars: [
+                    { name: 'name', kind: 'const', value: "'Inner'", style: 'shadow' },
+                  ],
+                  children: [],
+                }
+              ],
+            }
+          ],
+        },
+        lookup: "inner looks up name → finds 'Inner' immediately (chain search stops)",
+        lookupErr: false,
+      },
+      // Step 6 — var leaks
+      {
+        phase: 'var-leak', phaseExec: true,
+        tree: {
+          type: 'global', label: 'Function / Global Scope', active: true,
+          vars: [
+            { name: 'leaked', kind: 'var', value: "'I escape blocks!'", style: 'warn' },
+          ],
+          children: [
+            {
+              type: 'block', label: 'if { } Block Scope', active: false,
+              vars: [
+                { name: 'safe', kind: 'let', value: "'I stay put'", style: 'val' },
+              ],
+              children: [],
+            }
+          ],
+        },
+        lookup: "var hoists to function scope — the block boundary is ignored",
+        lookupErr: false,
+      },
+      // Step 7 — Closure
+      {
+        phase: 'closure', phaseExec: true,
+        tree: {
+          type: 'global', label: 'Global Scope', active: false,
+          vars: [
+            { name: 'counter', kind: 'const', value: 'increment()', style: 'val' },
+          ],
+          children: [
+            {
+              type: 'function', label: 'makeCounter() Scope (closed over)', active: true,
+              vars: [
+                { name: 'count', kind: 'let', value: '2', style: 'val' },
+              ],
+              children: [
+                {
+                  type: 'function', label: 'increment() Scope', active: true,
+                  vars: [],
+                  children: [],
+                }
+              ],
+            }
+          ],
+        },
+        lookup: "increment() still accesses count via closure — scope is preserved",
+        lookupErr: false,
+      },
+    ];
+
+    // ── Step metadata ────────────────────────────────────────────────────────
+    const STEPS = [
+      {
+        phaseLabel: 'Global Scope',
+        phaseDesc:  '— variables declared at the top level, accessible everywhere',
+        counter:    'Global Scope',
+        title:      'Global Scope',
+        desc:       'Variables declared <strong>outside any function or block</strong> live in the <strong>Global Scope</strong>. They are accessible from everywhere in your code.<br><br><code>const</code>, <code>let</code>, and <code>var</code> all create global variables when used at the top level — though <code>var</code> also attaches itself to <code>window</code> in browsers.',
+        tip:        '💡 Global variables persist for the lifetime of the page. Too many globals leads to naming conflicts — use modules or IIFEs to keep things scoped.',
+        tipWarn:    false,
+        console:    [
+          { type:'ok', text:"'NYC'" },
+          { type:'ok', text:'8336817' },
+          { type:'ok', text:"'USA'" },
+        ],
+        errorGlow:  false,
+      },
+      {
+        phaseLabel: 'Function Scope',
+        phaseDesc:  '— var inside a function is not accessible outside',
+        counter:    'Function Scope',
+        title:      'Function Scope',
+        desc:       'Variables declared inside a function exist <strong>only within that function</strong>. When the function returns, the scope is destroyed and its variables are gone.<br><br><code>var</code>, <code>let</code>, and <code>const</code> are all function-scoped. Accessing <code>message</code> outside <code>greet()</code> throws a ReferenceError.',
+        tip:        '⚠️ Trying to access a function-scoped variable from outside throws: ReferenceError: message is not defined',
+        tipWarn:    true,
+        console:    [
+          { type:'ok',  text:"'Hello!'" },
+          { type:'err', text:"ReferenceError: message is not defined" },
+        ],
+        errorGlow:  true,
+      },
+      {
+        phaseLabel: 'Block Scope',
+        phaseDesc:  '— let/const inside {} blocks, not accessible outside',
+        counter:    'Block Scope',
+        title:      'Block Scope — let & const vs var',
+        desc:       '<code>let</code> and <code>const</code> are <strong>block-scoped</strong> — they exist only inside the <code>{}</code> block where they are declared.<br><br><code>var</code>, however, ignores block boundaries. <code>blockVar</code> declared inside the <code>if</code> block is hoisted to function/global scope and leaks out!',
+        tip:        '⚠️ var does NOT respect block scope. Use let/const to prevent variable leaks from if, for, while, and try/catch blocks.',
+        tipWarn:    true,
+        console:    [
+          { type:'ok',  text:"'NOT block'" },
+          { type:'err', text:"ReferenceError: blockLet is not defined" },
+        ],
+        errorGlow:  true,
+      },
+      {
+        phaseLabel: 'Scope Chain',
+        phaseDesc:  '— inner function walks chain to find outer variables',
+        counter:    'Scope Chain',
+        title:      'Scope Chain Lookup',
+        desc:       'When JavaScript cannot find a variable in the current scope, it <strong>walks up the scope chain</strong> to the parent scope, then grandparent, all the way to global.<br><br><code>inner()</code> looks for <code>outerVal</code> — not found locally → looks in <code>outer()</code> → found! It then looks for <code>globalVal</code> → walks up two levels → found in global.',
+        tip:        '💡 The scope chain only goes outward — inner scopes can see outer variables, but outer scopes cannot see inner variables.',
+        tipWarn:    false,
+        console:    [
+          { type:'ok', text:"'outer'" },
+          { type:'ok', text:"'global'" },
+        ],
+        errorGlow:  false,
+      },
+      {
+        phaseLabel: 'Variable Shadowing',
+        phaseDesc:  '— inner variable with same name hides the outer one',
+        counter:    'Shadowing',
+        title:      'Variable Shadowing',
+        desc:       'When an inner scope declares a variable with the <strong>same name</strong> as an outer scope, it <strong>shadows</strong> the outer variable. The scope chain search stops at the first match.<br><br>Inside <code>inner()</code>, <code>name</code> resolves to <code>\'Inner\'</code>. Inside <code>outer()</code>, it resolves to <code>\'Outer\'</code>. The global <code>\'Global\'</code> is never reached.',
+        tip:        '💡 Shadowing stops the chain lookup at the first match. The outer variable is not gone — it is simply unreachable from that inner scope.',
+        tipWarn:    false,
+        console:    [
+          { type:'ok', text:"'Inner'" },
+          { type:'ok', text:"'Outer'" },
+        ],
+        errorGlow:  false,
+      },
+      {
+        phaseLabel: 'var Leaks Out of Blocks',
+        phaseDesc:  '— var ignores block boundaries, let stays put',
+        counter:    'var vs let',
+        title:      'var Leaks Out of Blocks',
+        desc:       '<code>var</code> is function-scoped, not block-scoped. Even though <code>leaked</code> is declared inside an <code>if</code> block, it is hoisted to the surrounding function (or global) scope and remains accessible after the block ends.<br><br><code>let</code> (and <code>const</code>) are block-scoped — <code>safe</code> is only accessible inside the <code>if</code> block.',
+        tip:        '⚠️ This var behavior causes subtle bugs — especially in loops. Always prefer let/const to get predictable block scoping.',
+        tipWarn:    true,
+        console:    [
+          { type:'ok',  text:"'I escape blocks!'" },
+          { type:'err', text:"ReferenceError: safe is not defined" },
+        ],
+        errorGlow:  true,
+      },
+      {
+        phaseLabel: 'Closure Preview',
+        phaseDesc:  '— inner function remembers outer scope after it returns',
+        counter:    'Closure',
+        title:      'Closure — Scope That Lives On',
+        desc:       'A <strong>closure</strong> is when a function remembers and accesses variables from its outer scope, even after that outer function has returned.<br><br><code>increment()</code> was created inside <code>makeCounter()</code>. When <code>makeCounter()</code> returns, its scope is not destroyed — <code>increment()</code> holds a reference to it. Each call to <code>counter()</code> reads and modifies the same persistent <code>count</code>.',
+        tip:        '💡 Closures are the foundation of modules, private state, and many design patterns in JavaScript. Scope chain + lexical scope = closures.',
+        tipWarn:    false,
+        console:    [
+          { type:'ok', text:'1' },
+          { type:'ok', text:'2' },
+        ],
+        errorGlow:  false,
+      },
+    ];
+
+    // ── State ────────────────────────────────────────────────────────────────
+    let currentStep = 0;
+    let playing = false;
+    let playTimer = null;
+
+    // ── Render helpers ───────────────────────────────────────────────────────
+    function renderScopeBox(scope, depth) {
+      const typeClass = scope.active ? `scope-${scope.type} scope-active` : scope.active === false ? `scope-${scope.type}` : `scope-${scope.type}`;
+      const inactiveClass = scope.active === false && depth > 0 ? '' : '';
+
+      const varsHtml = scope.vars.length === 0
+        ? `<div class="scope-empty">— empty —</div>`
+        : scope.vars.map(v => {
+            let valClass = 'scope-var-val';
+            if (v.style === 'undef')  valClass = 'scope-var-undef';
+            if (v.style === 'warn')   valClass = 'scope-var-shadow';
+            if (v.style === 'shadow') valClass = 'scope-var-shadow';
+            if (v.style === 'err')    valClass = 'scope-var-err';
+            return `<div class="scope-var-row">
+              <span class="scope-var-kind kind-${v.kind}">${v.kind}</span>
+              <span class="scope-var-name">${v.name}</span>
+              <span class="scope-var-eq">=</span>
+              <span class="${valClass}">${v.value}</span>
+            </div>`;
+          }).join('');
+
+      let childrenHtml = '';
+      if (scope.children && scope.children.length > 0) {
+        childrenHtml = `<div class="scope-inner-wrap">` +
+          scope.children.map(c => renderScopeBox(c, depth + 1)).join('') +
+          `</div>`;
+      }
+
+      return `<div class="scope-box ${typeClass}">
+        <div class="scope-label"><span class="scope-label-text">${scope.label}</span></div>
+        <div class="scope-vars">${varsHtml}</div>
+        ${childrenHtml}
+      </div>`;
+    }
+
+    // ── Main render ──────────────────────────────────────────────────────────
+    function render() {
+      const s  = STEPS[currentStep];
+      const sc = SCOPE_TREES[currentStep];
+      const cb = CODE_BLOCKS[currentStep];
+      const total = STEPS.length;
+
+      // Phase banner
+      const banner = document.getElementById('phase-banner');
+      banner.className = 'phase-banner' + (sc.phaseExec ? ' exec' : '');
+      document.getElementById('phase-label').textContent = s.phaseLabel;
+      document.getElementById('phase-desc').textContent  = s.phaseDesc;
+      document.getElementById('phase-step').textContent  = `Step ${currentStep + 1} / ${total}`;
+
+      // Code panel
+      const codeBody = document.getElementById('code-body');
+      codeBody.innerHTML = cb.map(line => {
+        if (line.num === null) return `<div class="c-sep"></div>`;
+        let cls = 'c-line';
+        if (line.errorLine) cls += ' error-line';
+        else if (line.hoisted) cls += ' hoisted';
+        else if (line.active)  cls += ' active';
+        const numColor = line.errorLine ? 'var(--err)' : line.hoisted ? 'var(--warn)' : line.active ? 'var(--a1)' : '';
+        const numStyle = numColor ? ` style="color:${numColor}"` : '';
+        return `<div class="${cls}" data-line="${line.num}">
+          <span class="c-num"${numStyle}>${line.num}</span>
+          <span class="c-code">${line.html}</span>
+        </div>`;
+      }).join('');
+
+      // Code badge
+      document.getElementById('code-phase-badge').textContent = s.phaseLabel;
+
+      // Error glow on code panel
+      document.getElementById('panel-code').classList.toggle('error-glow', !!s.errorGlow);
+
+      // Scope chain panel
+      const scopeBody = document.getElementById('scope-body');
+      let scopeHtml = `<span class="scope-phase-badge${sc.phaseExec ? ' exec' : ''}">${s.phaseLabel}</span>`;
+      scopeHtml += renderScopeBox(sc.tree, 0);
+      if (sc.lookup) {
+        scopeHtml += `<div class="scope-lookup${sc.lookupErr ? ' lookup-err' : ''}">
+          <span class="scope-lookup-arrow">${sc.lookupErr ? '✕' : '→'}</span>
+          <span>${sc.lookup}</span>
+        </div>`;
+      }
+      scopeBody.innerHTML = scopeHtml;
+
+      // Explanation
+      document.getElementById('ex-num').textContent    = `Step ${currentStep + 1} of ${total}`;
+      document.getElementById('ex-badge').textContent  = `Step ${currentStep + 1} of ${total} — ${s.title}`;
+      document.getElementById('ex-title').textContent  = s.title;
+      document.getElementById('ex-desc').innerHTML     = s.desc;
+      const tip = document.getElementById('ex-tip');
+      tip.textContent = s.tip;
+      tip.className   = 'ex-tip' + (s.tipWarn ? ' warn-tip' : '');
+
+      // Console
+      const conBody = document.getElementById('con-body');
+      if (!s.console || s.console.length === 0) {
+        conBody.innerHTML = '<div class="con-empty">No output yet — step through the code to see results</div>';
+      } else {
+        conBody.innerHTML = s.console.map(c => `
+          <div class="con-line">
+            <span class="con-prompt">${c.type === 'err' ? '✕' : '›'}</span>
+            <span class="co-${c.type}">${c.text}</span>
+          </div>`).join('');
+      }
+
+      // Dots
+      const dots = document.getElementById('s-dots');
+      dots.innerHTML = STEPS.map((_, i) => `
+        <div class="s-dot${i === currentStep ? ' on' : i < currentStep ? ' done' : ''}"
+             onclick="goToStep(${i})" title="Step ${i+1}"></div>`).join('');
+
+      // Counter
+      document.getElementById('s-counter').innerHTML =
+        `<b>${s.counter}</b> · ${currentStep + 1} / ${total}`;
+
+      // Buttons
+      document.getElementById('btn-prev').disabled = currentStep === 0;
+      document.getElementById('btn-next').disabled = currentStep === total - 1;
+    }
+
+    // ── Navigation ───────────────────────────────────────────────────────────
+    function prevStep() { if (currentStep > 0) { currentStep--; render(); } }
+    function nextStep() {
+      if (currentStep < STEPS.length - 1) { currentStep++; render(); }
+      else if (playing) stopPlay();
+    }
+    function goToStep(i) { currentStep = i; render(); }
+
+    function togglePlay() { playing ? stopPlay() : startPlay(); }
+    function startPlay() {
+      playing = true;
+      document.getElementById('btn-play').textContent = '⏸ Pause';
+      document.getElementById('btn-play').classList.add('playing');
+      playTimer = setInterval(() => {
+        if (currentStep < STEPS.length - 1) { currentStep++; render(); }
+        else stopPlay();
+      }, 1800);
+    }
+    function stopPlay() {
+      playing = false;
+      clearInterval(playTimer);
+      document.getElementById('btn-play').textContent = '⏵ Auto-play';
+      document.getElementById('btn-play').classList.remove('playing');
+    }
+
+    // Keyboard nav
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextStep();
+      if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   prevStep();
+      if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+    });
+
+    // Init
+    buildThemePicker();
+    render();
+  </script>
+</body>
+</html>
