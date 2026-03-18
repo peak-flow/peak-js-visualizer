@@ -37,3 +37,8 @@ dist/
 build/
 *.min.js
 *.min.css
+
+# Conversation exports and temp files
+conversation-*.txt
+temp.html
+**/temp.html

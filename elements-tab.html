@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Elements-Style DOM Viewer (DevTools-like)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* DevTools-y vibes */
+    .code      { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace }
+    .tag       { color: #85e89d }      /* green-ish tags */
+    .attr-name { color: #79b8ff }      /* blue attrs */
+    .attr-eq   { color: #9aa5b1 }
+    .attr-val  { color: #ffab70 }      /* orange values */
+    .textnode  { color: #9aa5b1; font-style: italic }
+    .comment   { color: #6a737d; font-style: italic }
+    .disclosure::before { content: "▸"; display:inline-block; width:1em; }
+    details[open] > summary .disclosure::before { content: "▾"; }
+    summary::-webkit-details-marker { display:none; }
+    summary { list-style:none; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-200">
+  <div class="max-w-screen h-screen grid grid-cols-2 gap-0">
+    <!-- Left: demo page -->
+    <div class="border-r border-slate-800 flex flex-col">
+      <div class="px-4 py-2 text-sm bg-slate-900/60 border-b border-slate-800 flex items-center gap-2">
+        <span class="text-slate-400">Rendered demo (editable):</span>
+        <button id="mutateBtn" class="ml-auto px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">Mutate DOM</button>
+        <button id="prettyBtn" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">Pretty-print &lt;html&gt;</button>
+      </div>
+      <iframe id="demo" class="flex-1 w-full"
+        srcdoc='
+          <!doctype html>
+          <html>
+            <head>
+              <meta charset="utf-8" />
+              <title>Demo Page</title>
+              <style>
+                body { font-family: system-ui, sans-serif; margin: 16px; }
+                .card { border: 1px solid #ddd; padding: 12px; border-radius: 8px; }
+                .btn { background:#0ea5e9; color:white; border:none; padding:6px 10px; border-radius:6px; cursor:pointer;}
+              </style>
+            </head>
+            <body>
+              <!-- A comment node to show in the tree -->
+              <nav id="top" class="nav"><a href="#main">Skip to content</a></nav>
+              <main id="main">
+                <section class="card" data-role="intro">
+                  <h1 class="title">Hello, DevTools-style viewer 👋</h1>
+                  <p>Click the button to add a <em>new</em> item.</p>
+                  <button class="btn" id="add">Add item</button>
+                  <ul id="list"><li class="item" data-id="1">First</li></ul>
+                </section>
+              </main>
+              <script>
+                document.getElementById("add").addEventListener("click", () => {
+                  const li = document.createElement("li");
+                  li.className = "item";
+                  li.dataset.id = String(Date.now()).slice(-4);
+                  li.textContent = "Item " + li.dataset.id;
+                  document.getElementById("list").appendChild(li);
+                });
+              </script>
+            </body>
+          </html
