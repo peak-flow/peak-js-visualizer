@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JS Visualizer — UI Style Playground</title>
+  <style>
+    /* ── Playground Shell ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: #07070f;
+      color: #c9d1d9;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      font-size: 14px;
+    }
+
+    /* Controls sidebar */
+    #controls {
+      width: 268px;
+      min-width: 268px;
+      background: #0b0b18;
+      border-right: 1px solid #16162a;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .ctrl-header {
+      padding: 14px 16px 11px;
+      border-bottom: 1px solid #16162a;
+    }
+    .ctrl-title {
+      font-size: 10px;
+      font-weight: 700;
+      color: #404070;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+    .ctrl-subtitle {
+      font-size: 13px;
+      font-weight: 600;
+      color: #8080b0;
+      margin-top: 2px;
+    }
+    .ctrl-group {
+      padding: 12px 16px;
+      border-bottom: 1px solid #111124;
+    }
+    .ctrl-label {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #303055;
+      margin-bottom: 9px;
+    }
+
+    /* Preset grid */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .preset-card {
+      padding: 9px 10px;
+      border-radius: 7px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      user-select: none;
+    }
+    .preset-card:hover { transform: translateY(-1px); }
+    .preset-swatches { display: flex; gap: 3px; }
+    .swatch { width: 13px; height: 13px; border-radius: 3px; flex-shrink: 0; }
+    .preset-name { font-size: 10.5px; font-weight: 500; }
+
+    /* Toggle buttons */
+    .toggle-row { display: flex; gap: 5px; }
+    .toggle-btn {
+      flex: 1;
+      padding: 5px 4px;
+      border-radius: 5px;
+      border: 1px solid #1a1a32;
+      background: #0f0f22;
+      color: #404068;
+      font-size: 10.5px;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.12s;
+      user-select: none;
+    }
+    .toggle-btn:hover { color: #7070a0; border-color: #2a2a48; }
+    .toggle-btn.on { background: #18244a; border-color: #2d4888; color: #5b8fe0; }
+
+    /* Preview area */
+    #preview-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 0;
+    }
+    #preview {
+      flex: 1;
+      overflow: auto;
+      background: #0a0a12;
+    }
+
+    /* Prompt strip */
+    #prompt-strip {
+      border-top: 1px solid #16162a;
+      background: #0b0b18;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 50px;
+    }
+    #prompt-text {
+      flex: 1;
+      font-family: ui-monospace, 'SF Mono', monospace;
+      font-size: 11px;
+      color: #505088;
+      line-height: 1.55;
+    }
+    #copy-btn {
+      flex-shrink: 0;
+      padding: 5px 12px;
+      border-radius: 5px;
+      border: 1px solid #222240;
+      background: #14142a;
+      color: #505088;
+      font-size: 11px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    #copy-btn:hover { border-color: #3a3a70; color: #8080c0; }
+    #copy-btn.copied { border-color: #1e5c3a; color: #2db872; }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #1e1e38; border-radius: 3px; }
+
+    /* ── Mock Page Styles (CSS-var themed) ────────────────────────────── */
+    #mock {
+      --bg:       #0d1117;
+      --surface:  #161b22;
+      --card:     #1c2128;
+      --border:   #30363d;
+      --text:     #e6edf3;
+      --muted:    #8b949e;
+      --a1:       #06b6d4;
+      --a2:       #ec4899;
+      --a3:       #a855f7;
+      --ok:       #10b981;
+      --warn:     #f97316;
+      --err:      #ef4444;
+      --r:        8px;
+      --code-bg:  #0d1117;
+      --pad:      20px;
+      --gap:      18px;
+      --code-font: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 14px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* Navbar */
+    .m-nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .m-nav-back { font-size: 12px; color: var(--muted); cursor: pointer; }
+    .m-nav-sep  { color: var(--border); }
+    .m-nav-brand { font-size: 14px; font-weight: 700; color: var(--a1); letter-spacing: -0.01em; }
+    .m-nav-crumb { font-size: 12px; color: var(--muted); }
+    .m-nav-space { flex: 1; }
+    .m-nav-pill {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--a1);
+      color: var(--a1);
+      opacity: 0.7;
+    }
+
+    /* Header */
+    .m-header {
+      padding: 28px 24px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .m-header-row { display: flex; align-items: flex-start; gap: 14px; }
+    .m-icon {
+      width: 50px; height: 50px;
+      border-radius: var(--r);
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; flex-shrink: 0;
+    }
+    .m-title { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+    .m-sub   { font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+    .m-tags  { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+    .m-tag {
+      padding: 3px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .m-tag-a1 { border-color: var(--a1); color: var(--a1); }
+    .m-tag-a2 { border-color: var(--a2); color: var(--a2); }
+    .m-tag-a3 { border-color: var(--a3); color: var(--a3); }
+
+    /* Main */
+    .m-main { padding: var(--pad); display: flex; flex-direction: column; gap: var(--gap); }
+
+    .m-cols { display: grid; gap: var(--gap); }
+    #mock.lay-2 .m-cols { grid-template-columns: 3fr 2fr; }
+    #mock.lay-3 .m-cols { grid-template-columns: 5fr 4fr 3fr; }
+    #mock.lay-2 .m-col-explain { display: none; }
+
+    /* Panel */
+    .m-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+    }
+    /* Glow: applied via class on #mock */
+    #mock.glow-subtle .m-panel { box-shadow: 0 2px 12px rgba(0,0,0,0.6); }
+    #mock.glow-medium .m-panel-code   { box-shadow: 0 0 22px color-mix(in srgb, var(--a1) 28%, transparent); }
+    #mock.glow-medium .m-panel-mem    { box-shadow: 0 0 22px color-mix(in srgb, var(--a2) 28%, transparent); }
+    #mock.glow-heavy  .m-panel-code   { box-shadow: 0 0 36px color-mix(in srgb, var(--a1) 50%, transparent), 0 0 70px color-mix(in srgb, var(--a1) 18%, transparent); }
+    #mock.glow-heavy  .m-panel-mem    { box-shadow: 0 0 36px color-mix(in srgb, var(--a2) 50%, transparent), 0 0 70px color-mix(in srgb, var(--a2) 18%, transparent); }
+    #mock.glow-heavy  .m-panel-explain { box-shadow: 0 0 22px color-mix(in srgb, var(--a3) 35%, transparent); }
+
+    .m-panel-head {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .m-pdot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .m-ptitle { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; }
+    .m-pbadge {
+      margin-left: auto;
+      font-size: 9.5px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      border: 1px solid currentColor;
+      opacity: 0.65;
+    }
+
+    /* Code panel */
+    .m-code-body {
+      padding: 12px 0;
+      font-family: var(--code-font);
+      font-size: 12.5px;
+      line-height: 1.75;
+      background: var(--code-bg);
+    }
+    .c-line { display: flex; align-items: baseline; padding: 0 14px; gap: 10px; }
+    .c-line.active {
+      background: color-mix(in srgb, var(--a1) 8%, transparent);
+      border-left: 2px solid var(--a1);
+      padding-left: 12px;
+    }
+    .c-num { min-width: 20px; text-align: right; font-size: 11px; color: var(--border); user-select: none; flex-shrink: 0; }
+    .c-line.active .c-num { color: var(--a1); }
+    .c-code { flex: 1; }
+    .kw  { color: var(--a2); }
+    .fn  { color: var(--a1); }
+    .str { color: var(--ok); }
+    .cm  { color: var(--muted); font-style: italic; }
+
+    /* Memory panel */
+    .m-mem-body { padding: 12px 14px; }
+    .phase-pill {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 3px 9px;
+      border-radius: 99px;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+    .phase-c { background: color-mix(in srgb, var(--a2) 12%, transparent); color: var(--a2); border: 1px solid var(--a2); }
+    .phase-e { background: color-mix(in srgb, var(--a1) 12%, transparent); color: var(--a1); border: 1px solid var(--a1); }
+
+    .mem-table { width: 100%; border-collapse: collapse; font-family: var(--code-font); }
+    .mem-table th {
+      text-align: left;
+      padding: 4px 8px;
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 1px solid var(--border);
+    }
+    .mem-table td { padding: 7px 8px; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 11.5px; }
+    .mem-table tr:last-child td { border-bottom: none; }
+    .t-var { color: var(--warn); }
+    .t-let { color: var(--a2); }
+    .t-val-undef { color: var(--warn); }
+    .t-val-ok    { color: var(--ok); }
+    .t-val-tdz   { color: var(--err); }
+
+    .mem-error {
+      margin-top: 12px;
+      padding: 9px 11px;
+      border-radius: 6px;
+      background: color-mix(in srgb, var(--err) 8%, transparent);
+      border: 1px solid color-mix(in srgb, var(--err) 35%, transparent);
+    }
+    .mem-error-label { font-size: 9.5px; font-weight: 700; color: var(--err); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+    .mem-error-msg   { font-family: var(--code-font); font-size: 11px; color: #f87171; line-height: 1.5; }
+
+    /* Explain panel */
+    .m-explain-body { padding: 14px; }
+    .ex-stepnum { font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 5px; }
+    .ex-title   { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 7px; }
+    .ex-body    { font-size: 12px; color: var(--muted); line-height: 1.65; }
+    .ex-body code { font-family: var(--code-font); color: var(--a1); font-size: 11px; }
+    .ex-tip {
+      margin-top: 10px;
+      padding: 8px 11px;
+      background: color-mix(in srgb, var(--a1) 7%, transparent);
+      border-left: 2px solid var(--a1);
+      border-radius: 0 5px 5px 0;
+      font-size: 11.5px;
+      color: var(--a1);
+      line-height: 1.5;
+    }
+    .ex-tip code { font-family: var(--code-font); }
+
+    /* Step controls */
+    .m-steps {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .s-btn {
+      padding: 7px 16px;
+      border-radius: calc(var(--r) - 2px);
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 12px;
+      cursor: default;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .s-btn-primary {
+      background: var(--a1);
+      border-color: var(--a1);
+      color: #000;
+      font-weight: 600;
+    }
+    .s-counter { font-size: 12px; color: var(--muted); min-width: 130px; text-align: center; }
+    .s-counter b { color: var(--text); }
+    .s-dots { display: flex; gap: 5px; align-items: center; }
+    .s-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); }
+    .s-dot.on { background: var(--a1); width: 18px; border-radius: 4px; }
+
+    /* Console */
+    .m-console {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+    }
+    .m-con-head {
+      padding: 7px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .m-con-body { padding: 10px 14px; font-family: var(--code-font); font-size: 12px; }
+    .m-con-line { display: flex; gap: 8px; padding: 2px 0; }
+    .m-con-prompt { color: var(--border); user-select: none; }
+    .co-warn { color: var(--warn); }
+    .co-ok   { color: var(--ok); }
+    .co-err  { color: var(--err); }
+
+    /* Density overrides */
+    #mock.den-compact { --pad: 12px; --gap: 10px; }
+    #mock.den-airy    { --pad: 30px; --gap: 26px; }
+
+    /* Navbar hidden */
+    #mock.nav-hide .m-nav { display: none; }
+  </style>
+</head>
+<body>
+
+<!-- ── Controls ─────────────────────────────────────────────────────────── -->
+<div id="controls">
+  <div class="ctrl-header">
+    <div class="ctrl-title">JS Visualizer</div>
+    <div class="ctrl-subtitle">UI Style Explorer</div>
+  </div>
+
+  <div class="ctrl-group">
+    <div class="ctrl-label">Theme Preset</div>
+    <div class="preset-grid" id="pg"></div>
+  </div>
+
+  <div class="ctrl-group">
+    <div class="ctrl-label">Layout</div>
+    <div class="toggle-row" id="tl"></div>
+  </div>
+
+  <div class="ctrl-group">
+    <div class="ctrl-label">Density</div>
+    <div class="toggle-row" id="td"></div>
+  </div>
+
+  <div class="ctrl-group">
+    <div class="ctrl-label">Glow / FX</div>
+    <div class="toggle-row" id="tg"></div>
+  </div>
+
+  <div class="ctrl-group">
+    <div class="ctrl-label">Navbar</div>
+    <div class="toggle-row" id="tn"></div>
+  </div>
+</div>
+
+<!-- ── Preview + Prompt ──────────────────────────────────────────────────── -->
+<div id="preview-area">
+  <div id="preview">
+    <div id="mock" class="lay-2 den-comfortable glow-medium nav-show">
+
+      <!-- Navbar -->
+      <nav class="m-nav">
+        <span class="m-nav-back">← Back</span>
+        <span class="m-nav-sep">/</span>
+        <span class="m-nav-brand">JS Visualized</span>
+        <span class="m-nav-sep">/</span>
+        <span class="m-nav-crumb">01 Fundamentals</span>
+        <span class="m-nav-sep">/</span>
+        <span class="m-nav-crumb">Hoisting</span>
+        <span class="m-nav-space"></span>
+        <span class="m-nav-pill">Interactive</span>
+      </nav>
+
+      <!-- Header -->
+      <div class="m-header">
+        <div class="m-header-row">
+          <div class="m-icon">⬆️</div>
+          <div>
+            <div class="m-title">Hoisting</div>
+            <div class="m-sub">How JavaScript moves declarations to the top before execution</div>
+          </div>
+        </div>
+        <div class="m-tags">
+          <span class="m-tag m-tag-a1">Memory Model</span>
+          <span class="m-tag m-tag-a2">TDZ</span>
+          <span class="m-tag">ES5</span>
+          <span class="m-tag">Compilation Phase</span>
+          <span class="m-tag">Execution Phase</span>
+        </div>
+      </div>
+
+      <!-- Visualization -->
+      <div class="m-main">
+
+        <div class="m-cols">
+
+          <!-- Code panel -->
+          <div class="m-panel m-panel-code">
+            <div class="m-panel-head">
+              <div class="m-pdot" style="background:var(--a1)"></div>
+              <span class="m-ptitle" style="color:var(--a1)">Source Code</span>
+              <span class="m-pbadge" style="color:var(--a1)">Execution Phase</span>
+            </div>
+            <div class="m-code-body">
+              <div class="c-line"><span class="c-num">1</span><span class="c-code"><span class="fn">console</span>.log(myVar); &nbsp;<span class="cm">// ← runs first</span></span></div>
+              <div class="c-line"><span class="c-num">2</span><span class="c-code"><span class="kw">var</span> myVar = <span class="str">'Hello'</span>;</span></div>
+              <div class="c-line"><span class="c-num">3</span><span class="c-code"><span class="fn">console</span>.log(myVar);</span></div>
+              <div class="c-line"><span class="c-num">4</span><span class="c-code"></span></div>
+              <div class="c-line active"><span class="c-num">5</span><span class="c-code"><span class="fn">console</span>.log(myLet); &nbsp;<span class="cm">// ← current step</span></span></div>
+              <div class="c-line"><span class="c-num">6</span><span class="c-code"><span class="kw">let</span> myLet = <span class="str">'World'</span>;</span></div>
+              <div class="c-line"><span class="c-num">7</span><span class="c-code"><span class="fn">console</span>.log(myLet);</span></div>
+            </div>
+          </div>
+
+          <!-- Memory panel -->
+          <div class="m-panel m-panel-mem">
+            <div class="m-panel-head">
+              <div class="m-pdot" style="background:var(--a2)"></div>
+              <span class="m-ptitle" style="color:var(--a2)">Memory State</span>
+              <span class="m-pbadge" style="color:var(--a2)">Global Scope</span>
+            </div>
+            <div class="m-mem-body">
+              <span class="phase-pill phase-e">Execution Phase</span>
+              <table class="mem-table">
+                <thead>
+                  <tr><th>Identifier</th><th>Kind</th><th>Value</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="t-var">myVar</td>
+                    <td><span class="m-tag" style="font-size:9.5px;padding:1px 6px;color:var(--warn);border-color:var(--warn)">var</span></td>
+                    <td class="t-val-undef">undefined</td>
+                  </tr>
+                  <tr>
+                    <td class="t-let">myLet</td>
+                    <td><span class="m-tag" style="font-size:9.5px;padding:1px 6px;color:var(--a2);border-color:var(--a2)">let</span></td>
+                    <td class="t-val-tdz">⛔ TDZ</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="mem-error">
+                <div class="mem-error-label">Thrown</div>
+                <div class="mem-error-msg">ReferenceError: Cannot access 'myLet'<br>before initialization</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Explain panel (3-col only) -->
+          <div class="m-panel m-col-explain">
+            <div class="m-panel-head">
+              <div class="m-pdot" style="background:var(--a3)"></div>
+              <span class="m-ptitle" style="color:var(--a3)">What's Happening</span>
+            </div>
+            <div class="m-explain-body">
+              <div class="ex-stepnum">Step 3 of 7</div>
+              <div class="ex-title">Temporal Dead Zone</div>
+              <div class="ex-body">
+                <code>let</code> and <code>const</code> are hoisted but NOT initialized.
+                The period between scope start and the declaration line is the <strong>Temporal Dead Zone</strong>.
+              </div>
+              <div class="ex-tip">Accessing <code>myLet</code> here throws a ReferenceError — it exists in memory but is in a dead state.</div>
+            </div>
+          </div>
+
+        </div><!-- cols -->
+
+        <!-- Step controls -->
+        <div class="m-steps">
+          <button class="s-btn">← Prev</button>
+          <div class="s-dots">
+            <div class="s-dot"></div>
+            <div class="s-dot"></div>
+            <div class="s-dot on"></div>
+            <div class="s-dot"></div>
+            <div class="s-dot"></div>
+            <div class="s-dot"></div>
+            <div class="s-dot"></div>
+          </div>
+          <div class="s-counter"><b>Phase 1: Compilation</b> · 3 / 7</div>
+          <button class="s-btn">Next →</button>
+          <button class="s-btn s-btn-primary">⏵ Auto-play</button>
+        </div>
+
+        <!-- Console -->
+        <div class="m-console">
+          <div class="m-con-head">▶ Console Output</div>
+          <div class="m-con-body">
+            <div class="m-con-line"><span class="m-con-prompt">&gt;</span><span class="co-warn">undefined</span></div>
+            <div class="m-con-line"><span class="m-con-prompt">&gt;</span><span class="co-ok">'Hello'</span></div>
+            <div class="m-con-line"><span class="m-con-prompt">✕</span><span class="co-err">ReferenceError: Cannot access 'myLet' before initialization</span></div>
+          </div>
+        </div>
+
+      </div><!-- m-main -->
+    </div><!-- mock -->
+  </div><!-- preview -->
+
+  <div id="prompt-strip">
+    <span id="prompt-text"></span>
+    <button id="copy-btn" onclick="copyPrompt()">Copy Prompt</button>
+  </div>
+</div>
+
+<script>
+  // ── Presets ──────────────────────────────────────────────────────────────
+  const PRESETS = {
+    'neon': {
+      label: 'Terminal Neon',
+      swatches: ['#0d1117', '#06b6d4', '#ec4899', '#10b981'],
+      bg: '#0d1117', surface: '#161b22', card: '#1c2128', border: '#30363d',
+      text: '#e6edf3', muted: '#8b949e',
+      a1: '#06b6d4', a2: '#ec4899', a3: '#a855f7',
+      ok: '#10b981', warn: '#f97316', err: '#ef4444',
+      r: '8px', codebg: '#0d1117',
+    },
+    'slate': {
+      label: 'Midnight Blue',
+      swatches: ['#0f172a', '#60a5fa', '#818cf8', '#34d399'],
+      bg: '#0f172a', surface: '#1a2035', card: '#232e48', border: '#2d3a54',
+      text: '#e2e8f0', muted: '#5a6a8a',
+      a1: '#60a5fa', a2: '#818cf8', a3: '#c084fc',
+      ok: '#34d399', warn: '#fb923c', err: '#f87171',
+      r: '10px', codebg: '#131d32',
+    },
+    'obsidian': {
+      label: 'Obsidian',
+      swatches: ['#09090b', '#22d3ee', '#f59e0b', '#4ade80'],
+      bg: '#09090b', surface: '#111115', card: '#18181c', border: '#27272a',
+      text: '#fafafa', muted: '#71717a',
+      a1: '#22d3ee', a2: '#f59e0b', a3: '#4ade80',
+      ok: '#22c55e', warn: '#f59e0b', err: '#f87171',
+      r: '5px', codebg: '#050507',
+    },
+    'synth': {
+      label: 'Synthwave',
+      swatches: ['#0d0015', '#e879f9', '#fbbf24', '#67e8f9'],
+      bg: '#0d0015', surface: '#180028', card: '#220040', border: '#400080',
+      text: '#f0e8ff', muted: '#7040a0',
+      a1: '#e879f9', a2: '#fbbf24', a3: '#67e8f9',
+      ok: '#4ade80', warn: '#fbbf24', err: '#f87171',
+      r: '4px', codebg: '#0a000f',
+    },
+    'forest': {
+      label: 'Forest Dark',
+      swatches: ['#0a1a10', '#34d399', '#38bdf8', '#a3e635'],
+      bg: '#0a1a10', surface: '#112018', card: '#182e1e', border: '#1e3828',
+      text: '#e8f0ea', muted: '#5a7862',
+      a1: '#34d399', a2: '#38bdf8', a3: '#a3e635',
+      ok: '#4ade80', warn: '#fbbf24', err: '#f87171',
+      r: '12px', codebg: '#0c1e12',
+    },
+  };
+
+  const DEFAULTS = { preset: 'neon', layout: '2col', density: 'comfortable', glow: 'medium', navbar: 'show' };
+  const S = { ...DEFAULTS };
+
+  // ── Apply theme to mock ──────────────────────────────────────────────────
+  function applyTheme() {
+    const p = PRESETS[S.preset];
+    const m = document.getElementById('mock');
+    const vars = { '--bg': p.bg, '--surface': p.surface, '--card': p.card, '--border': p.border,
+      '--text': p.text, '--muted': p.muted, '--a1': p.a1, '--a2': p.a2, '--a3': p.a3,
+      '--ok': p.ok, '--warn': p.warn, '--err': p.err, '--r': p.r, '--code-bg': p.codebg };
+    Object.entries(vars).forEach(([k, v]) => m.style.setProperty(k, v));
+
+    const ly  = S.layout   === '2col'        ? 'lay-2'          : 'lay-3';
+    const den = S.density  === 'compact'     ? 'den-compact'    : S.density === 'airy' ? 'den-airy' : 'den-comfortable';
+    const gl  = 'glow-' + S.glow;
+    const nv  = S.navbar   === 'show'        ? 'nav-show'       : 'nav-hide';
+    m.className = [ly, den, gl, nv].join(' ');
+  }
+
+  // ── Build preset cards ───────────────────────────────────────────────────
+  const pg = document.getElementById('pg');
+  Object.entries(PRESETS).forEach(([key, p]) => {
+    const card = document.createElement('div');
+    card.className = 'preset-card';
+    card.dataset.key = key;
+    card.style.background = p.surface;
+    card.innerHTML = `
+      <div class="preset-swatches">${p.swatches.map(c => `<div class="swatch" style="background:${c}"></div>`).join('')}</div>
+      <div class="preset-name" style="color:${p.text}">${p.label}</div>`;
+    card.addEventListener('click', () => { S.preset = key; renderAll(); });
+    pg.appendChild(card);
+  });
+
+  // ── Build toggles ────────────────────────────────────────────────────────
+  function mkToggle(id, opts, key) {
+    const el = document.getElementById(id);
+    opts.forEach(([label, val]) => {
+      const b = document.createElement('button');
+      b.className = 'toggle-btn';
+      b.textContent = label;
+      b.dataset.val = val;
+      b.addEventListener('click', () => { S[key] = val; renderAll(); });
+      el.appendChild(b);
+    });
+  }
+  mkToggle('tl', [['2 Col','2col'],['3 Col','3col']], 'layout');
+  mkToggle('td', [['Compact','compact'],['Comfy','comfortable'],['Airy','airy']], 'density');
+  mkToggle('tg', [['None','none'],['Subtle','subtle'],['Medium','medium'],['Heavy','heavy']], 'glow');
+  mkToggle('tn', [['Show','show'],['Hide','hide']], 'navbar');
+
+  // ── Render all ───────────────────────────────────────────────────────────
+  function renderAll() {
+    const p = PRESETS[S.preset];
+
+    // Preset cards
+    document.querySelectorAll('.preset-card').forEach(c => {
+      const active = c.dataset.key === S.preset;
+      c.style.borderColor = active ? p.a1 : 'transparent';
+    });
+
+    // Toggle buttons
+    [['tl','layout'],['td','density'],['tg','glow'],['tn','navbar']].forEach(([id, key]) => {
+      document.getElementById(id).querySelectorAll('.toggle-btn').forEach(b => {
+        b.classList.toggle('on', b.dataset.val === S[key]);
+      });
+    });
+
+    applyTheme();
+    updatePrompt();
+  }
+
+  // ── Prompt output ────────────────────────────────────────────────────────
+  function updatePrompt() {
+    const p = PRESETS[S.preset];
+    const parts = [];
+    if (S.preset !== DEFAULTS.preset) parts.push(`"${p.label}" color scheme (bg ${p.bg}, primary accent ${p.a1})`);
+    if (S.layout !== DEFAULTS.layout)   parts.push(`3-column layout with a "What's Happening" explanation panel`);
+    if (S.density !== DEFAULTS.density) parts.push(S.density === 'compact' ? 'compact density (tighter padding)' : 'airy density (generous spacing)');
+    if (S.glow !== DEFAULTS.glow)       parts.push(S.glow === 'none' ? 'no glow effects' : S.glow === 'heavy' ? 'heavy neon glow on panels' : 'subtle shadow depth');
+    if (S.navbar !== DEFAULTS.navbar)   parts.push('navbar hidden');
+
+    const base = `Build the Hoisting visualizer page using the Terminal Neon design system`;
+    document.getElementById('prompt-text').textContent = parts.length
+      ? `${base}, but with ${parts.join(', ')}.`
+      : `${base} — default settings look good. No changes needed.`;
+  }
+
+  function copyPrompt() {
+    navigator.clipboard.writeText(document.getElementById('prompt-text').textContent);
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy Prompt'; btn.classList.remove('copied'); }, 1800);
+  }
+
+  // Init
+  renderAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="neon">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hoisting | JavaScript Visualized</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ── Theme tokens ──────────────────────────────────────────────────────── */
+    [data-theme="neon"] {
+      --bg: #0d1117; --surface: #161b22; --card: #1c2128; --border: #30363d;
+      --text: #e6edf3; --muted: #8b949e; --subtle: #21262d;
+      --a1: #06b6d4; --a2: #ec4899; --a3: #a855f7;
+      --ok: #10b981; --warn: #f97316; --err: #ef4444;
+      --r: 8px; --code-bg: #0d1117; --btn-text: #000;
+      --sh: none;
+    }
+    [data-theme="obsidian"] {
+      --bg: #09090b; --surface: #111115; --card: #18181c; --border: #27272a;
+      --text: #fafafa; --muted: #71717a; --subtle: #1c1c1f;
+      --a1: #22d3ee; --a2: #f59e0b; --a3: #4ade80;
+      --ok: #22c55e; --warn: #f59e0b; --err: #f87171;
+      --r: 5px; --code-bg: #050507; --btn-text: #000;
+      --sh: none;
+    }
+    [data-theme="slate"] {
+      --bg: #f8fafc; --surface: #f1f5f9; --card: #e2e8f0; --border: #cbd5e1;
+      --text: #0f172a; --muted: #475569; --subtle: #e8edf4;
+      --a1: #0284c7; --a2: #7c3aed; --a3: #0891b2;
+      --ok: #059669; --warn: #d97706; --err: #dc2626;
+      --r: 6px; --code-bg: #f1f5f9; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="github"] {
+      --bg: #ffffff; --surface: #f6f8fa; --card: #f0f2f5; --border: #d0d7de;
+      --text: #1f2328; --muted: #656d76; --subtle: #eaeef2;
+      --a1: #0969da; --a2: #cf222e; --a3: #8250df;
+      --ok: #1a7f37; --warn: #9a6700; --err: #cf222e;
+      --r: 8px; --code-bg: #f6f8fa; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="paper"] {
+      --bg: #fdfbf7; --surface: #f5f0e8; --card: #ede8dd; --border: #d4c9b8;
+      --text: #2c2416; --muted: #7a6a54; --subtle: #ece7db;
+      --a1: #0891b2; --a2: #be185d; --a3: #7c3aed;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 10px; --code-bg: #f5f0e8; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.04);
+    }
+    [data-theme="lavender"] {
+      --bg: #f5f3ff; --surface: #ede9fe; --card: #ddd6fe; --border: #c4b5fd;
+      --text: #1e1b4b; --muted: #5b21b6; --subtle: #e8e4fc;
+      --a1: #6d28d9; --a2: #db2777; --a3: #0891b2;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 12px; --code-bg: #ede9fe; --btn-text: #fff;
+      --sh: 0 3px 10px rgba(109,40,217,0.12), 0 1px 4px rgba(109,40,217,0.06);
+    }
+    [data-theme="synth"] {
+      --bg: #0d0015; --surface: #180028; --card: #220040; --border: #400080;
+      --text: #f0e8ff; --muted: #8050b0; --subtle: #1e0035;
+      --a1: #e879f9; --a2: #fbbf24; --a3: #67e8f9;
+      --ok: #4ade80; --warn: #fbbf24; --err: #f87171;
+      --r: 4px; --code-bg: #0a000f; --btn-text: #000;
+      --sh: none;
+    }
+
+    /* ── Reset + Base ──────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      transition: background 0.25s, color 0.25s;
+      min-height: 100vh;
+    }
+    code, .mono {
+      font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ── Navbar ────────────────────────────────────────────────────────────── */
+    .nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--sh);
+    }
+    .nav-back { font-size: 12px; color: var(--muted); text-decoration: none; display: flex; align-items: center; gap: 4px; }
+    .nav-back:hover { color: var(--a1); }
+    .nav-sep  { color: var(--border); font-size: 16px; }
+    .nav-brand { font-size: 14px; font-weight: 700; color: var(--a1); letter-spacing: -0.01em; }
+    .nav-crumb { font-size: 12px; color: var(--muted); }
+    .nav-space { flex: 1; }
+    .nav-pill  {
+      font-size: 10px; font-weight: 600; padding: 3px 10px;
+      border-radius: 99px; border: 1px solid var(--a1); color: var(--a1); opacity: 0.7;
+    }
+    .nav-icon-btn {
+      width: 32px; height: 32px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--card);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 14px; transition: all 0.15s;
+      position: relative;
+    }
+    .nav-icon-btn:hover { border-color: var(--a1); color: var(--a1); }
+
+    /* Theme panel */
+    .theme-panel {
+      position: absolute; top: calc(100% + 8px); right: 0;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px;
+      width: 260px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 200;
+    }
+    .theme-panel.open { display: block; }
+    .theme-section-label {
+      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.12em; color: var(--muted); margin-bottom: 8px;
+    }
+    .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 12px; }
+    .theme-grid:last-child { margin-bottom: 0; }
+    .theme-opt {
+      padding: 7px 9px; border-radius: 6px; border: 2px solid transparent;
+      cursor: pointer; display: flex; align-items: center; gap: 7px;
+      transition: border-color 0.15s;
+    }
+    .theme-opt:hover { border-color: rgba(128,128,200,0.3); }
+    .theme-opt.active { border-color: var(--a1); }
+    .theme-swatches { display: flex; gap: 2px; }
+    .tswatch { width: 11px; height: 11px; border-radius: 2px; }
+    .theme-opt-name { font-size: 10.5px; font-weight: 500; color: var(--text); white-space: nowrap; }
+
+    /* ── Page header ───────────────────────────────────────────────────────── */
+    .page-header {
+      padding: 28px 24px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-row { display: flex; align-items: flex-start; gap: 16px; }
+    .header-icon {
+      width: 52px; height: 52px; border-radius: var(--r);
+      background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; flex-shrink: 0; box-shadow: var(--sh);
+    }
+    .header-title { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+    .header-sub   { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .header-tags  { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+    .tag     { padding: 3px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); font-size: 10.5px; color: var(--muted); }
+    .tag-a1  { border-color: var(--a1); color: var(--a1); }
+    .tag-a2  { border-color: var(--a2); color: var(--a2); }
+    .tag-a3  { border-color: var(--a3); color: var(--a3); }
+
+    /* ── Phase banner ──────────────────────────────────────────────────────── */
+    .phase-banner {
+      margin: 0 24px;
+      margin-top: 20px;
+      padding: 10px 16px;
+      border-radius: var(--r);
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s;
+    }
+    .phase-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--a1); flex-shrink: 0;
+    }
+    .phase-banner.exec .phase-dot { background: var(--a2); }
+    .phase-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--a1); }
+    .phase-banner.exec .phase-label { color: var(--a2); }
+    .phase-desc { font-size: 12px; color: var(--muted); margin-left: 4px; }
+    .phase-step { margin-left: auto; font-size: 11px; color: var(--muted); font-family: 'Fira Code', monospace; }
+
+    /* ── Layout ────────────────────────────────────────────────────────────── */
+    .main { padding: 20px 24px 40px; display: flex; flex-direction: column; gap: 18px; }
+    .cols {
+      display: grid;
+      grid-template-columns: 5fr 4fr;
+      gap: 18px;
+    }
+    @media (max-width: 860px) {
+      .cols { grid-template-columns: 1fr; }
+    }
+
+    /* ── Panel ─────────────────────────────────────────────────────────────── */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+      box-shadow: var(--sh);
+      transition: box-shadow 0.3s;
+    }
+    /* Dark mode glows */
+    [data-theme="neon"]    .panel-code    { box-shadow: 0 0 22px rgba(6,182,212,0.18); }
+    [data-theme="neon"]    .panel-mem     { box-shadow: 0 0 22px rgba(236,72,153,0.18); }
+    [data-theme="neon"]    .panel-explain { box-shadow: 0 0 16px rgba(168,85,247,0.15); }
+    [data-theme="obsidian"].panel-code    { box-shadow: 0 0 18px rgba(34,211,238,0.15); }
+    [data-theme="obsidian"].panel-mem     { box-shadow: 0 0 18px rgba(245,158,11,0.15); }
+    [data-theme="synth"]   .panel-code    { box-shadow: 0 0 28px rgba(232,121,249,0.3); }
+    [data-theme="synth"]   .panel-mem     { box-shadow: 0 0 28px rgba(251,191,36,0.25); }
+    /* Error state glow */
+    .panel.error-glow { box-shadow: 0 0 28px rgba(239,68,68,0.35) !important; }
+
+    .panel-head {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .panel-dot   { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .panel-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; }
+    .panel-badge { margin-left: auto; font-size: 9.5px; padding: 2px 8px; border-radius: 99px; border: 1px solid currentColor; opacity: 0.65; }
+
+    /* ── Code panel ────────────────────────────────────────────────────────── */
+    .code-body {
+      padding: 12px 0;
+      font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 15px;
+      line-height: 1.8;
+      background: var(--code-bg);
+    }
+    .c-line { display: flex; align-items: baseline; padding: 0 14px; gap: 10px; transition: background 0.2s; }
+    .c-line.active {
+      background: color-mix(in srgb, var(--a1) 10%, transparent);
+      border-left: 2px solid var(--a1);
+      padding-left: 12px;
+    }
+    .c-line.scan {
+      background: color-mix(in srgb, var(--a3) 6%, transparent);
+    }
+    .c-line.hoisted {
+      background: color-mix(in srgb, var(--warn) 8%, transparent);
+      border-left: 2px solid var(--warn);
+      padding-left: 12px;
+    }
+    .c-num { min-width: 20px; text-align: right; font-size: 13px; color: var(--border); user-select: none; flex-shrink: 0; transition: color 0.2s; }
+    .c-line.active .c-num  { color: var(--a1); }
+    .c-line.hoisted .c-num { color: var(--warn); }
+    .c-code { flex: 1; color: var(--text); }
+
+    /* Syntax */
+    .kw  { color: var(--a2); }
+    .fn  { color: var(--a1); }
+    .str { color: var(--ok); }
+    .cm  { color: var(--muted); font-style: italic; font-size: 13px; }
+    .c-sep { display: block; height: 6px; }
+
+    /* ── Memory panel ──────────────────────────────────────────────────────── */
+    .mem-body { padding: 12px 14px; min-height: 160px; }
+    .mem-phase {
+      font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; padding: 3px 10px; border-radius: 99px;
+      display: inline-block; margin-bottom: 12px;
+      border: 1px solid var(--a1);
+      background: color-mix(in srgb, var(--a1) 10%, transparent);
+      color: var(--a1);
+      transition: all 0.2s;
+    }
+    .mem-phase.exec { border-color: var(--a2); background: color-mix(in srgb, var(--a2) 10%, transparent); color: var(--a2); }
+
+    .mem-table { width: 100%; border-collapse: collapse; font-family: 'Fira Code', monospace; }
+    .mem-table th { text-align: left; padding: 4px 8px; font-size: 9.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid var(--border); }
+    .mem-table td { padding: 7px 8px; border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent); font-size: 14px; transition: all 0.2s; }
+    .mem-table tr:last-child td { border-bottom: none; }
+    .mem-table tr.row-new td { animation: rowFadeIn 0.4s ease; }
+    @keyframes rowFadeIn { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+
+    .mv-var   { color: var(--warn); }
+    .mv-let   { color: var(--a2); }
+    .mv-undef { color: var(--muted); }
+    .mv-tdz   { color: var(--err); }
+    .mv-val   { color: var(--ok); }
+    .mv-err   { color: var(--err); font-weight: 600; }
+
+    .mem-empty { color: var(--muted); font-size: 14px; font-style: italic; padding: 8px 0; }
+
+    .mem-error-box {
+      margin-top: 12px; padding: 10px 12px; border-radius: calc(var(--r) - 2px);
+      background: color-mix(in srgb, var(--err) 8%, transparent);
+      border: 1px solid color-mix(in srgb, var(--err) 30%, transparent);
+      animation: fadeIn 0.3s ease;
+    }
+    .mem-error-label { font-size: 9.5px; font-weight: 700; color: var(--err); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+    .mem-error-msg   { font-family: 'Fira Code', monospace; font-size: 13px; color: var(--err); opacity: 0.85; line-height: 1.5; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    /* ── Explain panel ─────────────────────────────────────────────────────── */
+    .explain-body { padding: 20px 24px; display: flex; gap: 32px; align-items: flex-start; }
+    .explain-main { flex: 1; min-width: 0; }
+    .explain-aside { width: 320px; flex-shrink: 0; }
+    .ex-num   { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 6px; }
+    .ex-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 10px; line-height: 1.3; }
+    .ex-desc  { font-size: 14px; color: var(--muted); line-height: 1.75; }
+    .ex-desc code { font-family: 'Fira Code', monospace; color: var(--a1); font-size: 13px; }
+    .ex-desc strong { color: var(--text); font-weight: 600; }
+    .ex-tip {
+      margin-top: 0; padding: 14px 16px;
+      background: color-mix(in srgb, var(--a1) 7%, transparent);
+      border-left: 3px solid var(--a1); border-radius: 0 6px 6px 0;
+      font-size: 13.5px; color: var(--a1); line-height: 1.65;
+    }
+    .ex-tip code { font-family: 'Fira Code', monospace; font-size: 12.5px; }
+    .ex-tip.warn-tip { background: color-mix(in srgb, var(--err) 7%, transparent); border-color: var(--err); color: var(--err); }
+    @media (max-width: 860px) {
+      .explain-body { flex-direction: column; }
+      .explain-aside { width: 100%; }
+    }
+
+    /* ── Step controls ─────────────────────────────────────────────────────── */
+    .steps {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--r);
+      padding: 14px 20px; display: flex; align-items: center; justify-content: center;
+      gap: 14px; flex-wrap: wrap; box-shadow: var(--sh);
+    }
+    .s-btn {
+      padding: 9px 20px; border-radius: calc(var(--r) - 2px);
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit;
+      white-space: nowrap; transition: all 0.15s; user-select: none;
+    }
+    .s-btn:hover:not(:disabled) { border-color: var(--a1); color: var(--a1); }
+    .s-btn:disabled { opacity: 0.35; cursor: default; }
+    .s-btn-primary {
+      background: var(--a1); border-color: var(--a1); color: var(--btn-text);
+      font-weight: 600; min-width: 96px;
+    }
+    .s-btn-primary:hover:not(:disabled) { opacity: 0.88; border-color: var(--a1); color: var(--btn-text); }
+    .s-btn-primary.playing { background: var(--a2); border-color: var(--a2); }
+
+    .s-dots { display: flex; gap: 5px; align-items: center; }
+    .s-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); transition: all 0.2s; cursor: pointer; }
+    .s-dot:hover { background: var(--muted); }
+    .s-dot.on { background: var(--a1); width: 20px; border-radius: 4px; }
+    .s-dot.done { background: color-mix(in srgb, var(--a1) 40%, var(--border)); }
+    .s-counter { font-size: 14px; color: var(--muted); min-width: 160px; text-align: center; font-family: 'Fira Code', monospace; }
+    .s-counter b { color: var(--text); }
+
+    /* ── Console ───────────────────────────────────────────────────────────── */
+    .console {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: var(--r); overflow: hidden; box-shadow: var(--sh);
+    }
+    .con-head {
+      padding: 8px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
+      font-size: 10.5px; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .con-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--a1); }
+    .con-body { padding: 10px 14px; font-family: 'Fira Code', monospace; font-size: 14px; min-height: 44px; }
+    .con-line { display: flex; gap: 8px; padding: 2px 0; animation: fadeIn 0.25s ease; }
+    .con-prompt { color: var(--border); user-select: none; }
+    .co-warn { color: var(--warn); }
+    .co-ok   { color: var(--ok); }
+    .co-err  { color: var(--err); }
+    .con-empty { color: var(--muted); font-style: italic; font-size: 13.5px; padding: 4px 0; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="nav">
+    <a class="nav-back" href="../../index.html">← Back</a>
+    <span class="nav-sep">/</span>
+    <span class="nav-brand">JS Visualized</span>
+    <span class="nav-sep">/</span>
+    <span class="nav-crumb">01 Fundamentals</span>
+    <span class="nav-sep">/</span>
+    <span class="nav-crumb">Hoisting</span>
+    <span class="nav-space"></span>
+    <span class="nav-pill">Interactive</span>
+    <div class="nav-icon-btn" id="theme-btn" title="Change theme" onclick="toggleThemePanel()">🎨
+      <div class="theme-panel" id="theme-panel">
+        <div class="theme-section-label">Dark Themes</div>
+        <div class="theme-grid" id="dark-themes"></div>
+        <div class="theme-section-label">Light Themes</div>
+        <div class="theme-grid" id="light-themes"></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page header -->
+  <div class="page-header">
+    <div class="header-row">
+      <div class="header-icon">⬆️</div>
+      <div>
+        <div class="header-title">Hoisting</div>
+        <div class="header-sub">How JavaScript moves declarations to the top before execution</div>
+      </div>
+    </div>
+    <div class="header-tags">
+      <span class="tag tag-a1">Memory Model</span>
+      <span class="tag tag-a2">TDZ</span>
+      <span class="tag">ES5</span>
+      <span class="tag">Compilation Phase</span>
+      <span class="tag">Execution Phase</span>
+    </div>
+  </div>
+
+  <!-- Phase banner -->
+  <div class="phase-banner" id="phase-banner">
+    <div class="phase-dot"></div>
+    <span class="phase-label" id="phase-label">Compilation Phase</span>
+    <span class="phase-desc" id="phase-desc">— JS engine scans declarations before any code runs</span>
+    <span class="phase-step" id="phase-step">Step 1 / 7</span>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Step controls (top) -->
+    <div class="steps">
+      <button class="s-btn" id="btn-prev" onclick="prevStep()">← Prev</button>
+      <div class="s-dots" id="s-dots"></div>
+      <div class="s-counter" id="s-counter"><b>Compilation</b> · 1 / 7</div>
+      <button class="s-btn" id="btn-next" onclick="nextStep()">Next →</button>
+      <button class="s-btn s-btn-primary" id="btn-play" onclick="togglePlay()">⏵ Auto-play</button>
+    </div>
+
+    <!-- 2-col panels -->
+    <div class="cols">
+
+      <!-- Code panel -->
+      <div class="panel panel-code" id="panel-code">
+        <div class="panel-head">
+          <div class="panel-dot" style="background:var(--a1)"></div>
+          <span class="panel-title" style="color:var(--a1)">Source Code</span>
+          <span class="panel-badge" id="code-phase-badge" style="color:var(--a1)">Compilation Phase</span>
+        </div>
+        <div class="code-body" id="code-body">
+          <div class="c-line" data-line="1"><span class="c-num">1</span><span class="c-code"><span class="fn">console</span>.log(myVar); <span class="cm">// ?</span></span></div>
+          <div class="c-line" data-line="2"><span class="c-num">2</span><span class="c-code"><span class="kw">var</span> myVar = <span class="str">'Hello'</span>;</span></div>
+          <div class="c-line" data-line="3"><span class="c-num">3</span><span class="c-code"><span class="fn">console</span>.log(myVar); <span class="cm">// ?</span></span></div>
+          <div class="c-sep"></div>
+          <div class="c-line" data-line="5"><span class="c-num">5</span><span class="c-code"><span class="fn">console</span>.log(myLet); <span class="cm">// ?</span></span></div>
+          <div class="c-line" data-line="6"><span class="c-num">6</span><span class="c-code"><span class="kw">let</span> myLet = <span class="str">'World'</span>;</span></div>
+          <div class="c-line" data-line="7"><span class="c-num">7</span><span class="c-code"><span class="fn">console</span>.log(myLet); <span class="cm">// ?</span></span></div>
+        </div>
+      </div>
+
+      <!-- Memory panel -->
+      <div class="panel panel-mem">
+        <div class="panel-head">
+          <div class="panel-dot" style="background:var(--a2)"></div>
+          <span class="panel-title" style="color:var(--a2)">Memory State</span>
+          <span class="panel-badge" style="color:var(--a2)">Global Scope</span>
+        </div>
+        <div class="mem-body" id="mem-body">
+          <span class="mem-phase" id="mem-phase">Compilation</span>
+          <div id="mem-table-wrap">
+            <div class="mem-empty" id="mem-empty">No variables allocated yet...</div>
+            <table class="mem-table" id="mem-table" style="display:none">
+              <thead><tr><th>Identifier</th><th>Kind</th><th>Value</th></tr></thead>
+              <tbody id="mem-rows"></tbody>
+            </table>
+          </div>
+          <div id="mem-error" style="display:none">
+            <div class="mem-error-box">
+              <div class="mem-error-label">Exception Thrown</div>
+              <div class="mem-error-msg">ReferenceError: Cannot access<br>'myLet' before initialization</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- cols -->
+
+    <!-- What's Happening — full-width row -->
+    <div class="panel panel-explain">
+      <div class="panel-head">
+        <div class="panel-dot" style="background:var(--a3)"></div>
+        <span class="panel-title" style="color:var(--a3)">What's Happening</span>
+        <span class="panel-badge" id="ex-badge" style="color:var(--a3)">Step 1 of 7</span>
+      </div>
+      <div class="explain-body">
+        <div class="explain-main">
+          <div class="ex-num" id="ex-num">Step 1 of 7</div>
+          <div class="ex-title" id="ex-title">Scanning Code</div>
+          <div class="ex-desc" id="ex-desc">Loading...</div>
+        </div>
+        <div class="explain-aside">
+          <div class="ex-tip" id="ex-tip"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Console -->
+    <div class="console">
+      <div class="con-head"><div class="con-dot"></div>Console Output</div>
+      <div class="con-body" id="con-body">
+        <div class="con-empty" id="con-empty">No output yet — code hasn't executed</div>
+      </div>
+    </div>
+
+  </div><!-- main -->
+
+  <script>
+    // ── Theme data ──────────────────────────────────────────────────────────
+    const THEMES = {
+      dark: {
+        neon:    { label:'Terminal Neon', s:['#0d1117','#06b6d4','#ec4899','#10b981'] },
+        obsidian:{ label:'Obsidian',      s:['#09090b','#22d3ee','#f59e0b','#4ade80'] },
+        synth:   { label:'Synthwave',     s:['#0d0015','#e879f9','#fbbf24','#67e8f9'] },
+      },
+      light: {
+        slate:   { label:'Slate Cool',   s:['#f8fafc','#0284c7','#7c3aed','#059669'] },
+        github:  { label:'GitHub Light', s:['#ffffff','#0969da','#cf222e','#1a7f37'] },
+        paper:   { label:'Paper Warm',   s:['#fdfbf7','#0891b2','#be185d','#047857'] },
+        lavender:{ label:'Lavender',     s:['#f5f3ff','#6d28d9','#db2777','#0891b2'] },
+      },
+    };
+
+    let currentTheme = 'neon';
+
+    function buildThemePicker() {
+      ['dark','light'].forEach(mode => {
+        const el = document.getElementById(mode + '-themes');
+        Object.entries(THEMES[mode]).forEach(([key, t]) => {
+          const d = document.createElement('div');
+          d.className = 'theme-opt' + (key === currentTheme ? ' active' : '');
+          d.dataset.theme = key;
+          d.innerHTML = `
+            <div class="theme-swatches">${t.s.map(c=>`<div class="tswatch" style="background:${c}"></div>`).join('')}</div>
+            <div class="theme-opt-name">${t.label}</div>`;
+          d.addEventListener('click', e => { e.stopPropagation(); setTheme(key); });
+          el.appendChild(d);
+        });
+      });
+    }
+
+    function setTheme(key) {
+      currentTheme = key;
+      document.documentElement.setAttribute('data-theme', key);
+      document.querySelectorAll('.theme-opt').forEach(o => {
+        o.classList.toggle('active', o.dataset.theme === key);
+      });
+    }
+
+    function toggleThemePanel() {
+      document.getElementById('theme-panel').classList.toggle('open');
+    }
+    document.addEventListener('click', e => {
+      if (!document.getElementById('theme-btn').contains(e.target)) {
+        document.getElementById('theme-panel').classList.remove('open');
+      }
+    });
+
+    // ── Step data ───────────────────────────────────────────────────────────
+    const STEPS = [
+      {
+        phase: 'compile',
+        phaseLabel: 'Compilation Phase',
+        phaseDesc: '— JS engine scans declarations before any code runs',
+        activeLine: null, scanAll: true,
+        memPhase: 'Compilation',
+        memory: [],
+        console: [],
+        title: 'Scanning Code',
+        desc: 'Before any code runs, the JavaScript engine does a full scan of your script. This is the <strong>Compilation Phase</strong> — where hoisting happens.<br><br>The engine looks for all declarations (<code>var</code>, <code>let</code>, <code>const</code>, function declarations) and registers them in memory.',
+        tip: '💡 Nothing has executed yet. The engine is only reading declarations, not assignments.',
+        tipWarn: false,
+      },
+      {
+        phase: 'compile',
+        phaseLabel: 'Compilation Phase',
+        phaseDesc: '— allocating var declarations',
+        activeLine: 2, hoistLine: 2,
+        memPhase: 'Compilation',
+        memory: [
+          { name:'myVar', kind:'var', value:'undefined', cls:'mv-undef', new: true },
+        ],
+        console: [],
+        title: 'var is Hoisted',
+        desc: '<code>var myVar</code> is found on line 2 and hoisted. The declaration is moved to the top of its scope and <strong>initialized to <code>undefined</code></strong>.<br><br>This happens before line 1 runs — which is why <code>var</code> can be accessed before its declaration.',
+        tip: '💡 var is both <em>declared</em> and <em>initialized</em> during compilation. That\'s what makes it unique.',
+        tipWarn: false,
+      },
+      {
+        phase: 'compile',
+        phaseLabel: 'Compilation Phase',
+        phaseDesc: '— allocating let/const declarations',
+        activeLine: 6, hoistLine: 6,
+        memPhase: 'Compilation',
+        memory: [
+          { name:'myVar', kind:'var', value:'undefined', cls:'mv-undef' },
+          { name:'myLet', kind:'let', value:'⛔ TDZ', cls:'mv-tdz', new: true },
+        ],
+        console: [],
+        title: 'let Enters TDZ',
+        desc: '<code>let myLet</code> is also hoisted — but unlike <code>var</code>, it is <strong>NOT initialized</strong>. It enters the <strong>Temporal Dead Zone (TDZ)</strong>.<br><br>The variable exists in memory but is in an uninitialized state. Any access will throw a ReferenceError.',
+        tip: '⚠️ The TDZ lasts from the start of scope until the let/const line is reached during execution.',
+        tipWarn: true,
+      },
+      {
+        phase: 'execute',
+        phaseLabel: 'Execution Phase',
+        phaseDesc: '— running code line by line',
+        activeLine: 1,
+        memPhase: 'Execution',
+        memory: [
+          { name:'myVar', kind:'var', value:'undefined', cls:'mv-undef' },
+          { name:'myLet', kind:'let', value:'⛔ TDZ', cls:'mv-tdz' },
+        ],
+        console: [
+          { type: 'warn', text: 'undefined' },
+        ],
+        title: 'Line 1: console.log(myVar)',
+        desc: 'Execution begins. <code>console.log(myVar)</code> runs — and it works! <code>myVar</code> was hoisted as <code>undefined</code> during compilation, so no error is thrown.<br><br>This outputs <code>undefined</code> to the console.',
+        tip: '💡 This is why var can be "used before declared" — hoisting already placed it in memory.',
+        tipWarn: false,
+      },
+      {
+        phase: 'execute',
+        phaseLabel: 'Execution Phase',
+        phaseDesc: '— assignment happens here, not at the declaration',
+        activeLine: 2,
+        memPhase: 'Execution',
+        memory: [
+          { name:'myVar', kind:'var', value:"'Hello'", cls:'mv-val', updated: true },
+          { name:'myLet', kind:'let', value:'⛔ TDZ', cls:'mv-tdz' },
+        ],
+        console: [
+          { type: 'warn', text: 'undefined' },
+        ],
+        title: "Line 2: myVar = 'Hello'",
+        desc: 'The <strong>assignment</strong> <code>myVar = \'Hello\'</code> runs. Memory updates: <code>undefined</code> → <code>\'Hello\'</code>.<br><br>The declaration was hoisted, but the <strong>assignment always stays on its original line</strong>. This is a key distinction.',
+        tip: '💡 Hoisting lifts the declaration only — never the assignment.',
+        tipWarn: false,
+      },
+      {
+        phase: 'execute',
+        phaseLabel: 'Execution Phase',
+        phaseDesc: '— myVar now has its assigned value',
+        activeLine: 3,
+        memPhase: 'Execution',
+        memory: [
+          { name:'myVar', kind:'var', value:"'Hello'", cls:'mv-val' },
+          { name:'myLet', kind:'let', value:'⛔ TDZ', cls:'mv-tdz' },
+        ],
+        console: [
+          { type: 'warn', text: 'undefined' },
+          { type: 'ok', text: "'Hello'" },
+        ],
+        title: 'Line 3: console.log(myVar)',
+        desc: 'Now <code>myVar</code> has its assigned value. <code>console.log(myVar)</code> outputs <code>\'Hello\'</code> as expected.<br><br>After the assignment line, <code>myVar</code> behaves like any normal variable for the rest of its scope.',
+        tip: '💡 Same function call as line 1, but completely different result — because the assignment ran first.',
+        tipWarn: false,
+      },
+      {
+        phase: 'execute',
+        phaseLabel: 'Execution Phase',
+        phaseDesc: '— TDZ protection triggers',
+        activeLine: 5, errorLine: 5,
+        memPhase: 'Execution',
+        showError: true,
+        memory: [
+          { name:'myVar', kind:'var', value:"'Hello'", cls:'mv-val' },
+          { name:'myLet', kind:'let', value:'⛔ TDZ', cls:'mv-tdz mv-err' },
+        ],
+        console: [
+          { type: 'warn', text: 'undefined' },
+          { type: 'ok',   text: "'Hello'" },
+          { type: 'err',  text: "ReferenceError: Cannot access 'myLet' before initialization" },
+        ],
+        title: '💥 TDZ Error!',
+        desc: '<code>myLet</code> is still in the TDZ — its declaration on line 6 hasn\'t been reached yet. Accessing it throws a <strong>ReferenceError</strong>.<br><br>Unlike <code>var</code>, <code>let</code> and <code>const</code> protect you from this kind of subtle bug.',
+        tip: '⚠️ The TDZ is a safety feature — it prevents bugs caused by accessing variables before they\'re meaningfully initialized.',
+        tipWarn: true,
+      },
+    ];
+
+    // ── State ───────────────────────────────────────────────────────────────
+    let currentStep = 0;
+    let playing = false;
+    let playTimer = null;
+
+    // ── Render ──────────────────────────────────────────────────────────────
+    function render() {
+      const s = STEPS[currentStep];
+      const total = STEPS.length;
+
+      // Phase banner
+      const banner = document.getElementById('phase-banner');
+      banner.className = 'phase-banner' + (s.phase === 'execute' ? ' exec' : '');
+      document.getElementById('phase-label').textContent = s.phaseLabel;
+      document.getElementById('phase-desc').textContent = s.phaseDesc;
+      document.getElementById('phase-step').textContent = `Step ${currentStep + 1} / ${total}`;
+
+      // Code lines
+      document.querySelectorAll('.c-line').forEach(el => {
+        const line = parseInt(el.dataset.line);
+        el.classList.remove('active', 'scan', 'hoisted');
+        if (s.scanAll) {
+          el.classList.add('scan');
+        } else if (s.errorLine && line === s.errorLine) {
+          el.classList.add('active');
+        } else if (s.hoistLine && line === s.hoistLine) {
+          el.classList.add('hoisted');
+        } else if (s.activeLine && line === s.activeLine) {
+          el.classList.add('active');
+        }
+      });
+
+      // Code phase badge
+      const badge = document.getElementById('code-phase-badge');
+      badge.textContent = s.phase === 'compile' ? 'Compilation Phase' : 'Execution Phase';
+
+      // Panel error glow
+      document.getElementById('panel-code').classList.toggle('error-glow', !!s.errorLine);
+
+      // Memory phase label
+      const mp = document.getElementById('mem-phase');
+      mp.textContent = s.memPhase;
+      mp.className = 'mem-phase' + (s.phase === 'execute' ? ' exec' : '');
+
+      // Memory rows
+      const empty = document.getElementById('mem-empty');
+      const table = document.getElementById('mem-table');
+      const rows  = document.getElementById('mem-rows');
+
+      if (s.memory.length === 0) {
+        empty.style.display = 'block';
+        table.style.display = 'none';
+      } else {
+        empty.style.display = 'none';
+        table.style.display = 'table';
+        rows.innerHTML = s.memory.map(m => `
+          <tr class="${m.new ? 'row-new' : ''}">
+            <td class="${m.kind === 'var' ? 'mv-var' : 'mv-let'}">${m.name}</td>
+            <td><span class="tag" style="font-size:9.5px;padding:1px 7px;color:var(--${m.kind === 'var' ? 'warn' : 'a2'});border-color:var(--${m.kind === 'var' ? 'warn' : 'a2'})">${m.kind}</span></td>
+            <td class="${m.cls}${m.updated ? ' row-new' : ''}">${m.value}</td>
+          </tr>`).join('');
+      }
+
+      // Error box
+      document.getElementById('mem-error').style.display = s.showError ? 'block' : 'none';
+
+      // Explanation
+      document.getElementById('ex-num').textContent = `Step ${currentStep + 1} of ${total}`;
+      document.getElementById('ex-badge').textContent = `Step ${currentStep + 1} of ${total} — ${s.title}`;
+      document.getElementById('ex-title').textContent = s.title;
+      document.getElementById('ex-desc').innerHTML = s.desc;
+      const tip = document.getElementById('ex-tip');
+      tip.textContent = s.tip;
+      tip.className = 'ex-tip' + (s.tipWarn ? ' warn-tip' : '');
+
+      // Console
+      const conBody = document.getElementById('con-body');
+      const conEmpty = document.getElementById('con-empty');
+      if (s.console.length === 0) {
+        conBody.innerHTML = '<div class="con-empty" id="con-empty">No output yet — code hasn\'t executed</div>';
+      } else {
+        conBody.innerHTML = s.console.map(c => `
+          <div class="con-line">
+            <span class="con-prompt">${c.type === 'err' ? '✕' : '›'}</span>
+            <span class="co-${c.type}">${c.text}</span>
+          </div>`).join('');
+      }
+
+      // Dots
+      const dots = document.getElementById('s-dots');
+      dots.innerHTML = STEPS.map((_, i) => `
+        <div class="s-dot${i === currentStep ? ' on' : i < currentStep ? ' done' : ''}"
+             onclick="goToStep(${i})" title="Step ${i+1}"></div>`).join('');
+
+      // Counter
+      document.getElementById('s-counter').innerHTML =
+        `<b>${s.phase === 'compile' ? 'Compilation' : 'Execution'}</b> · ${currentStep + 1} / ${total}`;
+
+      // Buttons
+      document.getElementById('btn-prev').disabled = currentStep === 0;
+      document.getElementById('btn-next').disabled = currentStep === total - 1;
+    }
+
+    // ── Navigation ──────────────────────────────────────────────────────────
+    function prevStep() { if (currentStep > 0) { currentStep--; render(); } }
+    function nextStep() {
+      if (currentStep < STEPS.length - 1) { currentStep++; render(); }
+      else if (playing) stopPlay();
+    }
+    function goToStep(i) { currentStep = i; render(); }
+
+    function togglePlay() {
+      playing ? stopPlay() : startPlay();
+    }
+    function startPlay() {
+      playing = true;
+      document.getElementById('btn-play').textContent = '⏸ Pause';
+      document.getElementById('btn-play').classList.add('playing');
+      playTimer = setInterval(() => {
+        if (currentStep < STEPS.length - 1) { currentStep++; render(); }
+        else stopPlay();
+      }, 1800);
+    }
+    function stopPlay() {
+      playing = false;
+      clearInterval(playTimer);
+      document.getElementById('btn-play').textContent = '⏵ Auto-play';
+      document.getElementById('btn-play').classList.remove('playing');
+    }
+
+    // Keyboard nav
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextStep();
+      if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   prevStep();
+      if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+    });
+
+    // Init
+    buildThemePicker();
+    render();
+  </script>
+</body>
+</html>

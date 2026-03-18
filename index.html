@@ -1,612 +1,456 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="neon">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Event Loop | JavaScript Visualized</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        terminal: {
-                            bg: '#0d1117',
-                            dark: '#161b22',
-                            card: '#1c2128',
-                        },
-                        // Semantic execution-based colors (works across all programming tutorials)
-                        active: '#06b6d4',      // Currently executing (Call Stack, Execution Context)
-                        external: '#a855f7',    // External operations (Web APIs, I/O, Extensions)
-                        priority: '#ec4899',    // High priority (Microtasks, Critical operations)
-                        ready: '#10b981',       // Ready to execute (Callbacks, Queue, Results)
-                        delayed: '#f97316',     // Delayed/scheduled (Timers, Deferred tasks)
-                        system: '#22d3ee',      // System mechanism (Event Loop, Runtime)
-                        danger: '#ef4444',      // Errors, critical warnings
-                        text: {
-                            primary: '#e6edf3',
-                            secondary: '#8b949e',
-                        },
-                    },
-                    fontFamily: {
-                        code: ['Fira Code', 'JetBrains Mono', 'Courier New', 'monospace'],
-                        body: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
-                    },
-                    boxShadow: {
-                        'glow-active': '0 0 30px rgba(6,182,212,0.3)',
-                        'glow-ready': '0 0 30px rgba(16,185,129,0.3)',
-                        'glow-external': '0 0 30px rgba(168,85,247,0.3)',
-                        'glow-priority': '0 0 30px rgba(236,72,153,0.3)',
-                    },
-                    animation: {
-                        'slide-in-up': 'slideInUp 0.3s ease',
-                        'slide-in-right': 'slideInRight 0.3s ease',
-                        'slide-in-left': 'slideInLeft 0.3s ease',
-                        'fade-in': 'fadeIn 0.5s ease',
-                        'pulse-glow': 'pulse 2s ease-in-out infinite',
-                    },
-                }
-            }
-        }
-    </script>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JavaScript Visualized</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ── Themes ────────────────────────────────────────────────────────────── */
+    [data-theme="neon"] {
+      --bg: #0d1117; --surface: #161b22; --card: #1c2128; --border: #30363d;
+      --text: #e6edf3; --muted: #8b949e; --subtle: #21262d;
+      --a1: #06b6d4; --a2: #ec4899; --a3: #a855f7;
+      --ok: #10b981; --warn: #f97316; --err: #ef4444;
+      --r: 8px; --sh: none;
+    }
+    [data-theme="obsidian"] {
+      --bg: #09090b; --surface: #111115; --card: #18181c; --border: #27272a;
+      --text: #fafafa; --muted: #71717a; --subtle: #1c1c1f;
+      --a1: #22d3ee; --a2: #f59e0b; --a3: #4ade80;
+      --ok: #22c55e; --warn: #f59e0b; --err: #f87171;
+      --r: 5px; --sh: none;
+    }
+    [data-theme="synth"] {
+      --bg: #0d0015; --surface: #180028; --card: #220040; --border: #400080;
+      --text: #f0e8ff; --muted: #8050b0; --subtle: #1e0035;
+      --a1: #e879f9; --a2: #fbbf24; --a3: #67e8f9;
+      --ok: #4ade80; --warn: #fbbf24; --err: #f87171;
+      --r: 4px; --sh: none;
+    }
+    [data-theme="slate"] {
+      --bg: #f8fafc; --surface: #f1f5f9; --card: #e2e8f0; --border: #cbd5e1;
+      --text: #0f172a; --muted: #475569; --subtle: #e8edf4;
+      --a1: #0284c7; --a2: #7c3aed; --a3: #0891b2;
+      --ok: #059669; --warn: #d97706; --err: #dc2626;
+      --r: 6px; --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="github"] {
+      --bg: #ffffff; --surface: #f6f8fa; --card: #f0f2f5; --border: #d0d7de;
+      --text: #1f2328; --muted: #656d76; --subtle: #eaeef2;
+      --a1: #0969da; --a2: #cf222e; --a3: #8250df;
+      --ok: #1a7f37; --warn: #9a6700; --err: #cf222e;
+      --r: 8px; --sh: 0 2px 8px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="paper"] {
+      --bg: #fdfbf7; --surface: #f5f0e8; --card: #ede8dd; --border: #d4c9b8;
+      --text: #2c2416; --muted: #7a6a54; --subtle: #ece7db;
+      --a1: #0891b2; --a2: #be185d; --a3: #7c3aed;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 10px; --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.04);
+    }
+    [data-theme="lavender"] {
+      --bg: #f5f3ff; --surface: #ede9fe; --card: #ddd6fe; --border: #c4b5fd;
+      --text: #1e1b4b; --muted: #5b21b6; --subtle: #e8e4fc;
+      --a1: #6d28d9; --a2: #db2777; --a3: #0891b2;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 12px; --sh: 0 3px 10px rgba(109,40,217,0.12), 0 1px 4px rgba(109,40,217,0.06);
+    }
 
-    <style>
-        /* ===== ESSENTIAL CUSTOM CSS ===== */
-        /* Only includes: animations, syntax highlighting, and specific behaviors that can't be done in Tailwind */
+    /* ── Reset ─────────────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 16px; line-height: 1.5;
+      transition: background 0.25s, color 0.25s;
+      min-height: 100vh;
+    }
+    a { text-decoration: none; color: inherit; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 
-        /* Syntax Highlighting Colors */
-        .keyword { color: #a855f7; }       /* external */
-        .string { color: #10b981; }        /* ready */
-        .identifier { color: #06b6d4; }    /* active */
-        .punctuator { color: #8b949e; }    /* text-secondary */
-        .comment { color: #8b949e; font-style: italic; }
-        .number { color: #f97316; }        /* delayed */
-        .function { color: #ec4899; }      /* priority */
+    /* ── Navbar ────────────────────────────────────────────────────────────── */
+    .nav {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 0 28px; height: 52px;
+      display: flex; align-items: center; gap: 12px;
+      position: sticky; top: 0; z-index: 100; box-shadow: var(--sh);
+    }
+    .nav-brand {
+      font-size: 16px; font-weight: 700; color: var(--a1);
+      letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px;
+    }
+    .nav-space { flex: 1; }
+    .nav-stat {
+      font-size: 11px; color: var(--muted); padding: 4px 12px;
+      border-radius: 99px; border: 1px solid var(--border); background: var(--card);
+      font-family: 'Fira Code', monospace;
+    }
+    .nav-stat b { color: var(--a1); }
+    .nav-icon-btn {
+      width: 34px; height: 34px; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--card);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 15px; transition: all 0.15s; position: relative;
+    }
+    .nav-icon-btn:hover { border-color: var(--a1); }
 
-        /* Active Code Line */
-        .code-line.active {
-            background: rgba(6, 182, 212, 0.1);
-            border-left: 3px solid #06b6d4;  /* active */
-            padding-left: 1rem;
-            margin-left: -3px;
-        }
+    /* Theme panel */
+    .theme-panel {
+      position: absolute; top: calc(100% + 8px); right: 0;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px; width: 270px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.25); display: none; z-index: 200;
+    }
+    .theme-panel.open { display: block; }
+    .theme-section-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 8px; }
+    .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 12px; }
+    .theme-grid:last-child { margin-bottom: 0; }
+    .theme-opt { padding: 7px 9px; border-radius: 6px; border: 2px solid transparent; cursor: pointer; display: flex; align-items: center; gap: 7px; transition: border-color 0.15s; }
+    .theme-opt:hover { border-color: rgba(128,128,200,0.3); }
+    .theme-opt.active { border-color: var(--a1); }
+    .theme-swatches { display: flex; gap: 2px; }
+    .tswatch { width: 11px; height: 11px; border-radius: 2px; }
+    .theme-opt-name { font-size: 10.5px; font-weight: 500; color: var(--text); white-space: nowrap; }
 
-        /* Stack Item Arrow */
-        .stack-item::before {
-            content: '▶';
-            position: absolute;
-            left: 0.5rem;
-            color: #10b981;  /* ready */
-        }
+    /* ── Hero ──────────────────────────────────────────────────────────────── */
+    .hero {
+      padding: 56px 28px 48px;
+      border-bottom: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+    .hero-glow {
+      position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse 60% 50% at 50% 0%, color-mix(in srgb, var(--a1) 10%, transparent), transparent);
+    }
+    .hero-inner { max-width: 760px; position: relative; }
+    .hero-eyebrow {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em;
+      color: var(--a1); margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+    }
+    .hero-eyebrow::before { content: ''; display: block; width: 20px; height: 1px; background: var(--a1); }
+    .hero-title {
+      font-size: clamp(32px, 5vw, 48px); font-weight: 800;
+      letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 16px;
+    }
+    .hero-title span { color: var(--a1); }
+    .hero-sub {
+      font-size: 17px; color: var(--muted); line-height: 1.65;
+      max-width: 540px; margin-bottom: 28px;
+    }
+    .hero-stats { display: flex; gap: 10px; flex-wrap: wrap; }
+    .hero-stat {
+      padding: 10px 18px; border-radius: var(--r);
+      border: 1px solid var(--border); background: var(--card);
+      display: flex; align-items: center; gap: 12px; box-shadow: var(--sh);
+    }
+    .hero-stat-num { font-size: 22px; font-weight: 800; color: var(--a1); font-family: 'Fira Code', monospace; line-height: 1; }
+    .hero-stat-label { color: var(--muted); font-size: 12px; }
 
-        /* Console Line Prompt */
-        .console-line::before {
-            content: '> ';
-            color: #10b981;  /* ready */
-            margin-right: 0.5rem;
-        }
+    /* ── Progress bar ──────────────────────────────────────────────────────── */
+    .progress-wrap {
+      margin: 24px 28px 0;
+      padding: 14px 18px;
+      background: var(--subtle); border: 1px solid var(--border);
+      border-radius: var(--r); display: flex; align-items: center; gap: 16px;
+    }
+    .progress-label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .progress-label b { color: var(--a1); }
+    .progress-track { flex: 1; height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; }
+    .progress-fill  { height: 100%; background: linear-gradient(90deg, var(--a1), var(--a2)); border-radius: 99px; }
+    .progress-pct   { font-size: 12px; font-weight: 700; color: var(--a1); font-family: 'Fira Code', monospace; white-space: nowrap; }
 
-        /* Background Gradient */
-        .background-gradient {
-            position: fixed;
-            inset: 0;
-            background:
-                radial-gradient(ellipse at 20% 50%, rgba(6, 182, 212, 0.15) 0%, transparent 50%),
-                radial-gradient(ellipse at 80% 50%, rgba(16, 185, 129, 0.15) 0%, transparent 50%);
-            z-index: 0;
-            pointer-events: none;
-        }
+    /* ── Section ───────────────────────────────────────────────────────────── */
+    .section { padding: 40px 28px 16px; }
+    .section-header { display: flex; align-items: flex-end; gap: 14px; margin-bottom: 22px; flex-wrap: wrap; }
+    .section-badge {
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+      padding: 3px 11px; border-radius: 99px;
+      border: 1px solid var(--a1); color: var(--a1);
+      background: color-mix(in srgb, var(--a1) 8%, transparent);
+    }
+    .section-title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .section-desc  { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .section-count { margin-left: auto; font-size: 12px; color: var(--muted); font-family: 'Fira Code', monospace; }
 
-        /* Header Gradient Text */
-        .gradient-text {
-            background: linear-gradient(135deg, #06b6d4, #10b981);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
+    /* ── Topic grid ────────────────────────────────────────────────────────── */
+    .topic-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
 
-        /* Animations */
-        @keyframes slideInUp {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
+    /* ── Topic card ────────────────────────────────────────────────────────── */
+    .topic-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--r); padding: 18px 20px;
+      display: flex; flex-direction: column; gap: 10px;
+      transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s;
+      box-shadow: var(--sh); position: relative; overflow: hidden;
+    }
+    .topic-card.live { cursor: pointer; }
+    .topic-card.live:hover {
+      transform: translateY(-3px);
+      border-color: var(--a1);
+      box-shadow: 0 0 28px color-mix(in srgb, var(--a1) 22%, transparent), var(--sh);
+    }
+    .topic-card.soon { opacity: 0.55; }
+    .topic-card.soon:hover { opacity: 0.75; }
 
-        @keyframes slideInRight {
-            from {
-                opacity: 0;
-                transform: translateX(-20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
+    .topic-card.live::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--a1), var(--a2));
+      opacity: 0; transition: opacity 0.2s;
+    }
+    .topic-card.live:hover::before { opacity: 1; }
 
-        @keyframes slideInLeft {
-            from {
-                opacity: 0;
-                transform: translateX(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .card-icon {
+      width: 44px; height: 44px; border-radius: calc(var(--r) - 2px);
+      background: var(--subtle); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; flex-shrink: 0;
+    }
+    .badge {
+      font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; padding: 2px 9px; border-radius: 99px;
+      border: 1px solid currentColor; white-space: nowrap; display: inline-block;
+    }
+    .badge-live         { color: var(--ok);   background: color-mix(in srgb, var(--ok)  8%, transparent); }
+    .badge-soon         { color: var(--muted); border-color: var(--border); }
+    .badge-beginner     { color: var(--ok);    border-color: color-mix(in srgb, var(--ok)   50%, transparent); }
+    .badge-intermediate { color: var(--warn);  border-color: color-mix(in srgb, var(--warn) 50%, transparent); }
+    .badge-advanced     { color: var(--err);   border-color: color-mix(in srgb, var(--err)  50%, transparent); }
 
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
+    .card-title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
+    .card-desc  { font-size: 13px; color: var(--muted); line-height: 1.55; flex: 1; }
 
-        @keyframes pulse {
-            0%, 100% {
-                opacity: 0.6;
-                box-shadow: 0 0 20px #10b981;
-            }
-            50% {
-                opacity: 1;
-                box-shadow: 0 0 40px #10b981;
-            }
-        }
+    .card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 10px; border-top: 1px solid var(--border); margin-top: 2px;
+    }
+    .card-action {
+      font-size: 12px; font-weight: 600; color: var(--a1);
+      display: flex; align-items: center; gap: 4px;
+      opacity: 0; transition: opacity 0.15s; white-space: nowrap;
+    }
+    .topic-card.live:hover .card-action { opacity: 1; }
 
-        /* ===== GRADIENT BORDERS ===== */
-        .gradient-border {
-            position: relative;
-            background: var(--terminal-card, #1c2128);
-            background-clip: padding-box;
-        }
+    /* ── Footer ────────────────────────────────────────────────────────────── */
+    .footer {
+      padding: 32px 28px; border-top: 1px solid var(--border); margin-top: 32px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    .footer-brand { font-size: 14px; font-weight: 700; color: var(--a1); }
+    .footer-note  { font-size: 12px; color: var(--muted); }
 
-        .gradient-border::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            padding: 1px;
-            background: var(--gradient);
-            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
-            opacity: 0.3;
-            transition: opacity 0.3s ease, padding 0.3s ease;
-        }
-
-        .gradient-border.updated::before {
-            padding: 3px;
-            opacity: 1;
-        }
-
-        /* Gradient variants */
-        .gradient-1 { --gradient: linear-gradient(135deg, #06b6d4, #ec4899); }
-        .gradient-2 { --gradient: linear-gradient(135deg, #a855f7, #22d3ee); }
-        .gradient-3 { --gradient: linear-gradient(135deg, #10b981, #f97316); }
-        .gradient-4 { --gradient: linear-gradient(135deg, #ec4899, #a855f7); }
-        .gradient-5 { --gradient: linear-gradient(135deg, #22d3ee, #10b981); }
-        .gradient-6 { --gradient: linear-gradient(135deg, #f97316, #06b6d4); }
-
-        /* Card update glow effect */
-        .card-glow {
-            transition: box-shadow 1.5s ease, transform 0.3s ease;
-        }
-
-        .card-glow.updated {
-            box-shadow: 0 0 60px rgba(6, 182, 212, 0.6), 0 0 100px rgba(236, 72, 153, 0.4);
-            transform: scale(1.02);
-        }
-    </style>
+    @media (max-width: 640px) {
+      .hero { padding: 36px 20px 32px; }
+      .section { padding: 28px 20px 8px; }
+      .progress-wrap { margin: 20px 20px 0; }
+      .footer { padding: 24px 20px; }
+      .section-count { display: none; }
+    }
+  </style>
 </head>
-<body class="bg-terminal-bg text-text-primary font-body leading-relaxed antialiased overflow-x-hidden">
-    <div class="background-gradient"></div>
+<body>
 
-    <div class="relative z-10 max-w-7xl mx-auto px-8 py-16" x-data="eventLoopApp()">
-        <!-- Header -->
-        <div class="text-center mb-16">
-            <h1 class="text-4xl md:text-5xl font-code font-semibold mb-4 gradient-text">⚡ JavaScript Event Loop</h1>
-            <p class="text-text-secondary text-lg max-w-2xl mx-auto">Understanding how JavaScript handles asynchronous operations through the event loop mechanism</p>
-        </div>
-
-        <!-- Event Loop Indicator -->
-        <div class="fixed top-12 right-12 bg-terminal-card border-2 border-active rounded-xl p-4 shadow-glow-active z-50 lg:block hidden">
-            <div class="flex items-center gap-4 font-code text-sm">
-                <div class="w-3 h-3 rounded-full bg-ready shadow-glow-ready animate-pulse-glow" x-show="isRunning"></div>
-                <span x-text="'Step ' + (currentStep + 1) + ' of ' + steps.length"></span>
-            </div>
-        </div>
-
-        <!-- Top Section: Step Description, Code, Console -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
-            <!-- Step Description -->
-            <div class="gradient-border gradient-1 card-glow rounded-2xl p-8" :class="{ 'updated': currentStep >= 0 }">
-                <h3 class="text-active text-base font-code uppercase tracking-wider mb-4">📖 Current Step</h3>
-                <div class="animate-fade-in" x-show="currentStep >= 0">
-                    <h4 class="text-active mb-2 text-sm font-semibold" x-text="steps[currentStep]?.title"></h4>
-                    <p class="text-text-secondary text-sm leading-relaxed" x-text="steps[currentStep]?.description"></p>
-                </div>
-            </div>
-
-            <!-- Code Block -->
-            <div class="gradient-border gradient-2 card-glow rounded-2xl p-8">
-                <h3 class="text-active text-base font-code uppercase tracking-wider mb-4">💻 Code</h3>
-                <div class="bg-terminal-bg border border-active/30 rounded-lg p-4 font-code text-xs leading-6 overflow-x-auto max-h-[350px] overflow-y-auto">
-                    <div class="code-line flex gap-4 py-1 transition-all" :class="{ 'active': currentStep >= 0 }">
-                        <span class="text-text-secondary select-none min-w-[2ch] text-right">1</span>
-                        <code><span class="identifier">console</span><span class="punctuator">.</span><span class="function">log</span><span class="punctuator">(</span><span class="string">'Start'</span><span class="punctuator">);</span></code>
-                    </div>
-                    <div class="code-line flex gap-4 py-1 transition-all" :class="{ 'active': currentStep >= 2 }">
-                        <span class="text-text-secondary select-none min-w-[2ch] text-right">2</span>
-                        <code></code>
-                    </div>
-                    <div class="code-line flex gap-4 py-1 transition-all" :class="{ 'active': currentStep >= 3 }">
-                        <span class="text-text-secondary select-none min-w-[2ch] text-right">3</span>
-                        <code><span class="identifier">setTimeout</span><span class="punctuator">(()</span> <span class="keyword">=></span> <span class="punctuator">{</span></code>
-                    </div>
-                    <div class="code-line flex gap-4 py-1 transition-all" :class="{ 'active': currentStep >= 10 }">
-                        <span class="text-text-secondary select-none min-w-[2ch] text-right">4</span>
-                        <code>  <span class="identifier">console</span><span class="punctuator">.</span><span class="function">log</span><span class="punctuator">(</span><span class="string">'Timeout'</span><span class="punctuator">);</span></code>
-                    </div>
-                    <div class="code-line flex gap-4 py-1 transition-all" :class="{ 'active': currentStep >= 3 }">
-                        <span class="text-text-secondary select-none min-w-[2ch] text-right">5</span>
-                        <code><span class="punctuator">},</span> <span class="number">0</span><span class="punctuator">);</span></code>
-                    </div>
-                    <div class="code-line flex gap-4 py-1 transition-all" :class="{ 'active': currentStep >= 4 }">
-                        <span class="text-text-secondary select-none min-w-[2ch] text-right">6</span>
-                        <code></code>
-                    </div>
-                    <div class="code-line flex gap-4 py-1 transition-all" :class="{ 'active': currentStep >= 5 }">
-                        <span class="text-text-secondary select-none min-w-[2ch] text-right">7</span>
-                        <code><span class="identifier">Promise</span><span class="punctuator">.</span><span class="function">resolve</span><span class="punctuator">()</span></code>
-                    </div>
-                    <div class="code-line flex gap-4 py-1 transition-all" :class="{ 'active': currentStep >= 5 }">
-                        <span class="text-text-secondary select-none min-w-[2ch] text-right">8</span>
-                        <code>  <span class="punctuator">.</span><span class="function">then</span><span class="punctuator">(()</span> <span class="keyword">=></span> <span class="identifier">console</span><span class="punctuator">.</span><span class="function">log</span><span class="punctuator">(</span><span class="string">'Promise 1'</span><span class="punctuator">));</span></code>
-                    </div>
-                    <div class="code-line flex gap-4 py-1 transition-all" :class="{ 'active': currentStep >= 6 }">
-                        <span class="text-text-secondary select-none min-w-[2ch] text-right">9</span>
-                        <code></code>
-                    </div>
-                    <div class="code-line flex gap-4 py-1 transition-all" :class="{ 'active': currentStep >= 7 }">
-                        <span class="text-text-secondary select-none min-w-[2ch] text-right">10</span>
-                        <code><span class="identifier">console</span><span class="punctuator">.</span><span class="function">log</span><span class="punctuator">(</span><span class="string">'End'</span><span class="punctuator">);</span></code>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Console Output -->
-            <div class="gradient-border gradient-3 card-glow rounded-2xl p-8" :class="{ 'updated': isCardUpdated('console') }">
-                <h3 class="text-active text-base font-code uppercase tracking-wider mb-4">🖥️ Console Output</h3>
-                <div class="bg-terminal-bg border border-active/30 rounded-lg p-4 font-code text-xs leading-relaxed max-h-[350px] overflow-y-auto min-h-[100px]">
-                    <template x-for="line in consoleOutput" :key="line.id">
-                        <div class="console-line py-1 text-text-primary animate-slide-in-left" x-text="line.text"></div>
-                    </template>
-                    <div class="text-text-secondary italic text-center p-8" x-show="consoleOutput.length === 0">
-                        No output yet...
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Controls -->
-        <div class="flex gap-4 justify-center mb-12 flex-wrap">
-            <button class="bg-terminal-card border-2 border-external text-external px-8 py-3 rounded-lg font-code text-sm font-semibold cursor-pointer transition-all duration-300 uppercase tracking-wider hover:bg-external hover:text-terminal-bg hover:shadow-glow-external hover:-translate-y-0.5 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-terminal-card disabled:hover:text-external disabled:hover:translate-y-0" @click="reset()" :disabled="currentStep === 0">
-                ↺ Reset
-            </button>
-            <button class="bg-terminal-card border-2 border-active text-active px-8 py-3 rounded-lg font-code text-sm font-semibold cursor-pointer transition-all duration-300 uppercase tracking-wider hover:bg-active hover:text-terminal-bg hover:shadow-glow-active hover:-translate-y-0.5 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-terminal-card disabled:hover:text-active disabled:hover:translate-y-0" @click="prevStep()" :disabled="currentStep === 0">
-                ← Previous
-            </button>
-            <button class="bg-terminal-card border-2 border-active text-active px-8 py-3 rounded-lg font-code text-sm font-semibold cursor-pointer transition-all duration-300 uppercase tracking-wider hover:bg-active hover:text-terminal-bg hover:shadow-glow-active hover:-translate-y-0.5 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-terminal-card disabled:hover:text-active disabled:hover:translate-y-0" @click="nextStep()" :disabled="currentStep >= steps.length - 1">
-                Next →
-            </button>
-            <button class="bg-terminal-card border-2 border-active text-active px-8 py-3 rounded-lg font-code text-sm font-semibold cursor-pointer transition-all duration-300 uppercase tracking-wider hover:bg-active hover:text-terminal-bg hover:shadow-glow-active hover:-translate-y-0.5 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-terminal-card disabled:hover:text-active disabled:hover:translate-y-0" @click="autoPlay()" :disabled="isAutoPlaying">
-                ▶ Auto Play
-            </button>
-        </div>
-
-        <!-- Visualization Container -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
-            <!-- Call Stack -->
-            <div class="gradient-border gradient-1 card-glow rounded-2xl p-8" :class="{ 'updated': isCardUpdated('callstack') }">
-                <h3 class="text-active text-base font-code uppercase tracking-wider mb-4">📚 Call Stack</h3>
-                <div class="flex flex-col-reverse gap-4 min-h-[300px] justify-start">
-                    <template x-for="item in callStack" :key="item.id">
-                        <div class="stack-item bg-terminal-bg border-2 border-active rounded-lg p-4 font-code text-sm text-active shadow-glow-active animate-slide-in-up relative">
-                            <div class="ml-6" x-text="item.name"></div>
-                        </div>
-                    </template>
-                    <div class="text-text-secondary italic text-center p-8 text-sm" x-show="callStack.length === 0">
-                        Empty
-                    </div>
-                </div>
-            </div>
-
-            <!-- Web APIs -->
-            <div class="gradient-border gradient-2 card-glow rounded-2xl p-8" :class="{ 'updated': isCardUpdated('webapis') }">
-                <h3 class="text-active text-base font-code uppercase tracking-wider mb-4">⚙️ Web APIs</h3>
-                <div class="flex flex-col gap-4 min-h-[300px]">
-                    <template x-for="item in webApis" :key="item.id">
-                        <div class="bg-terminal-bg border-2 border-external rounded-lg p-4 font-code text-sm text-external shadow-glow-external animate-slide-in-right flex justify-between items-center">
-                            <span x-text="item.name"></span>
-                            <span class="text-delayed font-semibold" x-text="item.timer + 'ms'"></span>
-                        </div>
-                    </template>
-                    <div class="text-text-secondary italic text-center p-8 text-sm" x-show="webApis.length === 0">
-                        No pending Web API calls
-                    </div>
-                </div>
-            </div>
-
-            <!-- Event Loop Mechanism -->
-            <div class="gradient-border gradient-3 card-glow rounded-2xl p-8">
-                <h3 class="text-active text-base font-code uppercase tracking-wider mb-4">🔄 Event Loop</h3>
-                <div class="flex flex-col gap-4 min-h-[300px] justify-start">
-                    <div class="text-text-secondary italic text-center p-4 leading-relaxed">
-                        <p class="mb-2">The event loop continuously checks:</p>
-                        <p class="text-priority">1. Is call stack empty?</p>
-                        <p class="text-priority">2. Process microtasks first</p>
-                        <p class="text-ready">3. Then callbacks</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Microtask Queue -->
-            <div class="gradient-border gradient-4 card-glow rounded-2xl p-8" :class="{ 'updated': isCardUpdated('microtask') }">
-                <h3 class="text-active text-base font-code uppercase tracking-wider mb-4">⚡ Microtask Queue</h3>
-                <div class="flex flex-row gap-4 min-h-[150px] items-start flex-wrap content-start">
-                    <template x-for="item in microtaskQueue" :key="item.id">
-                        <div class="bg-terminal-bg border-2 border-priority rounded-lg px-4 py-2 font-code text-xs text-priority shadow-glow-priority animate-slide-in-left whitespace-nowrap" x-text="item.name"></div>
-                    </template>
-                    <div class="text-text-secondary italic text-center p-8 text-sm w-full" x-show="microtaskQueue.length === 0">
-                        Empty
-                    </div>
-                </div>
-            </div>
-
-            <!-- Callback Queue -->
-            <div class="gradient-border gradient-5 card-glow rounded-2xl p-8" :class="{ 'updated': isCardUpdated('callback') }">
-                <h3 class="text-active text-base font-code uppercase tracking-wider mb-4">📋 Callback Queue</h3>
-                <div class="flex flex-row gap-4 min-h-[150px] items-start flex-wrap content-start">
-                    <template x-for="item in callbackQueue" :key="item.id">
-                        <div class="bg-terminal-bg border-2 border-ready rounded-lg px-4 py-2 font-code text-xs text-ready shadow-glow-ready animate-slide-in-left whitespace-nowrap" x-text="item.name"></div>
-                    </template>
-                    <div class="text-text-secondary italic text-center p-8 text-sm w-full" x-show="callbackQueue.length === 0">
-                        Empty
-                    </div>
-                </div>
-            </div>
-
-            <!-- Execution Order Summary -->
-            <div class="gradient-border gradient-6 card-glow rounded-2xl p-8">
-                <h3 class="text-active text-base font-code uppercase tracking-wider mb-4">📊 Execution Order</h3>
-                <div class="flex flex-col gap-4 min-h-[150px] justify-start">
-                    <div class="text-text-secondary italic p-4 leading-relaxed text-left">
-                        <p class="text-active mb-2">Priority:</p>
-                        <p class="text-external">1️⃣ Synchronous code</p>
-                        <p class="text-priority">2️⃣ Microtasks (Promises)</p>
-                        <p class="text-ready">3️⃣ Macrotasks (setTimeout)</p>
-                    </div>
-                </div>
-            </div>
-        </div>
+  <!-- Navbar -->
+  <nav class="nav">
+    <div class="nav-brand">⚡ JavaScript Visualized</div>
+    <span class="nav-space"></span>
+    <div class="nav-stat"><b id="stat-live">2</b> of <b id="stat-total">17</b> topics live</div>
+    <div class="nav-icon-btn" id="theme-btn" title="Change theme" onclick="toggleThemePanel()">🎨
+      <div class="theme-panel" id="theme-panel">
+        <div class="theme-section-label">Dark Themes</div>
+        <div class="theme-grid" id="dark-themes"></div>
+        <div class="theme-section-label">Light Themes</div>
+        <div class="theme-grid" id="light-themes"></div>
+      </div>
     </div>
+  </nav>
 
-    <script>
-        function eventLoopApp() {
-            return {
-                currentStep: 0,
-                isRunning: true,
-                isAutoPlaying: false,
-                callStack: [],
-                webApis: [],
-                microtaskQueue: [],
-                callbackQueue: [],
-                consoleOutput: [],
-                itemId: 0,
-                consoleId: 0,
-                updatedCards: new Set(),
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-inner">
+      <div class="hero-eyebrow">Interactive Learning Platform</div>
+      <h1 class="hero-title">Learn JavaScript<br><span>by seeing it run</span></h1>
+      <p class="hero-sub">Step through concepts with live memory state, execution flow, and console output. No guessing — see exactly what JavaScript does and why.</p>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-num" id="hero-total">17</div>
+          <div class="hero-stat-label">Topics</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num" id="hero-live">2</div>
+          <div class="hero-stat-label">Interactive</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">2</div>
+          <div class="hero-stat-label">Categories</div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-                steps: [
-                    {
-                        title: 'Step 1: Script Execution Begins',
-                        description: 'The JavaScript engine starts executing the script. The global execution context is pushed onto the call stack.',
-                        execute() {
-                            this.callStack.push({ id: this.itemId++, name: 'main()' });
-                        }
-                    },
-                    {
-                        title: 'Step 2: First console.log',
-                        description: 'console.log("Start") is executed synchronously. This prints "Start" to the console.',
-                        execute() {
-                            this.consoleOutput.push({ id: this.consoleId++, text: 'Start' });
-                        }
-                    },
-                    {
-                        title: 'Step 3: Line break',
-                        description: 'Moving to the next line of code.',
-                        execute() {
-                            // No operation
-                        }
-                    },
-                    {
-                        title: 'Step 4: setTimeout is called',
-                        description: 'setTimeout is a Web API. The callback is registered with the browser timer API, not executed immediately. Even with 0ms delay, it goes to the Web APIs.',
-                        execute() {
-                            this.webApis.push({ id: this.itemId++, name: 'setTimeout callback', timer: 0 });
-                        }
-                    },
-                    {
-                        title: 'Step 5: Line break',
-                        description: 'Moving to the next line of code.',
-                        execute() {
-                            // No operation
-                        }
-                    },
-                    {
-                        title: 'Step 6: Promise.resolve() is called',
-                        description: 'Promise.resolve() creates a resolved promise. The .then() callback is immediately added to the Microtask Queue.',
-                        execute() {
-                            this.microtaskQueue.push({ id: this.itemId++, name: 'Promise 1' });
-                        }
-                    },
-                    {
-                        title: 'Step 7: Line break',
-                        description: 'Moving to the next line of code.',
-                        execute() {
-                            // No operation
-                        }
-                    },
-                    {
-                        title: 'Step 8: Second console.log',
-                        description: 'console.log("End") is executed synchronously. This prints "End" to the console.',
-                        execute() {
-                            this.consoleOutput.push({ id: this.consoleId++, text: 'End' });
-                        }
-                    },
-                    {
-                        title: 'Step 9: Main script completes',
-                        description: 'The main script execution is complete. The call stack is now empty. The event loop can now check the queues.',
-                        execute() {
-                            this.callStack = [];
-                        }
-                    },
-                    {
-                        title: 'Step 10: Event Loop checks Microtask Queue',
-                        description: 'Before checking the Callback Queue, the event loop ALWAYS processes ALL microtasks first. Promise callbacks have priority!',
-                        execute() {
-                            const microtask = this.microtaskQueue.shift();
-                            if (microtask) {
-                                this.callStack.push({ id: this.itemId++, name: microtask.name });
-                            }
-                        }
-                    },
-                    {
-                        title: 'Step 11: Execute Promise callback',
-                        description: 'The Promise callback executes, printing "Promise 1". The microtask queue is now empty.',
-                        execute() {
-                            this.consoleOutput.push({ id: this.consoleId++, text: 'Promise 1' });
-                            this.callStack = [];
-                        }
-                    },
-                    {
-                        title: 'Step 12: setTimeout timer completes',
-                        description: 'The setTimeout timer (even at 0ms) has completed. Its callback moves from Web APIs to the Callback Queue.',
-                        execute() {
-                            this.webApis = [];
-                            this.callbackQueue.push({ id: this.itemId++, name: 'setTimeout callback' });
-                        }
-                    },
-                    {
-                        title: 'Step 13: Event Loop checks Callback Queue',
-                        description: 'With the microtask queue empty and call stack empty, the event loop moves the callback from the Callback Queue to the Call Stack.',
-                        execute() {
-                            const callback = this.callbackQueue.shift();
-                            if (callback) {
-                                this.callStack.push({ id: this.itemId++, name: callback.name });
-                            }
-                        }
-                    },
-                    {
-                        title: 'Step 14: Execute setTimeout callback',
-                        description: 'The setTimeout callback executes, printing "Timeout". All code has now been executed!',
-                        execute() {
-                            this.consoleOutput.push({ id: this.consoleId++, text: 'Timeout' });
-                            this.callStack = [];
-                        }
-                    },
-                    {
-                        title: 'Final Output Order',
-                        description: 'Console output: "Start" → "End" → "Promise 1" → "Timeout". Microtasks (Promises) always run before macrotasks (setTimeout)!',
-                        execute() {
-                            // Final state
-                        }
-                    }
-                ],
+  <!-- Progress -->
+  <div class="progress-wrap">
+    <span class="progress-label"><b id="prog-live">2</b> of <b id="prog-total">17</b> topics have interactive visualizers</span>
+    <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:12%"></div></div>
+    <span class="progress-pct" id="prog-pct">12%</span>
+  </div>
 
-                init() {
-                    this.executeStep();
-                },
+  <!-- Topic sections (rendered by JS) -->
+  <div id="content"></div>
 
-                executeStep() {
-                    if (this.steps[this.currentStep] && this.steps[this.currentStep].execute) {
-                        this.steps[this.currentStep].execute.call(this);
-                    }
-                },
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-brand">⚡ JavaScript Visualized</div>
+    <div class="footer-note">Pure HTML · CSS Custom Properties · No frameworks</div>
+  </footer>
 
-                async nextStep() {
-                    if (this.currentStep < this.steps.length - 1) {
-                        // Clear updated cards from previous step
-                        this.updatedCards.clear();
+  <script>
+    // ── Topic data ────────────────────────────────────────────────────────────
+    const SECTIONS = [
+      {
+        badge: '01 Fundamentals',
+        title: 'JavaScript Fundamentals',
+        desc: 'Core concepts every JavaScript developer must deeply understand',
+        id: 'fundamentals',
+        topics: [
+          { icon:'📦', title:'Variables & Data Types',    desc:'var, let, const — scoping rules and the JavaScript type system',                   path:null,                                                         difficulty:'beginner'     },
+          { icon:'⚡', title:'Operators & Expressions',   desc:'Arithmetic, comparison, logical and bitwise operators evaluated step by step',      path:null,                                                         difficulty:'beginner'     },
+          { icon:'🔭', title:'Scope',                     desc:'Lexical scope, block scope, the scope chain and variable lookup',                    path:null,                                                         difficulty:'beginner'     },
+          { icon:'⬆️', title:'Hoisting',                  desc:'How JavaScript moves declarations to the top before any code runs',                  path:'01-javascript-fundamentals/hoisting/index.html',             difficulty:'intermediate' },
+          { icon:'🔒', title:'Closures',                  desc:'Functions that remember and access their outer lexical environment',                  path:null,                                                         difficulty:'intermediate' },
+          { icon:'👆', title:'This Keyword',              desc:'Dynamic context binding — how this is determined at call time',                       path:null,                                                         difficulty:'intermediate' },
+          { icon:'📞', title:'Callbacks',                 desc:'Passing functions as arguments for deferred and async execution',                     path:null,                                                         difficulty:'beginner'     },
+          { icon:'➡️', title:'Arrow Functions',           desc:'Concise syntax, implicit returns, and lexical this binding',                         path:null,                                                         difficulty:'beginner'     },
+          { icon:'🔄', title:'Higher-Order Functions',    desc:'map, filter, reduce and composing functions that operate on functions',               path:null,                                                         difficulty:'intermediate' },
+          { icon:'🧬', title:'Prototypes',                desc:'The prototype chain, Object.create, and JavaScript\'s inheritance model',             path:null,                                                         difficulty:'intermediate' },
+          { icon:'🤝', title:'Promises',                  desc:'Async/await, the Promise state machine, and chaining async operations',               path:null,                                                         difficulty:'intermediate' },
+          { icon:'🖥️', title:'Execution Context',        desc:'Call stack, global context, function contexts, and lexical environments',             path:null,                                                         difficulty:'advanced'     },
+          { icon:'🔁', title:'Event Loop',                desc:'Microtask queue, callback queue, and how JavaScript handles async at runtime',        path:'01-javascript-fundamentals/event-loop/index.html',           difficulty:'advanced'     },
+        ],
+      },
+      {
+        badge: '02 Advanced',
+        title: 'Modern JavaScript',
+        desc: 'ES6+ features and advanced language patterns',
+        id: 'advanced',
+        topics: [
+          { icon:'📐', title:'Destructuring',             desc:'Array and object destructuring, defaults, renaming and nested patterns',              path:null, difficulty:'intermediate' },
+          { icon:'⏭️', title:'Iterators & Generators',   desc:'The iteration protocol, custom iterators, and generator functions',                    path:null, difficulty:'advanced'     },
+          { icon:'📂', title:'ES6 Modules',               desc:'import/export syntax, module scope, named vs default exports and bundling',            path:null, difficulty:'intermediate' },
+          { icon:'🔑', title:'Symbols',                   desc:'Unique primitive values, the Symbol registry, and well-known symbols',                 path:null, difficulty:'advanced'     },
+        ],
+      },
+    ];
 
-                        // Track which cards have data before step
-                        const prevCallStack = this.callStack.length;
-                        const prevWebApis = this.webApis.length;
-                        const prevMicrotask = this.microtaskQueue.length;
-                        const prevCallback = this.callbackQueue.length;
-                        const prevConsole = this.consoleOutput.length;
+    const diffColor = { beginner:'var(--ok)', intermediate:'var(--warn)', advanced:'var(--err)' };
 
-                        this.currentStep++;
-                        this.executeStep();
+    // ── Compute stats ─────────────────────────────────────────────────────────
+    const allTopics  = SECTIONS.flatMap(s => s.topics);
+    const liveTopics = allTopics.filter(t => t.path);
+    const livePct    = Math.round(liveTopics.length / allTopics.length * 100);
 
-                        // Mark cards that changed
-                        if (this.callStack.length !== prevCallStack) this.updatedCards.add('callstack');
-                        if (this.webApis.length !== prevWebApis) this.updatedCards.add('webapis');
-                        if (this.microtaskQueue.length !== prevMicrotask) this.updatedCards.add('microtask');
-                        if (this.callbackQueue.length !== prevCallback) this.updatedCards.add('callback');
-                        if (this.consoleOutput.length !== prevConsole) this.updatedCards.add('console');
+    ['stat-live','hero-live','prog-live'].forEach(id => document.getElementById(id).textContent = liveTopics.length);
+    ['stat-total','hero-total','prog-total'].forEach(id => document.getElementById(id).textContent = allTopics.length);
+    document.getElementById('prog-fill').style.width = livePct + '%';
+    document.getElementById('prog-pct').textContent  = livePct + '%';
 
-                        await this.delay(300);
-                    }
-                },
+    // ── Render sections ───────────────────────────────────────────────────────
+    const content = document.getElementById('content');
 
-                isCardUpdated(cardName) {
-                    return this.updatedCards.has(cardName);
-                },
+    SECTIONS.forEach(section => {
+      const liveCount = section.topics.filter(t => t.path).length;
 
-                async prevStep() {
-                    if (this.currentStep > 0) {
-                        this.reset();
-                        for (let i = 0; i < this.currentStep; i++) {
-                            await this.delay(100);
-                            await this.nextStep();
-                        }
-                        this.currentStep--;
-                    }
-                },
+      const sec = document.createElement('div');
+      sec.className = 'section';
+      sec.innerHTML = `
+        <div class="section-header">
+          <span class="section-badge">${section.badge}</span>
+          <div>
+            <div class="section-title">${section.title}</div>
+            <div class="section-desc">${section.desc}</div>
+          </div>
+          <div class="section-count">${liveCount} / ${section.topics.length} interactive</div>
+        </div>
+        <div class="topic-grid" id="grid-${section.id}"></div>`;
+      content.appendChild(sec);
 
-                reset() {
-                    this.currentStep = 0;
-                    this.callStack = [];
-                    this.webApis = [];
-                    this.microtaskQueue = [];
-                    this.callbackQueue = [];
-                    this.consoleOutput = [];
-                    this.itemId = 0;
-                    this.consoleId = 0;
-                    this.isAutoPlaying = false;
-                    this.executeStep();
-                },
+      const grid = document.getElementById('grid-' + section.id);
+      section.topics.forEach(t => {
+        const el = document.createElement(t.path ? 'a' : 'div');
+        el.className = 'topic-card ' + (t.path ? 'live' : 'soon');
+        if (t.path) el.href = t.path;
 
-                async autoPlay() {
-                    this.isAutoPlaying = true;
-                    while (this.currentStep < this.steps.length - 1 && this.isAutoPlaying) {
-                        await this.delay(1500);
-                        await this.nextStep();
-                    }
-                    this.isAutoPlaying = false;
-                },
+        el.innerHTML = `
+          <div class="card-top">
+            <div class="card-icon">${t.icon}</div>
+            <span class="badge ${t.path ? 'badge-live' : 'badge-soon'}">${t.path ? '✓ Interactive' : 'Coming Soon'}</span>
+          </div>
+          <div class="card-title">${t.title}</div>
+          <div class="card-desc">${t.desc}</div>
+          <div class="card-footer">
+            <span class="badge badge-${t.difficulty}">${t.difficulty}</span>
+            ${t.path ? '<span class="card-action">Open visualizer →</span>' : ''}
+          </div>`;
+        grid.appendChild(el);
+      });
+    });
 
-                delay(ms) {
-                    return new Promise(resolve => setTimeout(resolve, ms));
-                }
-            };
-        }
-    </script>
+    // ── Theme picker ──────────────────────────────────────────────────────────
+    const THEMES = {
+      dark: {
+        neon:     { label:'Terminal Neon', s:['#0d1117','#06b6d4','#ec4899','#10b981'] },
+        obsidian: { label:'Obsidian',      s:['#09090b','#22d3ee','#f59e0b','#4ade80'] },
+        synth:    { label:'Synthwave',     s:['#0d0015','#e879f9','#fbbf24','#67e8f9'] },
+      },
+      light: {
+        slate:    { label:'Slate Cool',   s:['#f8fafc','#0284c7','#7c3aed','#059669'] },
+        github:   { label:'GitHub Light', s:['#ffffff','#0969da','#cf222e','#1a7f37'] },
+        paper:    { label:'Paper Warm',   s:['#fdfbf7','#0891b2','#be185d','#047857'] },
+        lavender: { label:'Lavender',     s:['#f5f3ff','#6d28d9','#db2777','#0891b2'] },
+      },
+    };
+    let currentTheme = 'neon';
+
+    function buildThemePicker() {
+      ['dark','light'].forEach(mode => {
+        const el = document.getElementById(mode + '-themes');
+        Object.entries(THEMES[mode]).forEach(([key, t]) => {
+          const d = document.createElement('div');
+          d.className = 'theme-opt' + (key === currentTheme ? ' active' : '');
+          d.dataset.theme = key;
+          d.innerHTML = `
+            <div class="theme-swatches">${t.s.map(c=>`<div class="tswatch" style="background:${c}"></div>`).join('')}</div>
+            <div class="theme-opt-name">${t.label}</div>`;
+          d.addEventListener('click', e => { e.stopPropagation(); setTheme(key); });
+          el.appendChild(d);
+        });
+      });
+    }
+    function setTheme(key) {
+      currentTheme = key;
+      document.documentElement.setAttribute('data-theme', key);
+      document.querySelectorAll('.theme-opt').forEach(o => o.classList.toggle('active', o.dataset.theme === key));
+    }
+    function toggleThemePanel() {
+      document.getElementById('theme-panel').classList.toggle('open');
+    }
+    document.addEventListener('click', e => {
+      if (!document.getElementById('theme-btn').contains(e.target))
+        document.getElementById('theme-panel').classList.remove('open');
+    });
+
+    buildThemePicker();
+  </script>
 </body>
 </html>
