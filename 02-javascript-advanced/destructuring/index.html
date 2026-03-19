@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="neon">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Destructuring | JavaScript Visualized</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ── Theme tokens ──────────────────────────────────────────────────────── */
+    [data-theme="neon"] {
+      --bg: #0d1117; --surface: #161b22; --card: #1c2128; --border: #30363d;
+      --text: #e6edf3; --muted: #8b949e; --subtle: #21262d;
+      --a1: #06b6d4; --a2: #ec4899; --a3: #a855f7;
+      --ok: #10b981; --warn: #f97316; --err: #ef4444;
+      --r: 8px; --code-bg: #0d1117; --btn-text: #000;
+      --sh: none;
+    }
+    [data-theme="obsidian"] {
+      --bg: #09090b; --surface: #111115; --card: #18181c; --border: #27272a;
+      --text: #fafafa; --muted: #71717a; --subtle: #1c1c1f;
+      --a1: #22d3ee; --a2: #f59e0b; --a3: #4ade80;
+      --ok: #22c55e; --warn: #f59e0b; --err: #f87171;
+      --r: 5px; --code-bg: #050507; --btn-text: #000;
+      --sh: none;
+    }
+    [data-theme="slate"] {
+      --bg: #f8fafc; --surface: #f1f5f9; --card: #e2e8f0; --border: #cbd5e1;
+      --text: #0f172a; --muted: #475569; --subtle: #e8edf4;
+      --a1: #0284c7; --a2: #7c3aed; --a3: #0891b2;
+      --ok: #059669; --warn: #d97706; --err: #dc2626;
+      --r: 6px; --code-bg: #f1f5f9; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="github"] {
+      --bg: #ffffff; --surface: #f6f8fa; --card: #f0f2f5; --border: #d0d7de;
+      --text: #1f2328; --muted: #656d76; --subtle: #eaeef2;
+      --a1: #0969da; --a2: #cf222e; --a3: #8250df;
+      --ok: #1a7f37; --warn: #9a6700; --err: #cf222e;
+      --r: 8px; --code-bg: #f6f8fa; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="paper"] {
+      --bg: #fdfbf7; --surface: #f5f0e8; --card: #ede8dd; --border: #d4c9b8;
+      --text: #2c2416; --muted: #7a6a54; --subtle: #ece7db;
+      --a1: #0891b2; --a2: #be185d; --a3: #7c3aed;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 10px; --code-bg: #f5f0e8; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.04);
+    }
+    [data-theme="lavender"] {
+      --bg: #f5f3ff; --surface: #ede9fe; --card: #ddd6fe; --border: #c4b5fd;
+      --text: #1e1b4b; --muted: #5b21b6; --subtle: #e8e4fc;
+      --a1: #6d28d9; --a2: #db2777; --a3: #0891b2;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 12px; --code-bg: #ede9fe; --btn-text: #fff;
+      --sh: 0 3px 10px rgba(109,40,217,0.12), 0 1px 4px rgba(109,40,217,0.06);
+    }
+    [data-theme="synth"] {
+      --bg: #0d0015; --surface: #180028; --card: #220040; --border: #400080;
+      --text: #f0e8ff; --muted: #8050b0; --subtle: #1e0035;
+      --a1: #e879f9; --a2: #fbbf24; --a3: #67e8f9;
+      --ok: #4ade80; --warn: #fbbf24; --err: #f87171;
+      --r: 4px; --code-bg: #0a000f; --btn-text: #000;
+      --sh: none;
+    }
+
+    /* ── Reset + Base ──────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      transition: background 0.25s, color 0.25s;
+      min-height: 100vh;
+    }
+    code, .mono {
+      font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ── Navbar ────────────────────────────────────────────────────────────── */
+    .nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--sh);
+    }
+    .nav-back { font-size: 12px; color: var(--muted); text-decoration: none; display: flex; align-items: center; gap: 4px; }
+    .nav-back:hover { color: var(--a1); }
+    .nav-sep  { color: var(--border); font-size: 16px; }
+    .nav-brand { font-size: 14px; font-weight: 700; color: var(--a1); letter-spacing: -0.01em; }
+    .nav-crumb { font-size: 12px; color: var(--muted); }
+    .nav-space { flex: 1; }
+    .nav-pill  {
+      font-size: 10px; font-weight: 600; padding: 3px 10px;
+      border-radius: 99px; border: 1px solid var(--a1); color: var(--a1); opacity: 0.7;
+    }
+    .nav-icon-btn {
+      width: 32px; height: 32px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--card);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 14px; transition: all 0.15s;
+      position: relative;
+    }
+    .nav-icon-btn:hover { border-color: var(--a1); color: var(--a1); }
+
+    /* Theme panel */
+    .theme-panel {
+      position: absolute; top: calc(100% + 8px); right: 0;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px;
+      width: 290px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 200;
+    }
+    .theme-panel.open { display: block; }
+    .theme-section-label {
+      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.12em; color: var(--muted); margin-bottom: 8px;
+    }
+    .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 12px; }
+    .theme-grid:last-child { margin-bottom: 0; }
+    .theme-opt {
+      padding: 7px 9px; border-radius: 6px; border: 2px solid transparent;
+      cursor: pointer; display: flex; align-items: center; gap: 7px;
+      transition: border-color 0.15s; overflow: hidden; min-width: 0;
+    }
+    .theme-opt:hover { border-color: rgba(128,128,200,0.3); }
+    .theme-opt.active { border-color: var(--a1); }
+    .theme-swatches { display: flex; gap: 2px; flex-shrink: 0; }
+    .tswatch { width: 11px; height: 11px; border-radius: 2px; }
+    .theme-opt-name { font-size: 10.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+    /* ── Page header ───────────────────────────────────────────────────────── */
+    .page-header {
+      padding: 28px 24px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-row { display: flex; align-items: flex-start; gap: 16px; }
+    .header-icon {
+      width: 52px; height: 52px; border-radius: var(--r);
+      background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; flex-shrink: 0; box-shadow: var(--sh);
+    }
+    .header-title { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+    .header-sub   { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .header-tags  { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+    .tag     { padding: 3px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); font-size: 10.5px; color: var(--muted); }
+    .tag-a1  { border-color: var(--a1); color: var(--a1); }
+    .tag-a2  { border-color: var(--a2); color: var(--a2); }
+    .tag-a3  { border-color: var(--a3); color: var(--a3); }
+
+    /* ── Phase banner ──────────────────────────────────────────────────────── */
+    .phase-banner {
+      margin: 0 24px;
+      margin-top: 20px;
+      padding: 10px 16px;
+      border-radius: var(--r);
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s;
+    }
+    .phase-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--a1); flex-shrink: 0;
+    }
+    .phase-banner.exec .phase-dot { background: var(--a2); }
+    .phase-banner.obj  .phase-dot { background: var(--a3); }
+    .phase-banner.rest .phase-dot { background: var(--ok); }
+    .phase-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--a1); }
+    .phase-banner.exec .phase-label { color: var(--a2); }
+    .phase-banner.obj  .phase-label { color: var(--a3); }
+    .phase-banner.rest .phase-label { color: var(--ok); }
+    .phase-desc { font-size: 12px; color: var(--muted); margin-left: 4px; }
+    .phase-step { margin-left: auto; font-size: 11px; color: var(--muted); font-family: 'Fira Code', monospace; }
+
+    /* ── Layout ────────────────────────────────────────────────────────────── */
+    .main { padding: 20px 24px 40px; display: flex; flex-direction: column; gap: 18px; }
+    .cols {
+      display: grid;
+      grid-template-columns: 5fr 4fr;
+      gap: 18px;
+    }
+    @media (max-width: 860px) {
+      .cols { grid-template-columns: 1fr; }
+    }
+
+    /* ── Panel ─────────────────────────────────────────────────────────────── */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+      box-shadow: var(--sh);
+      transition: box-shadow 0.3s;
+    }
+    /* Dark mode glows */
+    [data-theme="neon"]    .panel-code    { box-shadow: 0 0 22px rgba(6,182,212,0.18); }
+    [data-theme="neon"]    .panel-mem     { box-shadow: 0 0 22px rgba(236,72,153,0.18); }
+    [data-theme="neon"]    .panel-explain { box-shadow: 0 0 16px rgba(168,85,247,0.15); }
+    [data-theme="obsidian"].panel-code    { box-shadow: 0 0 18px rgba(34,211,238,0.15); }
+    [data-theme="obsidian"].panel-mem     { box-shadow: 0 0 18px rgba(245,158,11,0.15); }
+    [data-theme="synth"]   .panel-code    { box-shadow: 0 0 28px rgba(232,121,249,0.3); }
+    [data-theme="synth"]   .panel-mem     { box-shadow: 0 0 28px rgba(251,191,36,0.25); }
+
+    .panel-head {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .panel-dot   { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .panel-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; }
+    .panel-badge { margin-left: auto; font-size: 9.5px; padding: 2px 8px; border-radius: 99px; border: 1px solid currentColor; opacity: 0.65; }
+
+    /* ── Code panel ────────────────────────────────────────────────────────── */
+    .code-body {
+      padding: 12px 0;
+      font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 14px;
+      line-height: 1.9;
+      background: var(--code-bg);
+    }
+    .c-line { display: flex; align-items: baseline; padding: 0 14px; gap: 10px; transition: background 0.2s; }
+    .c-line.active {
+      background: color-mix(in srgb, var(--a1) 10%, transparent);
+      border-left: 2px solid var(--a1);
+      padding-left: 12px;
+    }
+    .c-line.active2 {
+      background: color-mix(in srgb, var(--a3) 8%, transparent);
+      border-left: 2px solid var(--a3);
+      padding-left: 12px;
+    }
+    .c-line.scan {
+      background: color-mix(in srgb, var(--a3) 6%, transparent);
+    }
+    .c-num { min-width: 20px; text-align: right; font-size: 13px; color: var(--border); user-select: none; flex-shrink: 0; transition: color 0.2s; }
+    .c-line.active  .c-num { color: var(--a1); }
+    .c-line.active2 .c-num { color: var(--a3); }
+    .c-code { flex: 1; color: var(--text); }
+
+    /* Syntax */
+    .kw  { color: var(--a2); }
+    .fn  { color: var(--a1); }
+    .str { color: var(--ok); }
+    .num { color: var(--warn); }
+    .cm  { color: var(--muted); font-style: italic; font-size: 12px; }
+    .c-sep { display: block; height: 6px; }
+
+    /* ── Pattern Matcher panel ─────────────────────────────────────────────── */
+    .pm-body { padding: 14px; min-height: 180px; }
+
+    /* SVG connector area */
+    .pm-connector {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      margin-bottom: 14px;
+      position: relative;
+      min-height: 120px;
+    }
+    .pm-side {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .pm-side-label {
+      font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--muted); margin-bottom: 4px;
+    }
+    .pm-svg-wrap {
+      width: 60px;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .pm-svg-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .pm-token {
+      padding: 5px 10px;
+      border-radius: calc(var(--r) - 2px);
+      font-family: 'Fira Code', monospace;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--muted);
+      transition: all 0.3s;
+      white-space: nowrap;
+      text-align: center;
+      position: relative;
+    }
+    .pm-token.pat {
+      border-color: var(--a1);
+      color: var(--a1);
+      background: color-mix(in srgb, var(--a1) 8%, transparent);
+    }
+    .pm-token.src {
+      border-color: var(--a2);
+      color: var(--a2);
+      background: color-mix(in srgb, var(--a2) 8%, transparent);
+    }
+    .pm-token.skip {
+      border-color: var(--border);
+      color: var(--muted);
+      opacity: 0.45;
+    }
+    .pm-token.rest-tok {
+      border-color: var(--ok);
+      color: var(--ok);
+      background: color-mix(in srgb, var(--ok) 8%, transparent);
+    }
+    .pm-token.default-tok {
+      border-color: var(--warn);
+      color: var(--warn);
+      background: color-mix(in srgb, var(--warn) 8%, transparent);
+    }
+
+    /* Result table */
+    .pm-result {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+    .pm-result-label {
+      font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--muted); margin-bottom: 8px;
+    }
+    .pm-table { width: 100%; border-collapse: collapse; font-family: 'Fira Code', monospace; }
+    .pm-table th { text-align: left; padding: 3px 8px; font-size: 9px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid var(--border); }
+    .pm-table td { padding: 6px 8px; font-size: 13px; border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent); }
+    .pm-table tr:last-child td { border-bottom: none; }
+    .pm-table tr.row-new td { animation: rowFadeIn 0.4s ease; }
+
+    .pv-name  { color: var(--a1); }
+    .pv-val   { color: var(--ok); }
+    .pv-dflt  { color: var(--warn); }
+    .pv-rest  { color: var(--ok); }
+    .pv-undef { color: var(--muted); font-style: italic; }
+
+    @keyframes rowFadeIn { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+    @keyframes fadeIn    { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes lineGrow  {
+      from { stroke-dashoffset: 100; opacity: 0; }
+      to   { stroke-dashoffset: 0;   opacity: 1; }
+    }
+
+    /* ── Explain panel ─────────────────────────────────────────────────────── */
+    .explain-body { padding: 20px 24px; display: flex; gap: 32px; align-items: flex-start; }
+    .explain-main { flex: 1; min-width: 0; }
+    .explain-aside { width: 320px; flex-shrink: 0; }
+    .ex-num   { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 6px; }
+    .ex-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 10px; line-height: 1.3; }
+    .ex-desc  { font-size: 14px; color: var(--muted); line-height: 1.75; }
+    .ex-desc code { font-family: 'Fira Code', monospace; color: var(--a1); font-size: 13px; }
+    .ex-desc strong { color: var(--text); font-weight: 600; }
+    .ex-tip {
+      margin-top: 0; padding: 14px 16px;
+      background: color-mix(in srgb, var(--a1) 7%, transparent);
+      border-left: 3px solid var(--a1); border-radius: 0 6px 6px 0;
+      font-size: 13.5px; color: var(--a1); line-height: 1.65;
+    }
+    .ex-tip code { font-family: 'Fira Code', monospace; font-size: 12.5px; }
+    .ex-tip.warn-tip { background: color-mix(in srgb, var(--warn) 7%, transparent); border-color: var(--warn); color: var(--warn); }
+    .ex-tip.ok-tip   { background: color-mix(in srgb, var(--ok)   7%, transparent); border-color: var(--ok);   color: var(--ok); }
+    @media (max-width: 860px) {
+      .explain-body { flex-direction: column; }
+      .explain-aside { width: 100%; }
+    }
+
+    /* ── Step controls ─────────────────────────────────────────────────────── */
+    .steps {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--r);
+      padding: 14px 20px; display: flex; align-items: center; justify-content: center;
+      gap: 14px; flex-wrap: wrap; box-shadow: var(--sh);
+    }
+    .s-btn {
+      padding: 9px 20px; border-radius: calc(var(--r) - 2px);
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit;
+      white-space: nowrap; transition: all 0.15s; user-select: none;
+    }
+    .s-btn:hover:not(:disabled) { border-color: var(--a1); color: var(--a1); }
+    .s-btn:disabled { opacity: 0.35; cursor: default; }
+    .s-btn-primary {
+      background: var(--a1); border-color: var(--a1); color: var(--btn-text);
+      font-weight: 600; min-width: 96px;
+    }
+    .s-btn-primary:hover:not(:disabled) { opacity: 0.88; border-color: var(--a1); color: var(--btn-text); }
+    .s-btn-primary.playing { background: var(--a2); border-color: var(--a2); }
+
+    .s-dots { display: flex; gap: 5px; align-items: center; }
+    .s-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); transition: all 0.2s; cursor: pointer; }
+    .s-dot:hover { background: var(--muted); }
+    .s-dot.on { background: var(--a1); width: 20px; border-radius: 4px; }
+    .s-dot.done { background: color-mix(in srgb, var(--a1) 40%, var(--border)); }
+    .s-counter { font-size: 14px; color: var(--muted); min-width: 160px; text-align: center; font-family: 'Fira Code', monospace; }
+    .s-counter b { color: var(--text); }
+
+    /* ── Console ───────────────────────────────────────────────────────────── */
+    .console {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: var(--r); overflow: hidden; box-shadow: var(--sh);
+    }
+    .con-head {
+      padding: 8px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
+      font-size: 10.5px; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .con-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--a1); }
+    .con-body { padding: 10px 14px; font-family: 'Fira Code', monospace; font-size: 14px; min-height: 44px; }
+    .con-line { display: flex; gap: 8px; padding: 2px 0; animation: fadeIn 0.25s ease; }
+    .con-prompt { color: var(--border); user-select: none; }
+    .co-warn { color: var(--warn); }
+    .co-ok   { color: var(--ok); }
+    .co-err  { color: var(--err); }
+    .co-info { color: var(--a1); }
+    .con-empty { color: var(--muted); font-style: italic; font-size: 13.5px; padding: 4px 0; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="nav">
+    <a class="nav-back" href="../../index.html">← Back</a>
+    <span class="nav-sep">/</span>
+    <span class="nav-brand">JS Visualized</span>
+    <span class="nav-sep">/</span>
+    <span class="nav-crumb">02 Advanced</span>
+    <span class="nav-sep">/</span>
+    <span class="nav-crumb">Destructuring</span>
+    <span class="nav-space"></span>
+    <span class="nav-pill">Interactive</span>
+    <div class="nav-icon-btn" id="theme-btn" title="Change theme" onclick="toggleThemePanel()">🎨
+      <div class="theme-panel" id="theme-panel">
+        <div class="theme-section-label">Dark Themes</div>
+        <div class="theme-grid" id="dark-themes"></div>
+        <div class="theme-section-label">Light Themes</div>
+        <div class="theme-grid" id="light-themes"></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page header -->
+  <div class="page-header">
+    <div class="header-row">
+      <div class="header-icon">📐</div>
+      <div>
+        <div class="header-title">Destructuring</div>
+        <div class="header-sub">Extracting values from arrays and objects into distinct variables</div>
+      </div>
+    </div>
+    <div class="header-tags">
+      <span class="tag tag-a1">Array</span>
+      <span class="tag tag-a2">Object</span>
+      <span class="tag tag-a3">Defaults</span>
+      <span class="tag">Rest</span>
+      <span class="tag">Swap</span>
+    </div>
+  </div>
+
+  <!-- Phase banner -->
+  <div class="phase-banner" id="phase-banner">
+    <div class="phase-dot"></div>
+    <span class="phase-label" id="phase-label">Array Destructuring</span>
+    <span class="phase-desc" id="phase-desc">— positional extraction from array literal</span>
+    <span class="phase-step" id="phase-step">Step 1 / 7</span>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Step controls (top) -->
+    <div class="steps">
+      <button class="s-btn" id="btn-prev" onclick="prevStep()">← Prev</button>
+      <div class="s-dots" id="s-dots"></div>
+      <div class="s-counter" id="s-counter"><b>Array</b> · 1 / 7</div>
+      <button class="s-btn" id="btn-next" onclick="nextStep()">Next →</button>
+      <button class="s-btn s-btn-primary" id="btn-play" onclick="togglePlay()">⏵ Auto-play</button>
+    </div>
+
+    <!-- 2-col panels -->
+    <div class="cols">
+
+      <!-- Code panel -->
+      <div class="panel panel-code" id="panel-code">
+        <div class="panel-head">
+          <div class="panel-dot" style="background:var(--a1)"></div>
+          <span class="panel-title" style="color:var(--a1)">Source Code</span>
+          <span class="panel-badge" id="code-phase-badge" style="color:var(--a1)">Step 1 — Array Basics</span>
+        </div>
+        <div class="code-body" id="code-body">
+          <!-- populated by JS -->
+        </div>
+      </div>
+
+      <!-- Pattern Matcher panel -->
+      <div class="panel panel-mem" id="panel-mem">
+        <div class="panel-head">
+          <div class="panel-dot" style="background:var(--a2)"></div>
+          <span class="panel-title" style="color:var(--a2)">Pattern Matcher</span>
+          <span class="panel-badge" id="pm-badge" style="color:var(--a2)">Binding Map</span>
+        </div>
+        <div class="pm-body" id="pm-body">
+          <!-- populated by JS -->
+        </div>
+      </div>
+
+    </div><!-- cols -->
+
+    <!-- What's Happening — full-width row -->
+    <div class="panel panel-explain">
+      <div class="panel-head">
+        <div class="panel-dot" style="background:var(--a3)"></div>
+        <span class="panel-title" style="color:var(--a3)">What's Happening</span>
+        <span class="panel-badge" id="ex-badge" style="color:var(--a3)">Step 1 of 7</span>
+      </div>
+      <div class="explain-body">
+        <div class="explain-main">
+          <div class="ex-num" id="ex-num">Step 1 of 7</div>
+          <div class="ex-title" id="ex-title">Array Destructuring Basics</div>
+          <div class="ex-desc" id="ex-desc">Loading...</div>
+        </div>
+        <div class="explain-aside">
+          <div class="ex-tip" id="ex-tip"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Console -->
+    <div class="console">
+      <div class="con-head"><div class="con-dot"></div>Console Output</div>
+      <div class="con-body" id="con-body">
+        <div class="con-empty">No output yet</div>
+      </div>
+    </div>
+
+  </div><!-- main -->
+
+  <script>
+    // ── Theme data ──────────────────────────────────────────────────────────
+    const THEMES = {
+      dark: {
+        neon:    { label:'Terminal Neon', fg:'#c9d1d9', bg:'#161b22', s:['#0d1117','#06b6d4','#ec4899','#10b981'] },
+        obsidian:{ label:'Obsidian',      fg:'#e4e4e7', bg:'#111115', s:['#09090b','#22d3ee','#f59e0b','#4ade80'] },
+        synth:   { label:'Synthwave',     fg:'#e8d5ff', bg:'#180028', s:['#0d0015','#e879f9','#fbbf24','#67e8f9'] },
+      },
+      light: {
+        slate:   { label:'Slate Cool',   fg:'#0f172a', bg:'#f1f5f9', s:['#f8fafc','#0284c7','#7c3aed','#059669'] },
+        github:  { label:'GitHub Light', fg:'#1f2328', bg:'#f6f8fa', s:['#ffffff','#0969da','#cf222e','#1a7f37'] },
+        paper:   { label:'Paper Warm',   fg:'#2c2416', bg:'#f5f0e8', s:['#fdfbf7','#0891b2','#be185d','#047857'] },
+        lavender:{ label:'Lavender',     fg:'#1e1b4b', bg:'#ede9fe', s:['#f5f3ff','#6d28d9','#db2777','#0891b2'] },
+      },
+    };
+
+    let currentTheme = 'neon';
+
+    function buildThemePicker() {
+      ['dark','light'].forEach(mode => {
+        const el = document.getElementById(mode + '-themes');
+        Object.entries(THEMES[mode]).forEach(([key, t]) => {
+          const d = document.createElement('div');
+          d.className = 'theme-opt' + (key === currentTheme ? ' active' : '');
+          d.dataset.theme = key;
+          d.style.background = t.bg;
+          d.innerHTML = `
+            <div class="theme-swatches">${t.s.map(c=>`<div class="tswatch" style="background:${c}"></div>`).join('')}</div>
+            <div class="theme-opt-name" style="color:${t.fg}">${t.label}</div>`;
+          d.addEventListener('click', e => { e.stopPropagation(); setTheme(key); });
+          el.appendChild(d);
+        });
+      });
+    }
+
+    function setTheme(key) {
+      currentTheme = key;
+      document.documentElement.setAttribute('data-theme', key);
+      document.querySelectorAll('.theme-opt').forEach(o => {
+        o.classList.toggle('active', o.dataset.theme === key);
+      });
+    }
+
+    function toggleThemePanel() {
+      document.getElementById('theme-panel').classList.toggle('open');
+    }
+    document.addEventListener('click', e => {
+      if (!document.getElementById('theme-btn').contains(e.target)) {
+        document.getElementById('theme-panel').classList.remove('open');
+      }
+    });
+
+    // ── Code snippets per step ──────────────────────────────────────────────
+    // Each step has its own set of code lines and highlighted line numbers.
+    // Lines: { num, html, active?, active2? }
+
+    const CODE_BLOCKS = [
+      // Step 1 — Array destructuring basics
+      {
+        badge: 'Step 1 — Array Basics',
+        lines: [
+          { num:1, html:`<span class="cm">// Array destructuring — positional extraction</span>` },
+          { num:2, html:`<span class="kw">const</span> arr = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>];`, active2: true },
+          { num:3, html:`<span class="kw">const</span> [a, b, c] = arr;`, active: true },
+          { num:4, html:`` },
+          { num:5, html:`<span class="fn">console</span>.log(a); <span class="cm">// 1</span>` },
+          { num:6, html:`<span class="fn">console</span>.log(b); <span class="cm">// 2</span>` },
+          { num:7, html:`<span class="fn">console</span>.log(c); <span class="cm">// 3</span>` },
+        ]
+      },
+      // Step 2 — Skipping elements
+      {
+        badge: 'Step 2 — Skipping Elements',
+        lines: [
+          { num:1, html:`<span class="cm">// Commas skip positions in the pattern</span>` },
+          { num:2, html:`<span class="kw">const</span> arr = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>];`, active2: true },
+          { num:3, html:`<span class="kw">const</span> [first, , third] = arr;`, active: true },
+          { num:4, html:`` },
+          { num:5, html:`<span class="fn">console</span>.log(first); <span class="cm">// 1</span>` },
+          { num:6, html:`<span class="fn">console</span>.log(third); <span class="cm">// 3</span>` },
+          { num:7, html:`<span class="cm">// position [1] (value 2) was skipped</span>` },
+        ]
+      },
+      // Step 3 — Default values
+      {
+        badge: 'Step 3 — Default Values',
+        lines: [
+          { num:1, html:`<span class="cm">// Defaults fire only when value is undefined</span>` },
+          { num:2, html:`<span class="kw">const</span> [x = <span class="num">0</span>, y = <span class="num">0</span>] = [<span class="num">10</span>];`, active: true },
+          { num:3, html:`` },
+          { num:4, html:`<span class="fn">console</span>.log(x); <span class="cm">// 10  — provided</span>` },
+          { num:5, html:`<span class="fn">console</span>.log(y); <span class="cm">// 0   — default used</span>` },
+          { num:6, html:`` },
+          { num:7, html:`<span class="cm">// null does NOT trigger default:</span>` },
+          { num:8, html:`<span class="kw">const</span> [z = <span class="num">9</span>] = [<span class="kw">null</span>]; <span class="cm">// z = null</span>` },
+        ]
+      },
+      // Step 4 — Object destructuring
+      {
+        badge: 'Step 4 — Object Destructuring',
+        lines: [
+          { num:1,  html:`<span class="cm">// Object destructuring — extract by key name</span>` },
+          { num:2,  html:`<span class="kw">const</span> user = {`, active2: true },
+          { num:3,  html:`  name: <span class="str">'Alice'</span>,` },
+          { num:4,  html:`  age:  <span class="num">30</span>` },
+          { num:5,  html:`};` },
+          { num:6,  html:`` },
+          { num:7,  html:`<span class="kw">const</span> { name, age } = user;`, active: true },
+          { num:8,  html:`` },
+          { num:9,  html:`<span class="fn">console</span>.log(name); <span class="cm">// 'Alice'</span>` },
+          { num:10, html:`<span class="fn">console</span>.log(age);  <span class="cm">// 30</span>` },
+        ]
+      },
+      // Step 5 — Renaming + defaults
+      {
+        badge: 'Step 5 — Rename + Default',
+        lines: [
+          { num:1, html:`<span class="cm">// Rename with : and add default with =</span>` },
+          { num:2, html:`<span class="kw">const</span> obj = {};` },
+          { num:3, html:`` },
+          { num:4, html:`<span class="kw">const</span> {`, active: true },
+          { num:5, html:`  name: fullName = <span class="str">'Anonymous'</span>` },
+          { num:6, html:`} = obj;`, active: true },
+          { num:7, html:`` },
+          { num:8, html:`<span class="fn">console</span>.log(fullName);` },
+          { num:9, html:`<span class="cm">// 'Anonymous'  — obj.name was undefined</span>` },
+        ]
+      },
+      // Step 6 — Rest element
+      {
+        badge: 'Step 6 — Rest Element',
+        lines: [
+          { num:1, html:`<span class="cm">// Rest collects all remaining items</span>` },
+          { num:2, html:`<span class="kw">const</span> nums = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>];`, active2: true },
+          { num:3, html:`<span class="kw">const</span> [head, ...tail] = nums;`, active: true },
+          { num:4, html:`` },
+          { num:5, html:`<span class="fn">console</span>.log(head); <span class="cm">// 1</span>` },
+          { num:6, html:`<span class="fn">console</span>.log(tail); <span class="cm">// [2, 3, 4]</span>` },
+          { num:7, html:`` },
+          { num:8, html:`<span class="cm">// ...rest must always be LAST</span>` },
+        ]
+      },
+      // Step 7 — Function params + swap trick
+      {
+        badge: 'Step 7 — Function Params & Swap',
+        lines: [
+          { num:1,  html:`<span class="cm">// Destructure directly in parameter list</span>` },
+          { num:2,  html:`<span class="kw">function</span> <span class="fn">greet</span>({`, active: true },
+          { num:3,  html:`  name,` },
+          { num:4,  html:`  greeting = <span class="str">'Hello'</span>` },
+          { num:5,  html:`}) {` },
+          { num:6,  html:`  <span class="fn">console</span>.log(<span class="str">\`\${greeting}, \${name}!\`</span>);` },
+          { num:7,  html:`}` },
+          { num:8,  html:`` },
+          { num:9,  html:`<span class="fn">greet</span>({ name: <span class="str">'Alice'</span> });` },
+          { num:10, html:`<span class="cm">// → "Hello, Alice!"</span>` },
+          { num:11, html:`` },
+          { num:12, html:`<span class="cm">// Swap trick — no temp variable needed</span>` },
+          { num:13, html:`<span class="kw">let</span> a = <span class="num">1</span>, b = <span class="num">2</span>;`, active2: true },
+          { num:14, html:`[a, b] = [b, a];`, active2: true },
+          { num:15, html:`<span class="fn">console</span>.log(a, b); <span class="cm">// 2 1</span>` },
+        ]
+      },
+    ];
+
+    // ── Step data ───────────────────────────────────────────────────────────
+    const STEPS = [
+      // ── Step 1 ──────────────────────────────────────────────────────────
+      {
+        phaseClass: '',
+        phaseLabel: 'Array Destructuring',
+        phaseDesc: '— positional extraction from array literal',
+        counterLabel: 'Array',
+
+        // Pattern Matcher data
+        pm: {
+          type: 'array',
+          patterns: ['a', 'b', 'c'],
+          sources:  ['1', '2', '3'],
+          connections: [[0,0],[1,1],[2,2]],
+          results: [
+            { name:'a', val:'1',  cls:'pv-val',  note:'' },
+            { name:'b', val:'2',  cls:'pv-val',  note:'' },
+            { name:'c', val:'3',  cls:'pv-val',  note:'' },
+          ]
+        },
+
+        console: [
+          { type:'info', text:'a → 1' },
+          { type:'info', text:'b → 2' },
+          { type:'info', text:'c → 3' },
+        ],
+
+        title: 'Array Destructuring Basics',
+        desc: '<code>const [a, b, c] = [1, 2, 3]</code> extracts values by <strong>position</strong>. The first variable in the pattern gets the first value, the second gets the second, and so on.<br><br>This is equivalent to writing <code>const a = arr[0]</code>, <code>const b = arr[1]</code>, etc., but far more concise.',
+        tip: '💡 Array destructuring uses square brackets <code>[ ]</code> on the left side of the assignment to match the array syntax on the right.',
+        tipClass: '',
+      },
+      // ── Step 2 ──────────────────────────────────────────────────────────
+      {
+        phaseClass: 'exec',
+        phaseLabel: 'Skipping Elements',
+        phaseDesc: '— empty comma slots skip positions',
+        counterLabel: 'Skip',
+
+        pm: {
+          type: 'array',
+          patterns: ['first', '', 'third'],
+          sources:  ['1', '2', '3'],
+          connections: [[0,0],[2,2]],
+          results: [
+            { name:'first', val:'1', cls:'pv-val',  note:'' },
+            { name:'—',     val:'2', cls:'pv-undef', note:'skipped' },
+            { name:'third', val:'3', cls:'pv-val',  note:'' },
+          ]
+        },
+
+        console: [
+          { type:'info', text:'first → 1' },
+          { type:'warn', text:'[1]   → 2  (skipped)' },
+          { type:'info', text:'third → 3' },
+        ],
+
+        title: 'Skipping Elements with Empty Slots',
+        desc: 'A <strong>consecutive comma</strong> <code>,,</code> leaves a slot empty in the pattern. The corresponding source value is simply ignored — no variable is created for it.<br><br><code>const [first, , third] = [1, 2, 3]</code> creates <code>first = 1</code> and <code>third = 3</code>. The value <code>2</code> at index 1 is silently skipped.',
+        tip: '💡 You can skip as many elements as you need: <code>const [a, , , d] = arr</code> skips positions 1 and 2.',
+        tipClass: '',
+      },
+      // ── Step 3 ──────────────────────────────────────────────────────────
+      {
+        phaseClass: '',
+        phaseLabel: 'Default Values',
+        phaseDesc: '— fallback when source is undefined',
+        counterLabel: 'Default',
+
+        pm: {
+          type: 'array',
+          patterns: ['x = 0', 'y = 0'],
+          sources:  ['10', 'undefined'],
+          connections: [[0,0]],
+          results: [
+            { name:'x', val:'10', cls:'pv-val',  note:'provided' },
+            { name:'y', val:'0',  cls:'pv-dflt', note:'default used' },
+          ]
+        },
+
+        console: [
+          { type:'info', text:'x → 10  (value provided)' },
+          { type:'warn', text:'y → 0   (default, was undefined)' },
+        ],
+
+        title: 'Default Values in Destructuring',
+        desc: 'Append <code>= defaultValue</code> to any pattern variable. The default fires <strong>only when the source value is <code>undefined</code></strong>.<br><br><code>const [x = 0, y = 0] = [10]</code> gives <code>x = 10</code> (provided) and <code>y = 0</code> (array had no second element, so <code>undefined</code> triggered the default).',
+        tip: '⚠️ <code>null</code> does <em>not</em> trigger a default — only <code>undefined</code> does. <code>const [z = 9] = [null]</code> gives <code>z = null</code>, not <code>9</code>.',
+        tipClass: 'warn-tip',
+      },
+      // ── Step 4 ──────────────────────────────────────────────────────────
+      {
+        phaseClass: 'obj',
+        phaseLabel: 'Object Destructuring',
+        phaseDesc: '— extract properties by key name',
+        counterLabel: 'Object',
+
+        pm: {
+          type: 'object',
+          patterns: ['name', 'age'],
+          sources:  ["'Alice'", '30'],
+          connections: [[0,0],[1,1]],
+          results: [
+            { name:'name', val:"'Alice'", cls:'pv-val', note:'' },
+            { name:'age',  val:'30',      cls:'pv-val', note:'' },
+          ]
+        },
+
+        console: [
+          { type:'info', text:"name → 'Alice'" },
+          { type:'info', text:'age  → 30' },
+        ],
+
+        title: 'Object Destructuring',
+        desc: '<code>const { name, age } = { name: \'Alice\', age: 30 }</code> extracts properties by <strong>matching key names</strong>. Unlike arrays, order does not matter — the engine looks up properties by name.<br><br>The variable name on the left must exactly match the property key in the object.',
+        tip: '💡 Object destructuring uses curly braces <code>{ }</code>. The variable names become the property keys to look up.',
+        tipClass: '',
+      },
+      // ── Step 5 ──────────────────────────────────────────────────────────
+      {
+        phaseClass: 'obj',
+        phaseLabel: 'Rename + Default',
+        phaseDesc: '— : renames, = provides fallback',
+        counterLabel: 'Rename',
+
+        pm: {
+          type: 'object',
+          patterns: ['name: fullName = "Anonymous"'],
+          sources:  ['undefined'],
+          connections: [],
+          results: [
+            { name:'fullName', val:'"Anonymous"', cls:'pv-dflt', note:'renamed + default' },
+          ]
+        },
+
+        console: [
+          { type:'warn', text:'obj.name was undefined' },
+          { type:'info', text:"fullName → 'Anonymous'  (default)" },
+        ],
+
+        title: 'Renaming & Defaults Combined',
+        desc: '<code>const { name: fullName = \'Anonymous\' } = {}</code> does two things at once:<br><br>1. <strong>Rename</strong>: <code>name:</code> says "look up the <code>name</code> key but store it as <code>fullName</code>".<br>2. <strong>Default</strong>: <code>= \'Anonymous\'</code> fires because <code>obj.name</code> was <code>undefined</code>.<br><br>The original key <code>name</code> is never created as a variable — only <code>fullName</code> exists.',
+        tip: '💡 Syntax: <code>{ key: newName = default }</code>. Read it as "get <code>key</code>, call it <code>newName</code>, fall back to <code>default</code>".',
+        tipClass: '',
+      },
+      // ── Step 6 ──────────────────────────────────────────────────────────
+      {
+        phaseClass: 'rest',
+        phaseLabel: 'Rest Element',
+        phaseDesc: '— collect remaining items into an array',
+        counterLabel: 'Rest',
+
+        pm: {
+          type: 'array',
+          patterns: ['head', '...tail'],
+          sources:  ['1', '2', '3', '4'],
+          connections: [[0,0]],
+          restIdx: 1,
+          restSrcStart: 1,
+          results: [
+            { name:'head', val:'1',       cls:'pv-val',  note:'' },
+            { name:'tail', val:'[2,3,4]', cls:'pv-rest', note:'rest → array' },
+          ]
+        },
+
+        console: [
+          { type:'info', text:'head → 1' },
+          { type:'ok',   text:'tail → [2, 3, 4]' },
+        ],
+
+        title: 'Rest Element — Collecting the Remainder',
+        desc: '<code>const [head, ...tail] = [1,2,3,4]</code> uses the <strong>rest pattern</strong> to gather all remaining elements into a new array.<br><br><code>head</code> gets the first value (<code>1</code>). <code>...tail</code> sweeps up everything else into <code>[2, 3, 4]</code>.<br><br>The rest element <strong>must always be last</strong> in the pattern — placing anything after it is a <code>SyntaxError</code>.',
+        tip: '⚠️ <code>[...rest, last]</code> is a SyntaxError. Rest must be the final element: <code>[first, ...rest]</code>.',
+        tipClass: 'warn-tip',
+      },
+      // ── Step 7 ──────────────────────────────────────────────────────────
+      {
+        phaseClass: 'exec',
+        phaseLabel: 'Function Params & Swap',
+        phaseDesc: '— destructure in the parameter list, plus the swap trick',
+        counterLabel: 'Practical',
+
+        pm: {
+          type: 'function',
+          patterns: ['name', 'greeting = "Hello"'],
+          sources:  ["'Alice'", 'undefined'],
+          connections: [[0,0]],
+          results: [
+            { name:'name',     val:"'Alice'",  cls:'pv-val',  note:'' },
+            { name:'greeting', val:'"Hello"',  cls:'pv-dflt', note:'default used' },
+            { name:'→',        val:'"Hello, Alice!"', cls:'pv-val', note:'output' },
+          ],
+          swap: { a: '1→2', b: '2→1' }
+        },
+
+        console: [
+          { type:'ok',  text:'"Hello, Alice!"' },
+          { type:'info', text:'swap: a=2, b=1  (no temp var needed)' },
+        ],
+
+        title: 'Function Parameters & The Swap Trick',
+        desc: '<strong>Param destructuring</strong>: <code>function greet({ name, greeting = \'Hello\' })</code> destructures the argument object right in the parameter list. The caller passes a single object — no need to remember argument positions.<br><br><strong>Swap trick</strong>: <code>[a, b] = [b, a]</code> swaps two variables atomically using a temporary array literal — no extra variable needed.',
+        tip: '💡 Param destructuring is idiomatic in modern JS and React. It makes function signatures self-documenting and supports easy defaults.',
+        tipClass: 'ok-tip',
+      },
+    ];
+
+    // ── State ───────────────────────────────────────────────────────────────
+    let currentStep = 0;
+    let playing = false;
+    let playTimer = null;
+
+    // ── Pattern Matcher Renderer ────────────────────────────────────────────
+    function renderPatternMatcher(pm) {
+      if (!pm) return '<div class="pm-body"><p style="color:var(--muted);font-size:13px;padding:8px 0;">No pattern data.</p></div>';
+
+      const isFunc = pm.type === 'function';
+      const typeLabel = isFunc ? 'Param Pattern' : pm.type === 'object' ? 'Object Pattern { }' : 'Array Pattern [ ]';
+      const srcLabel = isFunc ? 'Argument Object' : 'Source Value';
+
+      // Build pattern tokens HTML
+      const patTokens = pm.patterns.map((p, i) => {
+        const isRest = p.startsWith('...');
+        const cls = isRest ? 'pm-token rest-tok' : (p.includes('=') ? 'pm-token default-tok' : 'pm-token pat');
+        return `<div class="${cls}" data-pi="${i}">${p}</div>`;
+      }).join('');
+
+      // Build source tokens HTML
+      const srcTokens = pm.sources.map((s, i) => {
+        const isMissing = s === 'undefined';
+        const cls = isMissing ? 'pm-token skip' : 'pm-token src';
+        return `<div class="${cls}" data-si="${i}">${s}</div>`;
+      }).join('');
+
+      // Build result table rows
+      const resultRows = pm.results.map(r => `
+        <tr class="row-new">
+          <td class="pv-name">${r.name}</td>
+          <td class="${r.cls}">${r.val}</td>
+          <td style="font-size:11px;color:var(--muted)">${r.note}</td>
+        </tr>`).join('');
+
+      // Swap section
+      let swapHtml = '';
+      if (pm.swap) {
+        swapHtml = `
+          <div style="margin-top:10px;padding:8px 10px;border-radius:calc(var(--r) - 2px);border:1px solid var(--border);background:color-mix(in srgb,var(--a2) 6%,transparent);">
+            <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:6px;">Swap Trick: [a,b]=[b,a]</div>
+            <div style="display:flex;gap:10px;font-family:'Fira Code',monospace;font-size:13px;">
+              <div style="flex:1;text-align:center;padding:5px 8px;border-radius:4px;border:1px solid var(--a1);background:color-mix(in srgb,var(--a1) 8%,transparent);color:var(--a1)">a: ${pm.swap.a}</div>
+              <div style="flex:1;text-align:center;padding:5px 8px;border-radius:4px;border:1px solid var(--a2);background:color-mix(in srgb,var(--a2) 8%,transparent);color:var(--a2)">b: ${pm.swap.b}</div>
+            </div>
+          </div>`;
+      }
+
+      // SVG arrows — compute dynamically after DOM insert via a unique ID
+      const uid = 'pm_' + currentStep;
+
+      return `
+        <div class="pm-connector" id="${uid}">
+          <div class="pm-side">
+            <div class="pm-side-label">${typeLabel}</div>
+            ${pm.patterns.map((p,i) => {
+              const isRest = p.startsWith('...');
+              const hasDef = p.includes('=');
+              const cls = isRest ? 'pm-token rest-tok' : hasDef ? 'pm-token default-tok' : 'pm-token pat';
+              return `<div class="${cls}" id="${uid}_p${i}">${p}</div>`;
+            }).join('')}
+          </div>
+          <div class="pm-svg-wrap" id="${uid}_svg_wrap">
+            <svg id="${uid}_svg" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+          <div class="pm-side">
+            <div class="pm-side-label">${srcLabel}</div>
+            ${pm.sources.map((s,i) => {
+              const isMissing = s === 'undefined';
+              const cls = isMissing ? 'pm-token skip' : 'pm-token src';
+              return `<div class="${cls}" id="${uid}_s${i}">${s}</div>`;
+            }).join('')}
+          </div>
+        </div>
+        <div class="pm-result">
+          <div class="pm-result-label">Extracted Variables</div>
+          <table class="pm-table">
+            <thead><tr><th>Variable</th><th>Value</th><th>Note</th></tr></thead>
+            <tbody>${resultRows}</tbody>
+          </table>
+        </div>
+        ${swapHtml}`;
+    }
+
+    function drawConnectors(pm) {
+      if (!pm || !pm.connections || pm.connections.length === 0) return;
+      const uid = 'pm_' + currentStep;
+      const wrap = document.getElementById(uid);
+      const svgWrap = document.getElementById(uid + '_svg_wrap');
+      const svg = document.getElementById(uid + '_svg');
+      if (!wrap || !svg || !svgWrap) return;
+
+      // Wait one frame for layout
+      requestAnimationFrame(() => {
+        const wrapRect = svgWrap.getBoundingClientRect();
+        svg.setAttribute('viewBox', `0 0 60 ${wrapRect.height}`);
+        svg.innerHTML = '';
+
+        const connections = pm.connections || [];
+
+        // Draw rest bracket if present
+        if (pm.restIdx !== undefined && pm.restSrcStart !== undefined) {
+          const pEl = document.getElementById(`${uid}_p${pm.restIdx}`);
+          if (pEl) {
+            const pRect = pEl.getBoundingClientRect();
+            const pMidY = pRect.top + pRect.height / 2 - wrapRect.top;
+            // gather all source elements from restSrcStart onward
+            const srcEls = [];
+            for (let si = pm.restSrcStart; si < pm.sources.length; si++) {
+              const sEl = document.getElementById(`${uid}_s${si}`);
+              if (sEl) srcEls.push(sEl);
+            }
+            if (srcEls.length > 0) {
+              const firstRect = srcEls[0].getBoundingClientRect();
+              const lastRect  = srcEls[srcEls.length-1].getBoundingClientRect();
+              const topY    = firstRect.top + firstRect.height/2 - wrapRect.top;
+              const bottomY = lastRect.top  + lastRect.height/2  - wrapRect.top;
+              const midY    = (topY + bottomY) / 2;
+
+              // vertical bracket on right side
+              const bracket = document.createElementNS('http://www.w3.org/2000/svg','path');
+              bracket.setAttribute('d',`M 58 ${topY} L 55 ${topY} L 55 ${bottomY} L 58 ${bottomY}`);
+              bracket.setAttribute('stroke','var(--ok)');
+              bracket.setAttribute('stroke-width','1.5');
+              bracket.setAttribute('fill','none');
+              bracket.setAttribute('opacity','0.8');
+              svg.appendChild(bracket);
+
+              // line from pattern to midpoint
+              const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+              line.setAttribute('x1','2'); line.setAttribute('y1', String(pMidY));
+              line.setAttribute('x2','55'); line.setAttribute('y2', String(midY));
+              line.setAttribute('stroke','var(--ok)');
+              line.setAttribute('stroke-width','1.5');
+              line.setAttribute('stroke-dasharray','60');
+              line.setAttribute('stroke-dashoffset','60');
+              line.setAttribute('opacity','0.9');
+              svg.appendChild(line);
+              requestAnimationFrame(() => {
+                line.style.transition = 'stroke-dashoffset 0.5s ease 0.1s';
+                line.setAttribute('stroke-dashoffset','0');
+              });
+            }
+          }
+        }
+
+        connections.forEach(([pi, si], idx) => {
+          const pEl = document.getElementById(`${uid}_p${pi}`);
+          const sEl = document.getElementById(`${uid}_s${si}`);
+          if (!pEl || !sEl) return;
+
+          const pRect = pEl.getBoundingClientRect();
+          const sRect = sEl.getBoundingClientRect();
+
+          const y1 = pRect.top + pRect.height / 2 - wrapRect.top;
+          const y2 = sRect.top + sRect.height / 2 - wrapRect.top;
+
+          const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+          line.setAttribute('x1','2');  line.setAttribute('y1', String(y1));
+          line.setAttribute('x2','58'); line.setAttribute('y2', String(y2));
+          line.setAttribute('stroke','var(--a1)');
+          line.setAttribute('stroke-width','1.5');
+          line.setAttribute('stroke-dasharray','80');
+          line.setAttribute('stroke-dashoffset','80');
+          line.setAttribute('opacity','0.85');
+          svg.appendChild(line);
+
+          // Dot at source end
+          const dot = document.createElementNS('http://www.w3.org/2000/svg','circle');
+          dot.setAttribute('cx','58'); dot.setAttribute('cy', String(y2));
+          dot.setAttribute('r','3'); dot.setAttribute('fill','var(--a1)');
+          dot.setAttribute('opacity','0');
+          svg.appendChild(dot);
+
+          // Animate with stagger
+          const delay = idx * 120;
+          requestAnimationFrame(() => {
+            setTimeout(() => {
+              line.style.transition = 'stroke-dashoffset 0.4s ease';
+              line.setAttribute('stroke-dashoffset','0');
+              setTimeout(() => {
+                dot.style.transition = 'opacity 0.2s ease';
+                dot.setAttribute('opacity','1');
+              }, 350);
+            }, delay);
+          });
+        });
+      });
+    }
+
+    // ── Code block renderer ─────────────────────────────────────────────────
+    function renderCodeBlock(block) {
+      return block.lines.map(l => {
+        let cls = 'c-line';
+        if (l.active)  cls += ' active';
+        if (l.active2) cls += ' active2';
+        return `<div class="${cls}" data-line="${l.num}"><span class="c-num">${l.num}</span><span class="c-code">${l.html}</span></div>`;
+      }).join('');
+    }
+
+    // ── Main render ─────────────────────────────────────────────────────────
+    function render() {
+      const s = STEPS[currentStep];
+      const cb = CODE_BLOCKS[currentStep];
+      const total = STEPS.length;
+
+      // Phase banner
+      const banner = document.getElementById('phase-banner');
+      banner.className = 'phase-banner' + (s.phaseClass ? ' ' + s.phaseClass : '');
+      document.getElementById('phase-label').textContent = s.phaseLabel;
+      document.getElementById('phase-desc').textContent  = s.phaseDesc;
+      document.getElementById('phase-step').textContent  = `Step ${currentStep + 1} / ${total}`;
+
+      // Code panel
+      document.getElementById('code-phase-badge').textContent = cb.badge;
+      document.getElementById('code-body').innerHTML = renderCodeBlock(cb);
+
+      // Pattern Matcher panel
+      document.getElementById('pm-body').innerHTML = renderPatternMatcher(s.pm);
+      drawConnectors(s.pm);
+
+      // Explanation
+      document.getElementById('ex-num').textContent   = `Step ${currentStep + 1} of ${total}`;
+      document.getElementById('ex-badge').textContent = `Step ${currentStep + 1} of ${total} — ${s.title}`;
+      document.getElementById('ex-title').textContent = s.title;
+      document.getElementById('ex-desc').innerHTML    = s.desc;
+      const tip = document.getElementById('ex-tip');
+      tip.innerHTML = s.tip;
+      tip.className = 'ex-tip' + (s.tipClass ? ' ' + s.tipClass : '');
+
+      // Console
+      const conBody = document.getElementById('con-body');
+      if (s.console.length === 0) {
+        conBody.innerHTML = '<div class="con-empty">No output yet</div>';
+      } else {
+        conBody.innerHTML = s.console.map(c => `
+          <div class="con-line">
+            <span class="con-prompt">${c.type === 'err' ? '✕' : '›'}</span>
+            <span class="co-${c.type}">${c.text}</span>
+          </div>`).join('');
+      }
+
+      // Step dots
+      const dots = document.getElementById('s-dots');
+      dots.innerHTML = STEPS.map((_, i) => `
+        <div class="s-dot${i === currentStep ? ' on' : i < currentStep ? ' done' : ''}"
+             onclick="goToStep(${i})" title="Step ${i+1}"></div>`).join('');
+
+      // Counter
+      document.getElementById('s-counter').innerHTML =
+        `<b>${s.counterLabel}</b> · ${currentStep + 1} / ${total}`;
+
+      // Buttons
+      document.getElementById('btn-prev').disabled = currentStep === 0;
+      document.getElementById('btn-next').disabled = currentStep === total - 1;
+    }
+
+    // ── Navigation ──────────────────────────────────────────────────────────
+    function prevStep() { if (currentStep > 0) { currentStep--; render(); } }
+    function nextStep() {
+      if (currentStep < STEPS.length - 1) { currentStep++; render(); }
+      else if (playing) stopPlay();
+    }
+    function goToStep(i) { currentStep = i; render(); }
+
+    function togglePlay() { playing ? stopPlay() : startPlay(); }
+    function startPlay() {
+      playing = true;
+      document.getElementById('btn-play').textContent = '⏸ Pause';
+      document.getElementById('btn-play').classList.add('playing');
+      playTimer = setInterval(() => {
+        if (currentStep < STEPS.length - 1) { currentStep++; render(); }
+        else stopPlay();
+      }, 1800);
+    }
+    function stopPlay() {
+      playing = false;
+      clearInterval(playTimer);
+      document.getElementById('btn-play').textContent = '⏵ Auto-play';
+      document.getElementById('btn-play').classList.remove('playing');
+    }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextStep();
+      if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   prevStep();
+      if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+    });
+
+    // Init
+    buildThemePicker();
+    render();
+  </script>
+</body>
+</html>

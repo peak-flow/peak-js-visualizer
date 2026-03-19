@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="neon">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ES6 Modules | JavaScript Visualized</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ── Theme tokens ──────────────────────────────────────────────────────── */
+    [data-theme="neon"] {
+      --bg: #0d1117; --surface: #161b22; --card: #1c2128; --border: #30363d;
+      --text: #e6edf3; --muted: #8b949e; --subtle: #21262d;
+      --a1: #06b6d4; --a2: #ec4899; --a3: #a855f7;
+      --ok: #10b981; --warn: #f97316; --err: #ef4444;
+      --r: 8px; --code-bg: #0d1117; --btn-text: #000;
+      --sh: none;
+    }
+    [data-theme="obsidian"] {
+      --bg: #09090b; --surface: #111115; --card: #18181c; --border: #27272a;
+      --text: #fafafa; --muted: #71717a; --subtle: #1c1c1f;
+      --a1: #22d3ee; --a2: #f59e0b; --a3: #4ade80;
+      --ok: #22c55e; --warn: #f59e0b; --err: #f87171;
+      --r: 5px; --code-bg: #050507; --btn-text: #000;
+      --sh: none;
+    }
+    [data-theme="slate"] {
+      --bg: #f8fafc; --surface: #f1f5f9; --card: #e2e8f0; --border: #cbd5e1;
+      --text: #0f172a; --muted: #475569; --subtle: #e8edf4;
+      --a1: #0284c7; --a2: #7c3aed; --a3: #0891b2;
+      --ok: #059669; --warn: #d97706; --err: #dc2626;
+      --r: 6px; --code-bg: #f1f5f9; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="github"] {
+      --bg: #ffffff; --surface: #f6f8fa; --card: #f0f2f5; --border: #d0d7de;
+      --text: #1f2328; --muted: #656d76; --subtle: #eaeef2;
+      --a1: #0969da; --a2: #cf222e; --a3: #8250df;
+      --ok: #1a7f37; --warn: #9a6700; --err: #cf222e;
+      --r: 8px; --code-bg: #f6f8fa; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="paper"] {
+      --bg: #fdfbf7; --surface: #f5f0e8; --card: #ede8dd; --border: #d4c9b8;
+      --text: #2c2416; --muted: #7a6a54; --subtle: #ece7db;
+      --a1: #0891b2; --a2: #be185d; --a3: #7c3aed;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 10px; --code-bg: #f5f0e8; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.04);
+    }
+    [data-theme="lavender"] {
+      --bg: #f5f3ff; --surface: #ede9fe; --card: #ddd6fe; --border: #c4b5fd;
+      --text: #1e1b4b; --muted: #5b21b6; --subtle: #e8e4fc;
+      --a1: #6d28d9; --a2: #db2777; --a3: #0891b2;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 12px; --code-bg: #ede9fe; --btn-text: #fff;
+      --sh: 0 3px 10px rgba(109,40,217,0.12), 0 1px 4px rgba(109,40,217,0.06);
+    }
+    [data-theme="synth"] {
+      --bg: #0d0015; --surface: #180028; --card: #220040; --border: #400080;
+      --text: #f0e8ff; --muted: #8050b0; --subtle: #1e0035;
+      --a1: #e879f9; --a2: #fbbf24; --a3: #67e8f9;
+      --ok: #4ade80; --warn: #fbbf24; --err: #f87171;
+      --r: 4px; --code-bg: #0a000f; --btn-text: #000;
+      --sh: none;
+    }
+
+    /* ── Reset + Base ──────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      transition: background 0.25s, color 0.25s;
+      min-height: 100vh;
+    }
+    code, .mono {
+      font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ── Navbar ────────────────────────────────────────────────────────────── */
+    .nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--sh);
+    }
+    .nav-back { font-size: 12px; color: var(--muted); text-decoration: none; display: flex; align-items: center; gap: 4px; }
+    .nav-back:hover { color: var(--a1); }
+    .nav-sep  { color: var(--border); font-size: 16px; }
+    .nav-brand { font-size: 14px; font-weight: 700; color: var(--a1); letter-spacing: -0.01em; }
+    .nav-crumb { font-size: 12px; color: var(--muted); }
+    .nav-space { flex: 1; }
+    .nav-pill  {
+      font-size: 10px; font-weight: 600; padding: 3px 10px;
+      border-radius: 99px; border: 1px solid var(--a1); color: var(--a1); opacity: 0.7;
+    }
+    .nav-icon-btn {
+      width: 32px; height: 32px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--card);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 14px; transition: all 0.15s;
+      position: relative;
+    }
+    .nav-icon-btn:hover { border-color: var(--a1); color: var(--a1); }
+
+    /* Theme panel */
+    .theme-panel {
+      position: absolute; top: calc(100% + 8px); right: 0;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px;
+      width: 290px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 200;
+    }
+    .theme-panel.open { display: block; }
+    .theme-section-label {
+      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.12em; color: var(--muted); margin-bottom: 8px;
+    }
+    .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 12px; }
+    .theme-grid:last-child { margin-bottom: 0; }
+    .theme-opt {
+      padding: 7px 9px; border-radius: 6px; border: 2px solid transparent;
+      cursor: pointer; display: flex; align-items: center; gap: 7px;
+      transition: border-color 0.15s; overflow: hidden; min-width: 0;
+    }
+    .theme-opt:hover { border-color: rgba(128,128,200,0.3); }
+    .theme-opt.active { border-color: var(--a1); }
+    .theme-swatches { display: flex; gap: 2px; flex-shrink: 0; }
+    .tswatch { width: 11px; height: 11px; border-radius: 2px; }
+    .theme-opt-name { font-size: 10.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+    /* ── Page header ───────────────────────────────────────────────────────── */
+    .page-header {
+      padding: 28px 24px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-row { display: flex; align-items: flex-start; gap: 16px; }
+    .header-icon {
+      width: 52px; height: 52px; border-radius: var(--r);
+      background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; flex-shrink: 0; box-shadow: var(--sh);
+    }
+    .header-title { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+    .header-sub   { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .header-tags  { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+    .tag     { padding: 3px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); font-size: 10.5px; color: var(--muted); }
+    .tag-a1  { border-color: var(--a1); color: var(--a1); }
+    .tag-a2  { border-color: var(--a2); color: var(--a2); }
+    .tag-a3  { border-color: var(--a3); color: var(--a3); }
+
+    /* ── Phase banner ──────────────────────────────────────────────────────── */
+    .phase-banner {
+      margin: 0 24px;
+      margin-top: 20px;
+      padding: 10px 16px;
+      border-radius: var(--r);
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s;
+    }
+    .phase-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--a1); flex-shrink: 0;
+    }
+    .phase-banner.live .phase-dot { background: var(--a2); }
+    .phase-banner.dynamic .phase-dot { background: var(--ok); }
+    .phase-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--a1); }
+    .phase-banner.live .phase-label { color: var(--a2); }
+    .phase-banner.dynamic .phase-label { color: var(--ok); }
+    .phase-desc { font-size: 12px; color: var(--muted); margin-left: 4px; }
+    .phase-step { margin-left: auto; font-size: 11px; color: var(--muted); font-family: 'Fira Code', monospace; }
+
+    /* ── Layout ────────────────────────────────────────────────────────────── */
+    .main { padding: 20px 24px 40px; display: flex; flex-direction: column; gap: 18px; }
+    .cols {
+      display: grid;
+      grid-template-columns: 5fr 4fr;
+      gap: 18px;
+    }
+    @media (max-width: 860px) {
+      .cols { grid-template-columns: 1fr; }
+    }
+
+    /* ── Panel ─────────────────────────────────────────────────────────────── */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+      box-shadow: var(--sh);
+      transition: box-shadow 0.3s;
+    }
+    /* Dark mode glows */
+    [data-theme="neon"]    .panel-code    { box-shadow: 0 0 22px rgba(6,182,212,0.18); }
+    [data-theme="neon"]    .panel-graph   { box-shadow: 0 0 22px rgba(236,72,153,0.18); }
+    [data-theme="neon"]    .panel-explain { box-shadow: 0 0 16px rgba(168,85,247,0.15); }
+    [data-theme="obsidian"].panel-code    { box-shadow: 0 0 18px rgba(34,211,238,0.15); }
+    [data-theme="obsidian"].panel-graph   { box-shadow: 0 0 18px rgba(245,158,11,0.15); }
+    [data-theme="synth"]   .panel-code    { box-shadow: 0 0 28px rgba(232,121,249,0.3); }
+    [data-theme="synth"]   .panel-graph   { box-shadow: 0 0 28px rgba(251,191,36,0.25); }
+    /* Error state glow */
+    .panel.error-glow { box-shadow: 0 0 28px rgba(239,68,68,0.35) !important; }
+    /* Success glow */
+    .panel.success-glow { box-shadow: 0 0 28px rgba(16,185,129,0.3) !important; }
+
+    .panel-head {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .panel-dot   { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .panel-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; }
+    .panel-badge { margin-left: auto; font-size: 9.5px; padding: 2px 8px; border-radius: 99px; border: 1px solid currentColor; opacity: 0.65; }
+
+    /* ── Code panel ────────────────────────────────────────────────────────── */
+    .code-body {
+      padding: 12px 0;
+      font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 14px;
+      line-height: 1.8;
+      background: var(--code-bg);
+    }
+    .c-line { display: flex; align-items: baseline; padding: 0 14px; gap: 10px; transition: background 0.2s; }
+    .c-line.active {
+      background: color-mix(in srgb, var(--a1) 10%, transparent);
+      border-left: 2px solid var(--a1);
+      padding-left: 12px;
+    }
+    .c-line.scan {
+      background: color-mix(in srgb, var(--a3) 6%, transparent);
+    }
+    .c-line.export-line {
+      background: color-mix(in srgb, var(--ok) 8%, transparent);
+      border-left: 2px solid var(--ok);
+      padding-left: 12px;
+    }
+    .c-line.import-line {
+      background: color-mix(in srgb, var(--a2) 8%, transparent);
+      border-left: 2px solid var(--a2);
+      padding-left: 12px;
+    }
+    .c-line.dynamic-line {
+      background: color-mix(in srgb, var(--warn) 8%, transparent);
+      border-left: 2px solid var(--warn);
+      padding-left: 12px;
+    }
+    .c-num { min-width: 20px; text-align: right; font-size: 12px; color: var(--border); user-select: none; flex-shrink: 0; transition: color 0.2s; }
+    .c-line.active .c-num { color: var(--a1); }
+    .c-line.export-line .c-num { color: var(--ok); }
+    .c-line.import-line .c-num { color: var(--a2); }
+    .c-line.dynamic-line .c-num { color: var(--warn); }
+    .c-code { flex: 1; color: var(--text); }
+
+    /* Syntax */
+    .kw  { color: var(--a2); }
+    .fn  { color: var(--a1); }
+    .str { color: var(--ok); }
+    .cm  { color: var(--muted); font-style: italic; font-size: 12px; }
+    .num { color: var(--warn); }
+    .cls { color: var(--a3); }
+    .c-sep { display: block; height: 6px; }
+    .c-file-header {
+      display: block; padding: 4px 14px 2px;
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--muted);
+      border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+      margin-bottom: 4px;
+    }
+
+    /* ── Module Graph panel ─────────────────────────────────────────────────── */
+    .graph-body {
+      padding: 16px 14px;
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .graph-stage { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--a2); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+    .graph-stage-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--a2); flex-shrink: 0; }
+
+    /* File boxes */
+    .mg-files { display: flex; flex-direction: column; gap: 10px; }
+    .mg-file {
+      border-radius: calc(var(--r) - 2px);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      overflow: hidden;
+      transition: all 0.3s;
+      position: relative;
+    }
+    .mg-file.active-file {
+      border-color: var(--a1);
+      box-shadow: 0 0 12px color-mix(in srgb, var(--a1) 25%, transparent);
+    }
+    .mg-file.export-active {
+      border-color: var(--ok);
+      box-shadow: 0 0 12px color-mix(in srgb, var(--ok) 25%, transparent);
+    }
+    .mg-file.import-active {
+      border-color: var(--a2);
+      box-shadow: 0 0 12px color-mix(in srgb, var(--a2) 25%, transparent);
+    }
+    .mg-file.dynamic-active {
+      border-color: var(--warn);
+      box-shadow: 0 0 12px color-mix(in srgb, var(--warn) 25%, transparent);
+    }
+    .mg-file-head {
+      padding: 5px 10px;
+      background: var(--subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .mg-file-icon { font-size: 12px; }
+    .mg-file-name { font-family: 'Fira Code', monospace; font-size: 11px; font-weight: 600; color: var(--text); }
+    .mg-file-badge { margin-left: auto; font-size: 9px; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--border); color: var(--muted); }
+    .mg-file-badge.badge-export { border-color: var(--ok); color: var(--ok); }
+    .mg-file-badge.badge-import { border-color: var(--a2); color: var(--a2); }
+    .mg-file-badge.badge-entry  { border-color: var(--a1); color: var(--a1); }
+    .mg-file-badge.badge-dynamic { border-color: var(--warn); color: var(--warn); }
+    .mg-file-body { padding: 7px 10px; display: flex; flex-wrap: wrap; gap: 4px; min-height: 32px; }
+
+    /* Binding chips */
+    .mg-binding {
+      font-family: 'Fira Code', monospace; font-size: 10.5px;
+      padding: 2px 8px; border-radius: 4px;
+      border: 1px solid var(--border); color: var(--muted);
+      background: var(--card);
+      transition: all 0.25s;
+    }
+    .mg-binding.b-export { border-color: var(--ok); color: var(--ok); background: color-mix(in srgb, var(--ok) 8%, transparent); }
+    .mg-binding.b-import { border-color: var(--a2); color: var(--a2); background: color-mix(in srgb, var(--a2) 8%, transparent); }
+    .mg-binding.b-default { border-color: var(--a3); color: var(--a3); background: color-mix(in srgb, var(--a3) 8%, transparent); }
+    .mg-binding.b-private { border-color: var(--border); color: var(--muted); opacity: 0.6; }
+    .mg-binding.b-live { border-color: var(--warn); color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent); animation: pulse 1.4s infinite; }
+    .mg-binding.b-dynamic { border-color: var(--warn); color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent); }
+    @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.55; } }
+
+    /* Arrows between files */
+    .mg-arrow {
+      display: flex; align-items: center; gap: 8px; padding: 0 16px;
+      min-height: 28px; position: relative;
+    }
+    .mg-arrow-line {
+      flex: 1; height: 1px; position: relative;
+      background: var(--border);
+      transition: background 0.3s;
+    }
+    .mg-arrow-line::after {
+      content: '';
+      position: absolute; right: -1px; top: -4px;
+      width: 0; height: 0;
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+      border-left: 7px solid var(--border);
+      transition: border-left-color 0.3s;
+    }
+    .mg-arrow-line.arrow-export { background: var(--ok); }
+    .mg-arrow-line.arrow-export::after { border-left-color: var(--ok); }
+    .mg-arrow-line.arrow-import { background: var(--a2); }
+    .mg-arrow-line.arrow-import::after { border-left-color: var(--a2); }
+    .mg-arrow-line.arrow-dynamic { background: var(--warn); }
+    .mg-arrow-line.arrow-dynamic::after { border-left-color: var(--warn); }
+    .mg-arrow-label {
+      font-family: 'Fira Code', monospace; font-size: 9.5px;
+      color: var(--muted); white-space: nowrap;
+      padding: 1px 6px; border-radius: 3px; background: var(--card);
+    }
+    .mg-arrow-label.label-export { color: var(--ok); }
+    .mg-arrow-label.label-import { color: var(--a2); }
+    .mg-arrow-label.label-dynamic { color: var(--warn); }
+
+    /* Scope boundary box */
+    .mg-scope-label {
+      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--muted);
+      margin-top: 12px; margin-bottom: 4px;
+      padding-left: 2px;
+    }
+    .mg-scope-box {
+      border: 1px dashed var(--border);
+      border-radius: var(--r);
+      padding: 8px;
+      background: color-mix(in srgb, var(--subtle) 60%, transparent);
+    }
+    .mg-scope-box.scope-isolated {
+      border-color: var(--a3);
+      background: color-mix(in srgb, var(--a3) 5%, transparent);
+    }
+    .mg-scope-note {
+      font-size: 10.5px; color: var(--muted); line-height: 1.5;
+      font-family: 'Fira Code', monospace;
+    }
+
+    /* ── Explain panel ─────────────────────────────────────────────────────── */
+    .explain-body { padding: 20px 24px; display: flex; gap: 32px; align-items: flex-start; }
+    .explain-main { flex: 1; min-width: 0; }
+    .explain-aside { width: 320px; flex-shrink: 0; }
+    .ex-num   { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 6px; }
+    .ex-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 10px; line-height: 1.3; }
+    .ex-desc  { font-size: 14px; color: var(--muted); line-height: 1.75; }
+    .ex-desc code { font-family: 'Fira Code', monospace; color: var(--a1); font-size: 13px; }
+    .ex-desc strong { color: var(--text); font-weight: 600; }
+    .ex-tip {
+      margin-top: 0; padding: 14px 16px;
+      background: color-mix(in srgb, var(--a1) 7%, transparent);
+      border-left: 3px solid var(--a1); border-radius: 0 6px 6px 0;
+      font-size: 13.5px; color: var(--a1); line-height: 1.65;
+    }
+    .ex-tip code { font-family: 'Fira Code', monospace; font-size: 12.5px; }
+    .ex-tip.warn-tip { background: color-mix(in srgb, var(--err) 7%, transparent); border-color: var(--err); color: var(--err); }
+    .ex-tip.ok-tip   { background: color-mix(in srgb, var(--ok) 7%, transparent); border-color: var(--ok); color: var(--ok); }
+    .ex-tip.warn-yellow { background: color-mix(in srgb, var(--warn) 7%, transparent); border-color: var(--warn); color: var(--warn); }
+    @media (max-width: 860px) {
+      .explain-body { flex-direction: column; }
+      .explain-aside { width: 100%; }
+    }
+
+    /* ── Step controls ─────────────────────────────────────────────────────── */
+    .steps {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--r);
+      padding: 14px 20px; display: flex; align-items: center; justify-content: center;
+      gap: 14px; flex-wrap: wrap; box-shadow: var(--sh);
+    }
+    .s-btn {
+      padding: 9px 20px; border-radius: calc(var(--r) - 2px);
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit;
+      white-space: nowrap; transition: all 0.15s; user-select: none;
+    }
+    .s-btn:hover:not(:disabled) { border-color: var(--a1); color: var(--a1); }
+    .s-btn:disabled { opacity: 0.35; cursor: default; }
+    .s-btn-primary {
+      background: var(--a1); border-color: var(--a1); color: var(--btn-text);
+      font-weight: 600; min-width: 96px;
+    }
+    .s-btn-primary:hover:not(:disabled) { opacity: 0.88; border-color: var(--a1); color: var(--btn-text); }
+    .s-btn-primary.playing { background: var(--a2); border-color: var(--a2); }
+
+    .s-dots { display: flex; gap: 5px; align-items: center; }
+    .s-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); transition: all 0.2s; cursor: pointer; }
+    .s-dot:hover { background: var(--muted); }
+    .s-dot.on { background: var(--a1); width: 20px; border-radius: 4px; }
+    .s-dot.done { background: color-mix(in srgb, var(--a1) 40%, var(--border)); }
+    .s-counter { font-size: 14px; color: var(--muted); min-width: 160px; text-align: center; font-family: 'Fira Code', monospace; }
+    .s-counter b { color: var(--text); }
+
+    /* ── Console ───────────────────────────────────────────────────────────── */
+    .console {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: var(--r); overflow: hidden; box-shadow: var(--sh);
+    }
+    .con-head {
+      padding: 8px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
+      font-size: 10.5px; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .con-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--a1); }
+    .con-body { padding: 10px 14px; font-family: 'Fira Code', monospace; font-size: 14px; min-height: 44px; }
+    .con-line { display: flex; gap: 8px; padding: 2px 0; animation: fadeIn 0.25s ease; }
+    .con-prompt { color: var(--border); user-select: none; }
+    .co-warn { color: var(--warn); }
+    .co-ok   { color: var(--ok); }
+    .co-err  { color: var(--err); }
+    .co-info { color: var(--a1); }
+    .con-empty { color: var(--muted); font-style: italic; font-size: 13.5px; padding: 4px 0; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="nav">
+    <a class="nav-back" href="../../index.html">← Back</a>
+    <span class="nav-sep">/</span>
+    <span class="nav-brand">JS Visualized</span>
+    <span class="nav-sep">/</span>
+    <span class="nav-crumb">02 Advanced</span>
+    <span class="nav-sep">/</span>
+    <span class="nav-crumb">ES6 Modules</span>
+    <span class="nav-space"></span>
+    <span class="nav-pill">Interactive</span>
+    <div class="nav-icon-btn" id="theme-btn" title="Change theme" onclick="toggleThemePanel()">🎨
+      <div class="theme-panel" id="theme-panel">
+        <div class="theme-section-label">Dark Themes</div>
+        <div class="theme-grid" id="dark-themes"></div>
+        <div class="theme-section-label">Light Themes</div>
+        <div class="theme-grid" id="light-themes"></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page header -->
+  <div class="page-header">
+    <div class="header-row">
+      <div class="header-icon">📂</div>
+      <div>
+        <div class="header-title">ES6 Modules</div>
+        <div class="header-sub">import and export — organizing JavaScript into reusable, scoped files</div>
+      </div>
+    </div>
+    <div class="header-tags">
+      <span class="tag tag-a1">import</span>
+      <span class="tag tag-a2">export</span>
+      <span class="tag tag-a3">default</span>
+      <span class="tag">named</span>
+      <span class="tag">Module Scope</span>
+    </div>
+  </div>
+
+  <!-- Phase banner -->
+  <div class="phase-banner" id="phase-banner">
+    <div class="phase-dot"></div>
+    <span class="phase-label" id="phase-label">The Problem</span>
+    <span class="phase-desc" id="phase-desc">— global scope pollution before modules existed</span>
+    <span class="phase-step" id="phase-step">Step 1 / 7</span>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Step controls (top) -->
+    <div class="steps">
+      <button class="s-btn" id="btn-prev" onclick="prevStep()">← Prev</button>
+      <div class="s-dots" id="s-dots"></div>
+      <div class="s-counter" id="s-counter"><b>The Problem</b> · 1 / 7</div>
+      <button class="s-btn" id="btn-next" onclick="nextStep()">Next →</button>
+      <button class="s-btn s-btn-primary" id="btn-play" onclick="togglePlay()">⏵ Auto-play</button>
+    </div>
+
+    <!-- 2-col panels -->
+    <div class="cols">
+
+      <!-- Code panel -->
+      <div class="panel panel-code" id="panel-code">
+        <div class="panel-head">
+          <div class="panel-dot" style="background:var(--a1)"></div>
+          <span class="panel-title" style="color:var(--a1)">Source Code</span>
+          <span class="panel-badge" id="code-phase-badge" style="color:var(--a1)">Before Modules</span>
+        </div>
+        <div class="code-body" id="code-body">
+          <!-- populated by JS -->
+        </div>
+      </div>
+
+      <!-- Module Graph panel -->
+      <div class="panel panel-graph" id="panel-graph">
+        <div class="panel-head">
+          <div class="panel-dot" style="background:var(--a2)"></div>
+          <span class="panel-title" style="color:var(--a2)">Module Graph</span>
+          <span class="panel-badge" id="graph-badge" style="color:var(--a2)">File Relationships</span>
+        </div>
+        <div class="graph-body" id="graph-body">
+          <!-- populated by JS -->
+        </div>
+      </div>
+
+    </div><!-- cols -->
+
+    <!-- What's Happening — full-width row -->
+    <div class="panel panel-explain">
+      <div class="panel-head">
+        <div class="panel-dot" style="background:var(--a3)"></div>
+        <span class="panel-title" style="color:var(--a3)">What's Happening</span>
+        <span class="panel-badge" id="ex-badge" style="color:var(--a3)">Step 1 of 7</span>
+      </div>
+      <div class="explain-body">
+        <div class="explain-main">
+          <div class="ex-num" id="ex-num">Step 1 of 7</div>
+          <div class="ex-title" id="ex-title">Loading...</div>
+          <div class="ex-desc" id="ex-desc">Loading...</div>
+        </div>
+        <div class="explain-aside">
+          <div class="ex-tip" id="ex-tip"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Console -->
+    <div class="console">
+      <div class="con-head"><div class="con-dot"></div>Console Output</div>
+      <div class="con-body" id="con-body">
+        <div class="con-empty">No output yet</div>
+      </div>
+    </div>
+
+  </div><!-- main -->
+
+  <script>
+    // ── Theme data ──────────────────────────────────────────────────────────
+    const THEMES = {
+      dark: {
+        neon:    { label:'Terminal Neon', fg:'#c9d1d9', bg:'#161b22', s:['#0d1117','#06b6d4','#ec4899','#10b981'] },
+        obsidian:{ label:'Obsidian',      fg:'#e4e4e7', bg:'#111115', s:['#09090b','#22d3ee','#f59e0b','#4ade80'] },
+        synth:   { label:'Synthwave',     fg:'#e8d5ff', bg:'#180028', s:['#0d0015','#e879f9','#fbbf24','#67e8f9'] },
+      },
+      light: {
+        slate:   { label:'Slate Cool',   fg:'#0f172a', bg:'#f1f5f9', s:['#f8fafc','#0284c7','#7c3aed','#059669'] },
+        github:  { label:'GitHub Light', fg:'#1f2328', bg:'#f6f8fa', s:['#ffffff','#0969da','#cf222e','#1a7f37'] },
+        paper:   { label:'Paper Warm',   fg:'#2c2416', bg:'#f5f0e8', s:['#fdfbf7','#0891b2','#be185d','#047857'] },
+        lavender:{ label:'Lavender',     fg:'#1e1b4b', bg:'#ede9fe', s:['#f5f3ff','#6d28d9','#db2777','#0891b2'] },
+      },
+    };
+
+    let currentTheme = 'neon';
+
+    function buildThemePicker() {
+      ['dark','light'].forEach(mode => {
+        const el = document.getElementById(mode + '-themes');
+        Object.entries(THEMES[mode]).forEach(([key, t]) => {
+          const d = document.createElement('div');
+          d.className = 'theme-opt' + (key === currentTheme ? ' active' : '');
+          d.dataset.theme = key;
+          d.style.background = t.bg;
+          d.innerHTML = `
+            <div class="theme-swatches">${t.s.map(c=>`<div class="tswatch" style="background:${c}"></div>`).join('')}</div>
+            <div class="theme-opt-name" style="color:${t.fg}">${t.label}</div>`;
+          d.addEventListener('click', e => { e.stopPropagation(); setTheme(key); });
+          el.appendChild(d);
+        });
+      });
+    }
+
+    function setTheme(key) {
+      currentTheme = key;
+      document.documentElement.setAttribute('data-theme', key);
+      document.querySelectorAll('.theme-opt').forEach(o => {
+        o.classList.toggle('active', o.dataset.theme === key);
+      });
+    }
+
+    function toggleThemePanel() {
+      document.getElementById('theme-panel').classList.toggle('open');
+    }
+    document.addEventListener('click', e => {
+      if (!document.getElementById('theme-btn').contains(e.target)) {
+        document.getElementById('theme-panel').classList.remove('open');
+      }
+    });
+
+    // ── Code blocks per step ────────────────────────────────────────────────
+    // Each entry: array of { num, text, cls } or { sep:true } or { header:true, text }
+    const CODE_BLOCKS = [
+      // Step 1 — The Problem
+      [
+        { header: true, text: '&lt;!-- index.html — before modules --&gt;' },
+        { num:1, text:`<span class="kw">&lt;script</span> src=<span class="str">"utils.js"</span><span class="kw">&gt;&lt;/script&gt;</span>    <span class="cm">// globals leak!</span>`, cls:'' },
+        { num:2, text:`<span class="kw">&lt;script</span> src=<span class="str">"helpers.js"</span><span class="kw">&gt;&lt;/script&gt;</span>  <span class="cm">// may overwrite!</span>`, cls:'' },
+        { num:3, text:`<span class="kw">&lt;script</span> src=<span class="str">"app.js"</span><span class="kw">&gt;&lt;/script&gt;</span>      <span class="cm">// order matters!</span>`, cls:'scan' },
+        { sep: true },
+        { header: true, text: '// utils.js — all global!' },
+        { num:6, text:`<span class="kw">var</span> PI = <span class="num">3.14</span>;              <span class="cm">// window.PI</span>`, cls:'' },
+        { num:7, text:`<span class="kw">function</span> <span class="fn">add</span>(a, b) { <span class="kw">return</span> a + b; }  <span class="cm">// window.add</span>`, cls:'' },
+        { sep: true },
+        { header: true, text: '// helpers.js — name collision!' },
+        { num:10, text:`<span class="kw">var</span> PI = <span class="num">3.14159</span>;          <span class="cm">// ⚠️ overwrites utils.PI!</span>`, cls:'scan' },
+        { num:11, text:`<span class="kw">function</span> <span class="fn">add</span>(a, b, c) { ... } <span class="cm">// ⚠️ overwrites utils.add!</span>`, cls:'scan' },
+      ],
+
+      // Step 2 — Named exports
+      [
+        { header: true, text: '// math.js' },
+        { num:1, text:`<span class="kw">export</span> <span class="kw">const</span> PI = <span class="num">3.14159</span>;`, cls:'export-line' },
+        { num:2, text:`<span class="kw">export</span> <span class="kw">const</span> E = <span class="num">2.71828</span>;`, cls:'export-line' },
+        { sep: true },
+        { num:4, text:`<span class="kw">export</span> <span class="kw">function</span> <span class="fn">add</span>(a, b) {`, cls:'export-line' },
+        { num:5, text:`  <span class="kw">return</span> a + b;`, cls:'' },
+        { num:6, text:`}`, cls:'' },
+        { sep: true },
+        { num:8, text:`<span class="kw">export</span> <span class="kw">function</span> <span class="fn">multiply</span>(a, b) {`, cls:'export-line' },
+        { num:9, text:`  <span class="kw">return</span> a * b;`, cls:'' },
+        { num:10, text:`}`, cls:'' },
+        { sep: true },
+        { num:12, text:`<span class="cm">// Private — NOT exported</span>`, cls:'' },
+        { num:13, text:`<span class="kw">const</span> _cache = {};           <span class="cm">// invisible outside</span>`, cls:'' },
+      ],
+
+      // Step 3 — Named imports
+      [
+        { header: true, text: '// app.js' },
+        { num:1, text:`<span class="kw">import</span> { PI, add } <span class="kw">from</span> <span class="str">'./math.js'</span>;`, cls:'import-line' },
+        { sep: true },
+        { num:3, text:`<span class="fn">console</span>.log(PI);       <span class="cm">// 3.14159</span>`, cls:'active' },
+        { num:4, text:`<span class="fn">console</span>.log(<span class="fn">add</span>(<span class="num">2</span>, <span class="num">3</span>)); <span class="cm">// 5</span>`, cls:'active' },
+        { sep: true },
+        { num:6, text:`<span class="cm">// Rename on import with 'as'</span>`, cls:'' },
+        { num:7, text:`<span class="kw">import</span> { add <span class="kw">as</span> sum, PI <span class="kw">as</span> mathPI } <span class="kw">from</span> <span class="str">'./math.js'</span>;`, cls:'import-line' },
+        { num:8, text:`<span class="fn">console</span>.log(<span class="fn">sum</span>(<span class="num">4</span>, <span class="num">5</span>));   <span class="cm">// 9</span>`, cls:'active' },
+        { sep: true },
+        { num:10, text:`<span class="cm">// Namespace import — import all exports</span>`, cls:'' },
+        { num:11, text:`<span class="kw">import</span> * <span class="kw">as</span> math <span class="kw">from</span> <span class="str">'./math.js'</span>;`, cls:'import-line' },
+        { num:12, text:`<span class="fn">console</span>.log(math.PI);   <span class="cm">// 3.14159</span>`, cls:'active' },
+      ],
+
+      // Step 4 — Default export
+      [
+        { header: true, text: '// Calculator.js' },
+        { num:1, text:`<span class="cm">// One default export per file</span>`, cls:'' },
+        { num:2, text:`<span class="kw">export default class</span> <span class="cls">Calculator</span> {`, cls:'export-line' },
+        { num:3, text:`  <span class="fn">constructor</span>() {`, cls:'' },
+        { num:4, text:`    <span class="kw">this</span>.result = <span class="num">0</span>;`, cls:'' },
+        { num:5, text:`  }`, cls:'' },
+        { sep: true },
+        { num:7, text:`  <span class="fn">add</span>(n) {`, cls:'' },
+        { num:8, text:`    <span class="kw">this</span>.result += n;`, cls:'' },
+        { num:9, text:`    <span class="kw">return</span> <span class="kw">this</span>;  <span class="cm">// chaining</span>`, cls:'' },
+        { num:10, text:`  }`, cls:'' },
+        { sep: true },
+        { num:12, text:`  <span class="fn">getResult</span>() { <span class="kw">return</span> <span class="kw">this</span>.result; }`, cls:'' },
+        { num:13, text:`}`, cls:'' },
+        { sep: true },
+        { num:15, text:`<span class="cm">// Or: export default at the end</span>`, cls:'' },
+        { num:16, text:`<span class="cm">// export default Calculator;</span>`, cls:'' },
+      ],
+
+      // Step 5 — Default import + mixed
+      [
+        { header: true, text: '// app.js' },
+        { num:1, text:`<span class="cm">// Default import — any name, no braces</span>`, cls:'' },
+        { num:2, text:`<span class="kw">import</span> Calculator <span class="kw">from</span> <span class="str">'./Calculator.js'</span>;`, cls:'import-line' },
+        { num:3, text:`<span class="kw">import</span> Calc       <span class="kw">from</span> <span class="str">'./Calculator.js'</span>; <span class="cm">// same!</span>`, cls:'import-line' },
+        { sep: true },
+        { num:5, text:`<span class="kw">const</span> c = <span class="kw">new</span> <span class="cls">Calculator</span>();`, cls:'active' },
+        { num:6, text:`c.<span class="fn">add</span>(<span class="num">10</span>).<span class="fn">add</span>(<span class="num">5</span>);`, cls:'active' },
+        { num:7, text:`<span class="fn">console</span>.log(c.<span class="fn">getResult</span>()); <span class="cm">// 15</span>`, cls:'active' },
+        { sep: true },
+        { num:9, text:`<span class="cm">// Combine default + named imports</span>`, cls:'' },
+        { num:10, text:`<span class="kw">import</span> Calc, { PI, add } <span class="kw">from</span> <span class="str">'./math.js'</span>;`, cls:'import-line' },
+        { num:11, text:`<span class="cm">//     ^^^^  ^^^^^^^^^^</span>`, cls:'' },
+        { num:12, text:`<span class="cm">//   default  named exports</span>`, cls:'' },
+      ],
+
+      // Step 6 — Module scope + live binding
+      [
+        { header: true, text: '// counter.js — module scope' },
+        { num:1, text:`<span class="kw">let</span> count = <span class="num">0</span>;          <span class="cm">// private — NOT global</span>`, cls:'' },
+        { sep: true },
+        { num:3, text:`<span class="kw">export function</span> <span class="fn">increment</span>() { count++; }`, cls:'export-line' },
+        { num:4, text:`<span class="kw">export function</span> <span class="fn">getCount</span>()  { <span class="kw">return</span> count; }`, cls:'export-line' },
+        { sep: true },
+        { header: true, text: '// fileA.js' },
+        { num:7, text:`<span class="kw">import</span> { increment, getCount } <span class="kw">from</span> <span class="str">'./counter.js'</span>;`, cls:'import-line' },
+        { num:8, text:`<span class="fn">increment</span>();`, cls:'active' },
+        { num:9, text:`<span class="fn">console</span>.log(<span class="fn">getCount</span>()); <span class="cm">// 1</span>`, cls:'active' },
+        { sep: true },
+        { header: true, text: '// fileB.js — same module instance!' },
+        { num:12, text:`<span class="kw">import</span> { increment, getCount } <span class="kw">from</span> <span class="str">'./counter.js'</span>;`, cls:'import-line' },
+        { num:13, text:`<span class="fn">increment</span>();`, cls:'active' },
+        { num:14, text:`<span class="fn">console</span>.log(<span class="fn">getCount</span>()); <span class="cm">// 2  ← shared state!</span>`, cls:'active' },
+      ],
+
+      // Step 7 — Dynamic import
+      [
+        { header: true, text: '// app.js — dynamic import' },
+        { num:1, text:`<span class="cm">// Static import (top-level, always loaded)</span>`, cls:'' },
+        { num:2, text:`<span class="kw">import</span> { add } <span class="kw">from</span> <span class="str">'./math.js'</span>; <span class="cm">// always bundled</span>`, cls:'import-line' },
+        { sep: true },
+        { num:4, text:`<span class="cm">// Dynamic import — on demand, returns Promise</span>`, cls:'' },
+        { num:5, text:`button.<span class="fn">addEventListener</span>(<span class="str">'click'</span>, <span class="kw">async</span> () => {`, cls:'' },
+        { num:6, text:`  <span class="kw">const</span> { add } = <span class="kw">await</span> <span class="fn">import</span>(<span class="str">'./math.js'</span>);`, cls:'dynamic-line' },
+        { num:7, text:`  <span class="fn">console</span>.log(<span class="fn">add</span>(<span class="num">2</span>, <span class="num">3</span>));   <span class="cm">// 5</span>`, cls:'active' },
+        { num:8, text:`});`, cls:'' },
+        { sep: true },
+        { num:10, text:`<span class="cm">// Code splitting — lazy load heavy module</span>`, cls:'' },
+        { num:11, text:`<span class="kw">const</span> { Chart } = <span class="kw">await</span> <span class="fn">import</span>(<span class="str">'./chart-lib.js'</span>);`, cls:'dynamic-line' },
+        { num:12, text:`<span class="cm">// chart-lib.js loaded only when needed!</span>`, cls:'' },
+      ],
+    ];
+
+    // ── Graph states per step ────────────────────────────────────────────────
+    // Each step defines what to render in the Module Graph panel.
+    const GRAPH_STATES = [
+      // Step 1 — global scope chaos
+      {
+        stage: 'No Module System',
+        stageColor: 'err',
+        files: [
+          {
+            id: 'index', name: 'index.html', icon: '🌐', badgeText: 'Entry', badgeClass: 'badge-entry',
+            fileClass: '',
+            bindings: [],
+            note: ''
+          },
+        ],
+        arrows: [],
+        scopeLabel: 'Global Scope (window)',
+        scopeClass: '',
+        scopeBindings: [
+          { label: 'PI = 3.14', cls: 'b-export' },
+          { label: 'add()', cls: 'b-export' },
+          { label: 'PI = 3.14159 ⚠️', cls: 'b-live' },
+          { label: 'add(a,b,c) ⚠️', cls: 'b-live' },
+        ],
+        scopeNote: 'All scripts share window. Collisions are silent — last write wins.',
+      },
+
+      // Step 2 — named exports
+      {
+        stage: 'Named Exports',
+        stageColor: 'ok',
+        files: [
+          {
+            id: 'math', name: 'math.js', icon: '📐', badgeText: 'Exporter', badgeClass: 'badge-export',
+            fileClass: 'export-active',
+            bindings: [
+              { label: 'export PI', cls: 'b-export' },
+              { label: 'export E', cls: 'b-export' },
+              { label: 'export add()', cls: 'b-export' },
+              { label: 'export multiply()', cls: 'b-export' },
+              { label: '_cache', cls: 'b-private' },
+            ],
+          },
+        ],
+        arrows: [],
+        scopeLabel: 'Module Boundary',
+        scopeClass: 'scope-isolated',
+        scopeBindings: [],
+        scopeNote: '_cache is private — no script outside math.js can see it. Only exported names cross the boundary.',
+      },
+
+      // Step 3 — named imports
+      {
+        stage: 'Named Imports',
+        stageColor: 'a2',
+        files: [
+          {
+            id: 'math', name: 'math.js', icon: '📐', badgeText: 'Exporter', badgeClass: 'badge-export',
+            fileClass: 'export-active',
+            bindings: [
+              { label: 'export PI', cls: 'b-export' },
+              { label: 'export add()', cls: 'b-export' },
+              { label: 'export multiply()', cls: 'b-export' },
+              { label: '_cache', cls: 'b-private' },
+            ],
+          },
+          {
+            id: 'app', name: 'app.js', icon: '🚀', badgeText: 'Consumer', badgeClass: 'badge-import',
+            fileClass: 'import-active',
+            bindings: [
+              { label: '{ PI }', cls: 'b-import' },
+              { label: '{ add }', cls: 'b-import' },
+              { label: '{ add as sum }', cls: 'b-import' },
+              { label: '* as math', cls: 'b-import' },
+            ],
+          },
+        ],
+        arrows: [
+          { arrowClass: 'arrow-export', labelText: 'export { PI, add, multiply }', labelClass: 'label-export', direction: 'down' },
+        ],
+        scopeLabel: 'Live Bindings',
+        scopeClass: 'scope-isolated',
+        scopeBindings: [],
+        scopeNote: 'Named imports are live bindings — if math.js updates PI, app.js sees the new value immediately.',
+      },
+
+      // Step 4 — default export
+      {
+        stage: 'Default Export',
+        stageColor: 'a3',
+        files: [
+          {
+            id: 'calc', name: 'Calculator.js', icon: '🧮', badgeText: 'Default Export', badgeClass: 'badge-export',
+            fileClass: 'export-active',
+            bindings: [
+              { label: 'default: Calculator', cls: 'b-default' },
+            ],
+          },
+        ],
+        arrows: [],
+        scopeLabel: 'One Default Per File',
+        scopeClass: 'scope-isolated',
+        scopeBindings: [],
+        scopeNote: 'Only one default export per module. The name is set by the importer, not the exporter.',
+      },
+
+      // Step 5 — default import + mixed
+      {
+        stage: 'Default Import + Mixed',
+        stageColor: 'a2',
+        files: [
+          {
+            id: 'calc2', name: 'Calculator.js', icon: '🧮', badgeText: 'Default Export', badgeClass: 'badge-export',
+            fileClass: 'export-active',
+            bindings: [
+              { label: 'default: Calculator', cls: 'b-default' },
+            ],
+          },
+          {
+            id: 'mathfull', name: 'math.js', icon: '📐', badgeText: 'Mixed', badgeClass: 'badge-export',
+            fileClass: 'export-active',
+            bindings: [
+              { label: 'default: Calc', cls: 'b-default' },
+              { label: 'export PI', cls: 'b-export' },
+              { label: 'export add()', cls: 'b-export' },
+            ],
+          },
+          {
+            id: 'app2', name: 'app.js', icon: '🚀', badgeText: 'Consumer', badgeClass: 'badge-import',
+            fileClass: 'import-active',
+            bindings: [
+              { label: 'Calculator', cls: 'b-default' },
+              { label: 'Calc', cls: 'b-default' },
+              { label: '{ PI, add }', cls: 'b-import' },
+            ],
+          },
+        ],
+        arrows: [
+          { arrowClass: 'arrow-export', labelText: 'default export', labelClass: 'label-export', direction: 'down' },
+          { arrowClass: 'arrow-import', labelText: 'import Calc, { PI, add }', labelClass: 'label-import', direction: 'down' },
+        ],
+        scopeLabel: 'Import Flexibility',
+        scopeClass: '',
+        scopeBindings: [],
+        scopeNote: 'Default imports use any name you choose. Named imports must match exactly (or use `as`).',
+      },
+
+      // Step 6 — module scope + singleton
+      {
+        stage: 'Module Scope — Singleton',
+        stageColor: 'a3',
+        files: [
+          {
+            id: 'counter', name: 'counter.js', icon: '🔢', badgeText: 'Singleton', badgeClass: 'badge-entry',
+            fileClass: 'active-file',
+            bindings: [
+              { label: 'let count (private)', cls: 'b-private' },
+              { label: 'export increment()', cls: 'b-export' },
+              { label: 'export getCount()', cls: 'b-export' },
+            ],
+          },
+          {
+            id: 'fa', name: 'fileA.js', icon: '📄', badgeText: 'Consumer A', badgeClass: 'badge-import',
+            fileClass: 'import-active',
+            bindings: [
+              { label: '{ increment }', cls: 'b-import' },
+              { label: '{ getCount }', cls: 'b-import' },
+            ],
+          },
+          {
+            id: 'fb', name: 'fileB.js', icon: '📄', badgeText: 'Consumer B', badgeClass: 'badge-import',
+            fileClass: 'import-active',
+            bindings: [
+              { label: '{ increment }', cls: 'b-import' },
+              { label: '{ getCount }', cls: 'b-import' },
+            ],
+          },
+        ],
+        arrows: [
+          { arrowClass: 'arrow-export', labelText: 'shared module instance', labelClass: 'label-export', direction: 'down' },
+          { arrowClass: 'arrow-export', labelText: '← live binding, count = 2', labelClass: 'label-export', direction: 'down' },
+        ],
+        scopeLabel: 'Module is a Singleton',
+        scopeClass: 'scope-isolated',
+        scopeBindings: [],
+        scopeNote: 'counter.js is evaluated once. fileA and fileB share the same count variable via live bindings.',
+      },
+
+      // Step 7 — dynamic import
+      {
+        stage: 'Dynamic Import',
+        stageColor: 'warn',
+        files: [
+          {
+            id: 'appd', name: 'app.js', icon: '🚀', badgeText: 'Entry', badgeClass: 'badge-entry',
+            fileClass: 'active-file',
+            bindings: [
+              { label: 'import() at runtime', cls: 'b-dynamic' },
+            ],
+          },
+          {
+            id: 'mathd', name: 'math.js', icon: '📐', badgeText: 'Lazy', badgeClass: 'badge-dynamic',
+            fileClass: 'dynamic-active',
+            bindings: [
+              { label: 'loaded on demand', cls: 'b-dynamic' },
+              { label: 'export add()', cls: 'b-export' },
+            ],
+          },
+          {
+            id: 'chartd', name: 'chart-lib.js', icon: '📊', badgeText: 'Lazy', badgeClass: 'badge-dynamic',
+            fileClass: 'dynamic-active',
+            bindings: [
+              { label: 'loaded on demand', cls: 'b-dynamic' },
+              { label: 'export Chart', cls: 'b-export' },
+            ],
+          },
+        ],
+        arrows: [
+          { arrowClass: 'arrow-dynamic', labelText: 'await import() — on user action', labelClass: 'label-dynamic', direction: 'down' },
+          { arrowClass: 'arrow-dynamic', labelText: 'await import() — when needed', labelClass: 'label-dynamic', direction: 'down' },
+        ],
+        scopeLabel: 'Code Splitting',
+        scopeClass: '',
+        scopeBindings: [],
+        scopeNote: 'Lazy modules are NOT bundled into the initial load. They download only when import() is called.',
+      },
+    ];
+
+    // ── Step data ───────────────────────────────────────────────────────────
+    const STEPS = [
+      {
+        phaseKey: 'problem',
+        phaseLabel: 'The Problem',
+        phaseDesc: '— global scope pollution with script tags',
+        codeBadge: 'Before Modules',
+        graphBadge: 'Global Scope',
+        title: 'The Problem Modules Solve',
+        desc: 'Before ES6 modules, JavaScript had <strong>no built-in way to isolate code</strong>. Every <code>&lt;script&gt;</code> tag dumped its variables into the global <code>window</code> object.<br><br>This caused three big problems: <strong>name collisions</strong> (two files defining the same variable), <strong>load order dependency</strong> (later scripts must wait for earlier ones), and <strong>no encapsulation</strong> (no way to mark something private).',
+        tip: '💡 The script on line 10 silently replaces PI from utils.js. No warning, no error — just a bug.',
+        tipType: 'warn',
+        console: [],
+      },
+      {
+        phaseKey: 'export',
+        phaseLabel: 'Named Exports',
+        phaseDesc: '— mark exactly what you want to share',
+        codeBadge: 'Named Exports',
+        graphBadge: 'math.js',
+        title: 'Named Exports',
+        desc: 'Add the <code>export</code> keyword before any declaration to make it available to other modules. A single file can have <strong>multiple named exports</strong>.<br><br>Anything <em>not</em> exported (like <code>_cache</code>) stays completely private to the module — it cannot be accessed from outside, not even from a debugger.',
+        tip: '💡 Prefer named exports for utility files. They enable tree-shaking — bundlers can remove unused exports from your final bundle.',
+        tipType: 'ok',
+        console: [],
+      },
+      {
+        phaseKey: 'import',
+        phaseLabel: 'Named Imports',
+        phaseDesc: '— import only what you need',
+        codeBadge: 'Named Imports',
+        graphBadge: 'app.js → math.js',
+        title: 'Named Imports',
+        desc: 'Use <code>import { name } from \'./file.js\'</code> to pull in specific exports. The curly braces are required and the names <strong>must match exactly</strong> what was exported — unless you rename with <code>as</code>.<br><br>The <code>* as namespace</code> form imports all named exports as properties of an object — useful when you need everything from a utility module.',
+        tip: '💡 Named imports are live bindings — not copies. If math.js reassigns PI after you\'ve imported it, your local PI reflects the new value.',
+        tipType: '',
+        console: [
+          { type:'ok', text:'3.14159' },
+          { type:'ok', text:'5' },
+          { type:'ok', text:'9' },
+          { type:'ok', text:'3.14159  // math.PI' },
+        ],
+      },
+      {
+        phaseKey: 'default-export',
+        phaseLabel: 'Default Export',
+        phaseDesc: '— one primary export per file',
+        codeBadge: 'Default Export',
+        graphBadge: 'Calculator.js',
+        title: 'Default Export',
+        desc: 'Use <code>export default</code> to mark one value as the primary export of a module. <strong>Only one default export is allowed per file.</strong><br><br>Default exports are ideal for modules that revolve around a single class or function — like a component, a service, or a model. The name is assigned by the importer.',
+        tip: '💡 You can mix `export default` with named exports, but use it sparingly — it can make imports confusing if overused.',
+        tipType: 'warn',
+        console: [],
+      },
+      {
+        phaseKey: 'default-import',
+        phaseLabel: 'Default Import',
+        phaseDesc: '— any name, no curly braces',
+        codeBadge: 'Default Import',
+        graphBadge: 'app.js imports',
+        title: 'Default Import',
+        desc: 'Default imports use <strong>no curly braces</strong> and can be named anything. <code>import Calculator from \'./Calculator.js\'</code> and <code>import Calc from \'./Calculator.js\'</code> both refer to the same exported class.<br><br>To combine: put the default name first, then named imports in braces: <code>import Calc, { PI, add } from \'./math.js\'</code>',
+        tip: '💡 The comma separating default and named imports is required: `import Default, { named } from \'./file.js\'`',
+        tipType: '',
+        console: [
+          { type:'ok', text:'15  // c.add(10).add(5).getResult()' },
+        ],
+      },
+      {
+        phaseKey: 'scope',
+        phaseLabel: 'Module Scope',
+        phaseDesc: '— each file is its own isolated scope',
+        codeBadge: 'Module Scope',
+        graphBadge: 'Singleton Pattern',
+        title: 'Module Scope — Singletons & Live Bindings',
+        desc: 'Every module has its own private scope. Variables declared inside are <strong>not accessible from outside</strong> unless exported.<br><br>Critically, <strong>modules are singletons</strong> — evaluated exactly once. If fileA and fileB both import from counter.js, they share the same <code>count</code> variable. fileA\'s <code>increment()</code> call is visible to fileB through <code>getCount()</code>.',
+        tip: '💡 This singleton behavior is powerful for shared state (stores, caches) but can surprise you if you expect each import to get a fresh copy.',
+        tipType: 'warn-yellow',
+        console: [
+          { type:'ok', text:'1  // fileA: after first increment()' },
+          { type:'ok', text:'2  // fileB: sees fileA\'s increment too!' },
+        ],
+      },
+      {
+        phaseKey: 'dynamic',
+        phaseLabel: 'Dynamic Import',
+        phaseDesc: '— load modules on demand at runtime',
+        codeBadge: 'Dynamic import()',
+        graphBadge: 'Code Splitting',
+        title: 'Dynamic import() — On-Demand Loading',
+        desc: '<code>import()</code> is a function that returns a <strong>Promise</strong>. Unlike static imports (which must be at the top level and are resolved before any code runs), dynamic imports can appear anywhere and load modules asynchronously.<br><br>This enables <strong>code splitting</strong> — large modules only download when actually needed. A chart library loaded on button click doesn\'t bloat your initial page load.',
+        tip: '💡 `import()` resolves to the module namespace object. Use destructuring: `const { add } = await import(\'./math.js\')` or access `.default` for default exports.',
+        tipType: 'ok',
+        console: [
+          { type:'info', text:'// User clicks button...' },
+          { type:'ok',   text:'math.js downloaded (12 KB)' },
+          { type:'ok',   text:'5  // add(2, 3)' },
+        ],
+      },
+    ];
+
+    // ── State ───────────────────────────────────────────────────────────────
+    let currentStep = 0;
+    let playing = false;
+    let playTimer = null;
+
+    // ── Build graph HTML ────────────────────────────────────────────────────
+    function buildGraph(g) {
+      let html = '';
+
+      // Stage label
+      const stageColorMap = { ok:'var(--ok)', err:'var(--err)', a1:'var(--a1)', a2:'var(--a2)', a3:'var(--a3)', warn:'var(--warn)' };
+      const stageColor = stageColorMap[g.stageColor] || 'var(--a2)';
+      html += `<div class="graph-stage"><div class="graph-stage-dot" style="background:${stageColor}"></div><span style="color:${stageColor}">${g.stage}</span></div>`;
+
+      // Files
+      html += `<div class="mg-files">`;
+      g.files.forEach((f, fi) => {
+        html += `<div class="mg-file ${f.fileClass || ''}">
+          <div class="mg-file-head">
+            <span class="mg-file-icon">${f.icon}</span>
+            <span class="mg-file-name">${f.name}</span>
+            <span class="mg-file-badge ${f.badgeClass}">${f.badgeText}</span>
+          </div>
+          <div class="mg-file-body">
+            ${f.bindings.map(b => `<span class="mg-binding ${b.cls}">${b.label}</span>`).join('')}
+          </div>
+        </div>`;
+
+        // Arrow after each file except last
+        if (fi < g.files.length - 1 && g.arrows[fi]) {
+          const a = g.arrows[fi];
+          html += `<div class="mg-arrow">
+            <div class="mg-arrow-line ${a.arrowClass}"></div>
+            <span class="mg-arrow-label ${a.labelClass}">${a.labelText}</span>
+          </div>`;
+        }
+      });
+      html += `</div>`;
+
+      // Scope box
+      if (g.scopeLabel) {
+        html += `<div class="mg-scope-label">${g.scopeLabel}</div>`;
+        html += `<div class="mg-scope-box ${g.scopeClass}">`;
+        if (g.scopeBindings && g.scopeBindings.length > 0) {
+          html += `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;">`;
+          g.scopeBindings.forEach(b => {
+            html += `<span class="mg-binding ${b.cls}">${b.label}</span>`;
+          });
+          html += `</div>`;
+        }
+        html += `<div class="mg-scope-note">${g.scopeNote}</div>`;
+        html += `</div>`;
+      }
+
+      return html;
+    }
+
+    // ── Build code HTML ─────────────────────────────────────────────────────
+    function buildCode(lines) {
+      return lines.map(l => {
+        if (l.sep) return `<div class="c-sep"></div>`;
+        if (l.header) return `<span class="c-file-header cm">${l.text}</span>`;
+        return `<div class="c-line ${l.cls || ''}" data-line="${l.num}"><span class="c-num">${l.num}</span><span class="c-code">${l.text}</span></div>`;
+      }).join('');
+    }
+
+    // ── Render ──────────────────────────────────────────────────────────────
+    function render() {
+      const s = STEPS[currentStep];
+      const g = GRAPH_STATES[currentStep];
+      const code = CODE_BLOCKS[currentStep];
+      const total = STEPS.length;
+
+      // Phase banner
+      const phaseClassMap = { problem:'', export:'', import:'live', 'default-export':'', 'default-import':'live', scope:'', dynamic:'dynamic' };
+      const banner = document.getElementById('phase-banner');
+      banner.className = 'phase-banner ' + (phaseClassMap[s.phaseKey] || '');
+      document.getElementById('phase-label').textContent = s.phaseLabel;
+      document.getElementById('phase-desc').textContent = s.phaseDesc;
+      document.getElementById('phase-step').textContent = `Step ${currentStep + 1} / ${total}`;
+
+      // Code panel
+      document.getElementById('code-phase-badge').textContent = s.codeBadge;
+      document.getElementById('code-body').innerHTML = buildCode(code);
+
+      // Graph panel
+      document.getElementById('graph-badge').textContent = s.graphBadge;
+      document.getElementById('graph-body').innerHTML = buildGraph(g);
+
+      // Panel glows
+      document.getElementById('panel-code').className = 'panel panel-code' + (currentStep === 0 ? ' error-glow' : currentStep === 1 || currentStep === 2 ? ' success-glow' : '');
+
+      // Explanation
+      document.getElementById('ex-num').textContent = `Step ${currentStep + 1} of ${total}`;
+      document.getElementById('ex-badge').textContent = `Step ${currentStep + 1} of ${total} — ${s.title}`;
+      document.getElementById('ex-title').textContent = s.title;
+      document.getElementById('ex-desc').innerHTML = s.desc;
+      const tip = document.getElementById('ex-tip');
+      tip.innerHTML = s.tip;
+      const tipClassMap = { warn:'warn-tip', ok:'ok-tip', 'warn-yellow':'warn-yellow', '':'' };
+      tip.className = 'ex-tip ' + (tipClassMap[s.tipType] || '');
+
+      // Console
+      const conBody = document.getElementById('con-body');
+      if (!s.console || s.console.length === 0) {
+        conBody.innerHTML = '<div class="con-empty">No output yet</div>';
+      } else {
+        conBody.innerHTML = s.console.map(c => `
+          <div class="con-line">
+            <span class="con-prompt">${c.type === 'err' ? '✕' : '›'}</span>
+            <span class="co-${c.type}">${c.text}</span>
+          </div>`).join('');
+      }
+
+      // Dots
+      const dots = document.getElementById('s-dots');
+      dots.innerHTML = STEPS.map((_, i) => `
+        <div class="s-dot${i === currentStep ? ' on' : i < currentStep ? ' done' : ''}"
+             onclick="goToStep(${i})" title="Step ${i+1}"></div>`).join('');
+
+      // Counter
+      document.getElementById('s-counter').innerHTML =
+        `<b>${s.phaseLabel}</b> · ${currentStep + 1} / ${total}`;
+
+      // Buttons
+      document.getElementById('btn-prev').disabled = currentStep === 0;
+      document.getElementById('btn-next').disabled = currentStep === total - 1;
+    }
+
+    // ── Navigation ──────────────────────────────────────────────────────────
+    function prevStep() { if (currentStep > 0) { currentStep--; render(); } }
+    function nextStep() {
+      if (currentStep < STEPS.length - 1) { currentStep++; render(); }
+      else if (playing) stopPlay();
+    }
+    function goToStep(i) { currentStep = i; render(); }
+
+    function togglePlay() {
+      playing ? stopPlay() : startPlay();
+    }
+    function startPlay() {
+      playing = true;
+      document.getElementById('btn-play').textContent = '⏸ Pause';
+      document.getElementById('btn-play').classList.add('playing');
+      playTimer = setInterval(() => {
+        if (currentStep < STEPS.length - 1) { currentStep++; render(); }
+        else stopPlay();
+      }, 1800);
+    }
+    function stopPlay() {
+      playing = false;
+      clearInterval(playTimer);
+      document.getElementById('btn-play').textContent = '⏵ Auto-play';
+      document.getElementById('btn-play').classList.remove('playing');
+    }
+
+    // Keyboard nav
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextStep();
+      if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   prevStep();
+      if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+    });
+
+    // Init
+    buildThemePicker();
+    render();
+  </script>
+</body>
+</html>

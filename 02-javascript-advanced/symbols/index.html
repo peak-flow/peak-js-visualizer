@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="neon">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Symbols | JavaScript Visualized</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ── Theme tokens ──────────────────────────────────────────────────────── */
+    [data-theme="neon"] {
+      --bg: #0d1117; --surface: #161b22; --card: #1c2128; --border: #30363d;
+      --text: #e6edf3; --muted: #8b949e; --subtle: #21262d;
+      --a1: #06b6d4; --a2: #ec4899; --a3: #a855f7;
+      --ok: #10b981; --warn: #f97316; --err: #ef4444;
+      --r: 8px; --code-bg: #0d1117; --btn-text: #000;
+      --sh: none;
+    }
+    [data-theme="obsidian"] {
+      --bg: #09090b; --surface: #111115; --card: #18181c; --border: #27272a;
+      --text: #fafafa; --muted: #71717a; --subtle: #1c1c1f;
+      --a1: #22d3ee; --a2: #f59e0b; --a3: #4ade80;
+      --ok: #22c55e; --warn: #f59e0b; --err: #f87171;
+      --r: 5px; --code-bg: #050507; --btn-text: #000;
+      --sh: none;
+    }
+    [data-theme="slate"] {
+      --bg: #f8fafc; --surface: #f1f5f9; --card: #e2e8f0; --border: #cbd5e1;
+      --text: #0f172a; --muted: #475569; --subtle: #e8edf4;
+      --a1: #0284c7; --a2: #7c3aed; --a3: #0891b2;
+      --ok: #059669; --warn: #d97706; --err: #dc2626;
+      --r: 6px; --code-bg: #f1f5f9; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="github"] {
+      --bg: #ffffff; --surface: #f6f8fa; --card: #f0f2f5; --border: #d0d7de;
+      --text: #1f2328; --muted: #656d76; --subtle: #eaeef2;
+      --a1: #0969da; --a2: #cf222e; --a3: #8250df;
+      --ok: #1a7f37; --warn: #9a6700; --err: #cf222e;
+      --r: 8px; --code-bg: #f6f8fa; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="paper"] {
+      --bg: #fdfbf7; --surface: #f5f0e8; --card: #ede8dd; --border: #d4c9b8;
+      --text: #2c2416; --muted: #7a6a54; --subtle: #ece7db;
+      --a1: #0891b2; --a2: #be185d; --a3: #7c3aed;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 10px; --code-bg: #f5f0e8; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.04);
+    }
+    [data-theme="lavender"] {
+      --bg: #f5f3ff; --surface: #ede9fe; --card: #ddd6fe; --border: #c4b5fd;
+      --text: #1e1b4b; --muted: #5b21b6; --subtle: #e8e4fc;
+      --a1: #6d28d9; --a2: #db2777; --a3: #0891b2;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 12px; --code-bg: #ede9fe; --btn-text: #fff;
+      --sh: 0 3px 10px rgba(109,40,217,0.12), 0 1px 4px rgba(109,40,217,0.06);
+    }
+    [data-theme="synth"] {
+      --bg: #0d0015; --surface: #180028; --card: #220040; --border: #400080;
+      --text: #f0e8ff; --muted: #8050b0; --subtle: #1e0035;
+      --a1: #e879f9; --a2: #fbbf24; --a3: #67e8f9;
+      --ok: #4ade80; --warn: #fbbf24; --err: #f87171;
+      --r: 4px; --code-bg: #0a000f; --btn-text: #000;
+      --sh: none;
+    }
+
+    /* ── Reset + Base ──────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      transition: background 0.25s, color 0.25s;
+      min-height: 100vh;
+    }
+    code, .mono {
+      font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ── Navbar ────────────────────────────────────────────────────────────── */
+    .nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--sh);
+    }
+    .nav-back { font-size: 12px; color: var(--muted); text-decoration: none; display: flex; align-items: center; gap: 4px; }
+    .nav-back:hover { color: var(--a1); }
+    .nav-sep  { color: var(--border); font-size: 16px; }
+    .nav-brand { font-size: 14px; font-weight: 700; color: var(--a1); letter-spacing: -0.01em; }
+    .nav-crumb { font-size: 12px; color: var(--muted); }
+    .nav-space { flex: 1; }
+    .nav-pill  {
+      font-size: 10px; font-weight: 600; padding: 3px 10px;
+      border-radius: 99px; border: 1px solid var(--a1); color: var(--a1); opacity: 0.7;
+    }
+    .nav-icon-btn {
+      width: 32px; height: 32px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--card);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 14px; transition: all 0.15s;
+      position: relative;
+    }
+    .nav-icon-btn:hover { border-color: var(--a1); color: var(--a1); }
+
+    /* Theme panel */
+    .theme-panel {
+      position: absolute; top: calc(100% + 8px); right: 0;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px;
+      width: 290px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 200;
+    }
+    .theme-panel.open { display: block; }
+    .theme-section-label {
+      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.12em; color: var(--muted); margin-bottom: 8px;
+    }
+    .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 12px; }
+    .theme-grid:last-child { margin-bottom: 0; }
+    .theme-opt {
+      padding: 7px 9px; border-radius: 6px; border: 2px solid transparent;
+      cursor: pointer; display: flex; align-items: center; gap: 7px;
+      transition: border-color 0.15s; overflow: hidden; min-width: 0;
+    }
+    .theme-opt:hover { border-color: rgba(128,128,200,0.3); }
+    .theme-opt.active { border-color: var(--a1); }
+    .theme-swatches { display: flex; gap: 2px; flex-shrink: 0; }
+    .tswatch { width: 11px; height: 11px; border-radius: 2px; }
+    .theme-opt-name { font-size: 10.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+    /* ── Page header ───────────────────────────────────────────────────────── */
+    .page-header {
+      padding: 28px 24px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-row { display: flex; align-items: flex-start; gap: 16px; }
+    .header-icon {
+      width: 52px; height: 52px; border-radius: var(--r);
+      background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; flex-shrink: 0; box-shadow: var(--sh);
+    }
+    .header-title { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+    .header-sub   { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .header-tags  { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+    .tag     { padding: 3px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); font-size: 10.5px; color: var(--muted); }
+    .tag-a1  { border-color: var(--a1); color: var(--a1); }
+    .tag-a2  { border-color: var(--a2); color: var(--a2); }
+    .tag-a3  { border-color: var(--a3); color: var(--a3); }
+
+    /* ── Phase banner ──────────────────────────────────────────────────────── */
+    .phase-banner {
+      margin: 0 24px;
+      margin-top: 20px;
+      padding: 10px 16px;
+      border-radius: var(--r);
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s;
+    }
+    .phase-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--a1); flex-shrink: 0;
+    }
+    .phase-banner.exec .phase-dot { background: var(--a2); }
+    .phase-banner.advanced .phase-dot { background: var(--a3); }
+    .phase-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--a1); }
+    .phase-banner.exec .phase-label { color: var(--a2); }
+    .phase-banner.advanced .phase-label { color: var(--a3); }
+    .phase-desc { font-size: 12px; color: var(--muted); margin-left: 4px; }
+    .phase-step { margin-left: auto; font-size: 11px; color: var(--muted); font-family: 'Fira Code', monospace; }
+
+    /* ── Layout ────────────────────────────────────────────────────────────── */
+    .main { padding: 20px 24px 40px; display: flex; flex-direction: column; gap: 18px; }
+    .cols {
+      display: grid;
+      grid-template-columns: 5fr 4fr;
+      gap: 18px;
+    }
+    @media (max-width: 860px) {
+      .cols { grid-template-columns: 1fr; }
+    }
+
+    /* ── Panel ─────────────────────────────────────────────────────────────── */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+      box-shadow: var(--sh);
+      transition: box-shadow 0.3s;
+    }
+    /* Dark mode glows */
+    [data-theme="neon"]    .panel-code    { box-shadow: 0 0 22px rgba(6,182,212,0.18); }
+    [data-theme="neon"]    .panel-mem     { box-shadow: 0 0 22px rgba(236,72,153,0.18); }
+    [data-theme="neon"]    .panel-explain { box-shadow: 0 0 16px rgba(168,85,247,0.15); }
+    [data-theme="obsidian"].panel-code    { box-shadow: 0 0 18px rgba(34,211,238,0.15); }
+    [data-theme="obsidian"].panel-mem     { box-shadow: 0 0 18px rgba(245,158,11,0.15); }
+    [data-theme="synth"]   .panel-code    { box-shadow: 0 0 28px rgba(232,121,249,0.3); }
+    [data-theme="synth"]   .panel-mem     { box-shadow: 0 0 28px rgba(251,191,36,0.25); }
+    /* Error state glow */
+    .panel.error-glow { box-shadow: 0 0 28px rgba(239,68,68,0.35) !important; }
+    /* Warn state glow */
+    .panel.warn-glow  { box-shadow: 0 0 28px rgba(249,115,22,0.3) !important; }
+
+    .panel-head {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .panel-dot   { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .panel-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; }
+    .panel-badge { margin-left: auto; font-size: 9.5px; padding: 2px 8px; border-radius: 99px; border: 1px solid currentColor; opacity: 0.65; }
+
+    /* ── Code panel ────────────────────────────────────────────────────────── */
+    .code-body {
+      padding: 12px 0;
+      font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 15px;
+      line-height: 1.8;
+      background: var(--code-bg);
+    }
+    .c-line { display: flex; align-items: baseline; padding: 0 14px; gap: 10px; transition: background 0.2s; }
+    .c-line.active {
+      background: color-mix(in srgb, var(--a1) 10%, transparent);
+      border-left: 2px solid var(--a1);
+      padding-left: 12px;
+    }
+    .c-line.scan {
+      background: color-mix(in srgb, var(--a3) 6%, transparent);
+    }
+    .c-line.highlight {
+      background: color-mix(in srgb, var(--ok) 8%, transparent);
+      border-left: 2px solid var(--ok);
+      padding-left: 12px;
+    }
+    .c-line.warn-line {
+      background: color-mix(in srgb, var(--warn) 8%, transparent);
+      border-left: 2px solid var(--warn);
+      padding-left: 12px;
+    }
+    .c-num { min-width: 20px; text-align: right; font-size: 13px; color: var(--border); user-select: none; flex-shrink: 0; transition: color 0.2s; }
+    .c-line.active    .c-num  { color: var(--a1); }
+    .c-line.highlight .c-num  { color: var(--ok); }
+    .c-line.warn-line .c-num  { color: var(--warn); }
+    .c-code { flex: 1; color: var(--text); }
+
+    /* Syntax */
+    .kw  { color: var(--a2); }
+    .fn  { color: var(--a1); }
+    .str { color: var(--ok); }
+    .cm  { color: var(--muted); font-style: italic; font-size: 13px; }
+    .sym { color: var(--a3); }
+    .num { color: var(--warn); }
+    .c-sep { display: block; height: 6px; }
+
+    /* ── Registry panel ────────────────────────────────────────────────────── */
+    .reg-body { padding: 12px 14px; min-height: 160px; }
+
+    .reg-section-label {
+      font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--muted); margin-bottom: 8px; margin-top: 14px;
+    }
+    .reg-section-label:first-child { margin-top: 0; }
+
+    .reg-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; min-height: 24px; }
+
+    .sym-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 99px;
+      font-family: 'Fira Code', monospace; font-size: 11.5px; font-weight: 500;
+      border: 1px solid; cursor: default;
+      transition: transform 0.15s, opacity 0.15s;
+      animation: pillFadeIn 0.35s ease;
+    }
+    .sym-pill:hover { transform: translateY(-1px); opacity: 0.85; }
+    @keyframes pillFadeIn { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
+
+    .sym-pill-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+    .wk-badge {
+      font-size: 8.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; padding: 1px 5px; border-radius: 3px;
+      background: color-mix(in srgb, var(--a3) 15%, transparent);
+      color: var(--a3); border: 1px solid color-mix(in srgb, var(--a3) 30%, transparent);
+    }
+
+    .reg-note {
+      font-size: 11.5px; color: var(--muted); line-height: 1.6; margin-top: 8px;
+      padding: 8px 10px; background: var(--subtle); border-radius: calc(var(--r) - 2px);
+      font-family: 'Fira Code', monospace;
+    }
+    .reg-note .ok-text  { color: var(--ok); }
+    .reg-note .err-text { color: var(--err); }
+    .reg-note .a1-text  { color: var(--a1); }
+    .reg-note .a3-text  { color: var(--a3); }
+
+    .reg-empty { color: var(--muted); font-size: 13.5px; font-style: italic; padding: 4px 0; }
+
+    .mem-phase {
+      font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; padding: 3px 10px; border-radius: 99px;
+      display: inline-block; margin-bottom: 12px;
+      border: 1px solid var(--a1);
+      background: color-mix(in srgb, var(--a1) 10%, transparent);
+      color: var(--a1);
+      transition: all 0.2s;
+    }
+    .mem-phase.exec    { border-color: var(--a2); background: color-mix(in srgb, var(--a2) 10%, transparent); color: var(--a2); }
+    .mem-phase.advanced{ border-color: var(--a3); background: color-mix(in srgb, var(--a3) 10%, transparent); color: var(--a3); }
+
+    /* ── Explain panel ─────────────────────────────────────────────────────── */
+    .explain-body { padding: 20px 24px; display: flex; gap: 32px; align-items: flex-start; }
+    .explain-main { flex: 1; min-width: 0; }
+    .explain-aside { width: 320px; flex-shrink: 0; }
+    .ex-num   { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 6px; }
+    .ex-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 10px; line-height: 1.3; }
+    .ex-desc  { font-size: 14px; color: var(--muted); line-height: 1.75; }
+    .ex-desc code { font-family: 'Fira Code', monospace; color: var(--a1); font-size: 13px; }
+    .ex-desc strong { color: var(--text); font-weight: 600; }
+    .ex-tip {
+      margin-top: 0; padding: 14px 16px;
+      background: color-mix(in srgb, var(--a1) 7%, transparent);
+      border-left: 3px solid var(--a1); border-radius: 0 6px 6px 0;
+      font-size: 13.5px; color: var(--a1); line-height: 1.65;
+    }
+    .ex-tip code { font-family: 'Fira Code', monospace; font-size: 12.5px; }
+    .ex-tip.warn-tip  { background: color-mix(in srgb, var(--err)  7%, transparent); border-color: var(--err);  color: var(--err);  }
+    .ex-tip.ok-tip    { background: color-mix(in srgb, var(--ok)   7%, transparent); border-color: var(--ok);   color: var(--ok);   }
+    .ex-tip.a3-tip    { background: color-mix(in srgb, var(--a3)   7%, transparent); border-color: var(--a3);   color: var(--a3);   }
+    @media (max-width: 860px) {
+      .explain-body { flex-direction: column; }
+      .explain-aside { width: 100%; }
+    }
+
+    /* ── Step controls ─────────────────────────────────────────────────────── */
+    .steps {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--r);
+      padding: 14px 20px; display: flex; align-items: center; justify-content: center;
+      gap: 14px; flex-wrap: wrap; box-shadow: var(--sh);
+    }
+    .s-btn {
+      padding: 9px 20px; border-radius: calc(var(--r) - 2px);
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit;
+      white-space: nowrap; transition: all 0.15s; user-select: none;
+    }
+    .s-btn:hover:not(:disabled) { border-color: var(--a1); color: var(--a1); }
+    .s-btn:disabled { opacity: 0.35; cursor: default; }
+    .s-btn-primary {
+      background: var(--a1); border-color: var(--a1); color: var(--btn-text);
+      font-weight: 600; min-width: 96px;
+    }
+    .s-btn-primary:hover:not(:disabled) { opacity: 0.88; border-color: var(--a1); color: var(--btn-text); }
+    .s-btn-primary.playing { background: var(--a2); border-color: var(--a2); }
+
+    .s-dots { display: flex; gap: 5px; align-items: center; }
+    .s-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); transition: all 0.2s; cursor: pointer; }
+    .s-dot:hover { background: var(--muted); }
+    .s-dot.on { background: var(--a1); width: 20px; border-radius: 4px; }
+    .s-dot.done { background: color-mix(in srgb, var(--a1) 40%, var(--border)); }
+    .s-counter { font-size: 14px; color: var(--muted); min-width: 160px; text-align: center; font-family: 'Fira Code', monospace; }
+    .s-counter b { color: var(--text); }
+
+    /* ── Console ───────────────────────────────────────────────────────────── */
+    .console {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: var(--r); overflow: hidden; box-shadow: var(--sh);
+    }
+    .con-head {
+      padding: 8px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
+      font-size: 10.5px; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .con-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--a1); }
+    .con-body { padding: 10px 14px; font-family: 'Fira Code', monospace; font-size: 14px; min-height: 44px; }
+    .con-line { display: flex; gap: 8px; padding: 2px 0; animation: fadeIn 0.25s ease; }
+    .con-prompt { color: var(--border); user-select: none; }
+    .co-warn { color: var(--warn); }
+    .co-ok   { color: var(--ok); }
+    .co-err  { color: var(--err); }
+    .co-sym  { color: var(--a3); }
+    .co-info { color: var(--a1); }
+    .con-empty { color: var(--muted); font-style: italic; font-size: 13.5px; padding: 4px 0; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="nav">
+    <a class="nav-back" href="../../index.html">← Back</a>
+    <span class="nav-sep">/</span>
+    <span class="nav-brand">JS Visualized</span>
+    <span class="nav-sep">/</span>
+    <span class="nav-crumb">02 Advanced</span>
+    <span class="nav-sep">/</span>
+    <span class="nav-crumb">Symbols</span>
+    <span class="nav-space"></span>
+    <span class="nav-pill">Interactive</span>
+    <div class="nav-icon-btn" id="theme-btn" title="Change theme" onclick="toggleThemePanel()">🎨
+      <div class="theme-panel" id="theme-panel">
+        <div class="theme-section-label">Dark Themes</div>
+        <div class="theme-grid" id="dark-themes"></div>
+        <div class="theme-section-label">Light Themes</div>
+        <div class="theme-grid" id="light-themes"></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page header -->
+  <div class="page-header">
+    <div class="header-row">
+      <div class="header-icon">🔑</div>
+      <div>
+        <div class="header-title">Symbols</div>
+        <div class="header-sub">Unique, immutable primitive values — the 7th JavaScript primitive type</div>
+      </div>
+    </div>
+    <div class="header-tags">
+      <span class="tag tag-a1">Symbol()</span>
+      <span class="tag tag-a2">Unique</span>
+      <span class="tag tag-a3">Well-Known</span>
+      <span class="tag">Symbol.iterator</span>
+      <span class="tag">Private Keys</span>
+    </div>
+  </div>
+
+  <!-- Phase banner -->
+  <div class="phase-banner" id="phase-banner">
+    <div class="phase-dot"></div>
+    <span class="phase-label" id="phase-label">Basics</span>
+    <span class="phase-desc" id="phase-desc">— every Symbol() call creates a guaranteed-unique value</span>
+    <span class="phase-step" id="phase-step">Step 1 / 7</span>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Step controls (top) -->
+    <div class="steps">
+      <button class="s-btn" id="btn-prev" onclick="prevStep()">← Prev</button>
+      <div class="s-dots" id="s-dots"></div>
+      <div class="s-counter" id="s-counter"><b>Basics</b> · 1 / 7</div>
+      <button class="s-btn" id="btn-next" onclick="nextStep()">Next →</button>
+      <button class="s-btn s-btn-primary" id="btn-play" onclick="togglePlay()">⏵ Auto-play</button>
+    </div>
+
+    <!-- 2-col panels -->
+    <div class="cols">
+
+      <!-- Code panel -->
+      <div class="panel panel-code" id="panel-code">
+        <div class="panel-head">
+          <div class="panel-dot" style="background:var(--a1)"></div>
+          <span class="panel-title" style="color:var(--a1)">Source Code</span>
+          <span class="panel-badge" id="code-phase-badge" style="color:var(--a1)">Step 1 — Creating Symbols</span>
+        </div>
+        <div class="code-body" id="code-body">
+          <!-- populated by JS -->
+        </div>
+      </div>
+
+      <!-- Registry panel -->
+      <div class="panel panel-mem" id="panel-mem">
+        <div class="panel-head">
+          <div class="panel-dot" style="background:var(--a2)"></div>
+          <span class="panel-title" style="color:var(--a2)">Symbol Registry</span>
+          <span class="panel-badge" id="reg-badge" style="color:var(--a2)">Local Symbols</span>
+        </div>
+        <div class="reg-body" id="reg-body">
+          <!-- populated by JS -->
+        </div>
+      </div>
+
+    </div><!-- cols -->
+
+    <!-- What's Happening — full-width row -->
+    <div class="panel panel-explain">
+      <div class="panel-head">
+        <div class="panel-dot" style="background:var(--a3)"></div>
+        <span class="panel-title" style="color:var(--a3)">What's Happening</span>
+        <span class="panel-badge" id="ex-badge" style="color:var(--a3)">Step 1 of 7</span>
+      </div>
+      <div class="explain-body">
+        <div class="explain-main">
+          <div class="ex-num" id="ex-num">Step 1 of 7</div>
+          <div class="ex-title" id="ex-title">Creating Symbols</div>
+          <div class="ex-desc" id="ex-desc">Loading...</div>
+        </div>
+        <div class="explain-aside">
+          <div class="ex-tip" id="ex-tip"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Console -->
+    <div class="console">
+      <div class="con-head"><div class="con-dot"></div>Console Output</div>
+      <div class="con-body" id="con-body">
+        <div class="con-empty" id="con-empty">No output yet</div>
+      </div>
+    </div>
+
+  </div><!-- main -->
+
+  <script>
+    // ── Theme data ──────────────────────────────────────────────────────────
+    const THEMES = {
+      dark: {
+        neon:    { label:'Terminal Neon', fg:'#c9d1d9', bg:'#161b22', s:['#0d1117','#06b6d4','#ec4899','#10b981'] },
+        obsidian:{ label:'Obsidian',      fg:'#e4e4e7', bg:'#111115', s:['#09090b','#22d3ee','#f59e0b','#4ade80'] },
+        synth:   { label:'Synthwave',     fg:'#e8d5ff', bg:'#180028', s:['#0d0015','#e879f9','#fbbf24','#67e8f9'] },
+      },
+      light: {
+        slate:   { label:'Slate Cool',   fg:'#0f172a', bg:'#f1f5f9', s:['#f8fafc','#0284c7','#7c3aed','#059669'] },
+        github:  { label:'GitHub Light', fg:'#1f2328', bg:'#f6f8fa', s:['#ffffff','#0969da','#cf222e','#1a7f37'] },
+        paper:   { label:'Paper Warm',   fg:'#2c2416', bg:'#f5f0e8', s:['#fdfbf7','#0891b2','#be185d','#047857'] },
+        lavender:{ label:'Lavender',     fg:'#1e1b4b', bg:'#ede9fe', s:['#f5f3ff','#6d28d9','#db2777','#0891b2'] },
+      },
+    };
+
+    let currentTheme = 'neon';
+
+    function buildThemePicker() {
+      ['dark','light'].forEach(mode => {
+        const el = document.getElementById(mode + '-themes');
+        Object.entries(THEMES[mode]).forEach(([key, t]) => {
+          const d = document.createElement('div');
+          d.className = 'theme-opt' + (key === currentTheme ? ' active' : '');
+          d.dataset.theme = key;
+          d.style.background = t.bg;
+          d.innerHTML = `
+            <div class="theme-swatches">${t.s.map(c=>`<div class="tswatch" style="background:${c}"></div>`).join('')}</div>
+            <div class="theme-opt-name" style="color:${t.fg}">${t.label}</div>`;
+          d.addEventListener('click', e => { e.stopPropagation(); setTheme(key); });
+          el.appendChild(d);
+        });
+      });
+    }
+
+    function setTheme(key) {
+      currentTheme = key;
+      document.documentElement.setAttribute('data-theme', key);
+      document.querySelectorAll('.theme-opt').forEach(o => {
+        o.classList.toggle('active', o.dataset.theme === key);
+      });
+    }
+
+    function toggleThemePanel() {
+      document.getElementById('theme-panel').classList.toggle('open');
+    }
+    document.addEventListener('click', e => {
+      if (!document.getElementById('theme-btn').contains(e.target)) {
+        document.getElementById('theme-panel').classList.remove('open');
+      }
+    });
+
+    // ── Step data ───────────────────────────────────────────────────────────
+    // Each step defines:
+    //   phase: 'basics' | 'exec' | 'advanced'
+    //   phaseLabel, phaseDesc
+    //   code: array of { num, text (HTML), cls? }
+    //   activeLines: array of line nums to highlight (active)
+    //   highlightLines: array of line nums to highlight (ok/green)
+    //   warnLines: array of line nums
+    //   registry: { local: [...], global: [...], wellKnown: [...], note: '' }
+    //   console: [ { type, text } ]
+    //   title, desc, tip, tipVariant ('default'|'warn'|'ok'|'a3')
+
+    const STEPS = [
+      /* ── Step 1: Creating Symbols ───────────────────────────────────────── */
+      {
+        phase: 'basics',
+        phaseLabel: 'Basics',
+        phaseDesc: '— every Symbol() call creates a guaranteed-unique value',
+        badgeText: 'Step 1 — Creating Symbols',
+        code: [
+          { n:1,  t:`<span class="cm">// Symbol() — no arguments needed</span>` },
+          { n:2,  t:`<span class="kw">const</span> s1 = <span class="sym">Symbol</span>();` },
+          { n:3,  t:`<span class="kw">const</span> s2 = <span class="sym">Symbol</span>();` },
+          { n:4,  t:``, sep:true },
+          { n:5,  t:`<span class="cm">// Descriptions are for debugging only</span>` },
+          { n:6,  t:`<span class="kw">const</span> s3 = <span class="sym">Symbol</span>(<span class="str">'id'</span>);` },
+          { n:7,  t:`<span class="kw">const</span> s4 = <span class="sym">Symbol</span>(<span class="str">'id'</span>);` },
+          { n:8,  t:``, sep:true },
+          { n:9,  t:`<span class="cm">// Same description — but NEVER equal</span>` },
+          { n:10, t:`<span class="fn">console</span>.log(s3 === s4); <span class="cm">// false!</span>` },
+          { n:11, t:`<span class="fn">console</span>.log(s3.description); <span class="cm">// "id"</span>` },
+          { n:12, t:`<span class="fn">console</span>.log(<span class="fn">typeof</span> s3); <span class="cm">// "symbol"</span>` },
+        ],
+        activeLines: [2,3,6,7],
+        highlightLines: [],
+        warnLines: [],
+        registry: {
+          label: 'Local Symbols',
+          local: [
+            { desc: 'undefined', color: '#8b949e', id: 's1' },
+            { desc: 'undefined', color: '#a78bfa', id: 's2' },
+            { desc: 'id',        color: '#06b6d4', id: 's3' },
+            { desc: 'id',        color: '#ec4899', id: 's4', note:'← same description, different symbol' },
+          ],
+          global: [],
+          wellKnown: [],
+          note: `<span class="err-text">s3 === s4  →  false</span>  (unique despite same desc)\ns3.description  →  <span class="ok-text">"id"</span>\ntypeof s3  →  <span class="a3-text">"symbol"</span>`,
+        },
+        console: [
+          { type: 'err',  text: 'false' },
+          { type: 'ok',   text: '"id"' },
+          { type: 'info', text: '"symbol"' },
+        ],
+        title: 'Creating Symbols',
+        desc: `<code>Symbol()</code> is a <strong>factory function</strong> — not a constructor. Each call returns a brand-new, one-of-a-kind primitive value.<br><br>The optional description string (<code>'id'</code>) is purely for debugging. Two symbols with the same description are still completely distinct: <code>Symbol('id') !== Symbol('id')</code> — always.<br><br>Symbols are the <strong>7th primitive type</strong>, alongside string, number, bigint, boolean, null, and undefined.`,
+        tip: `💡 The description is like a label on a key — two keys can have the same label but they still open different locks.`,
+        tipVariant: 'default',
+      },
+
+      /* ── Step 2: Symbols as Object Keys ─────────────────────────────────── */
+      {
+        phase: 'basics',
+        phaseLabel: 'Basics',
+        phaseDesc: '— symbol-keyed properties are hidden from normal enumeration',
+        badgeText: 'Step 2 — Object Keys',
+        code: [
+          { n:1,  t:`<span class="kw">const</span> ID = <span class="sym">Symbol</span>(<span class="str">'id'</span>);` },
+          { n:2,  t:`<span class="kw">const</span> SECRET = <span class="sym">Symbol</span>(<span class="str">'secret'</span>);` },
+          { n:3,  t:``, sep:true },
+          { n:4,  t:`<span class="kw">const</span> user = {` },
+          { n:5,  t:`  name: <span class="str">'Alice'</span>,` },
+          { n:6,  t:`  age: <span class="num">30</span>,` },
+          { n:7,  t:`  [ID]: <span class="num">123</span>,        <span class="cm">// computed symbol key</span>` },
+          { n:8,  t:`  [SECRET]: <span class="str">'hidden'</span>` },
+          { n:9,  t:`};` },
+          { n:10, t:``, sep:true },
+          { n:11, t:`<span class="fn">console</span>.log(<span class="fn">Object</span>.keys(user));    <span class="cm">// ['name','age']</span>` },
+          { n:12, t:`<span class="fn">console</span>.log(<span class="fn">JSON</span>.stringify(user)); <span class="cm">// {"name":"Alice","age":30}</span>` },
+          { n:13, t:`<span class="fn">console</span>.log(user[ID]);            <span class="cm">// 123</span>` },
+        ],
+        activeLines: [7, 8],
+        highlightLines: [11, 12],
+        warnLines: [],
+        registry: {
+          label: 'Local Symbols',
+          local: [
+            { desc: 'id',     color: '#06b6d4', id: 'ID',     note:'→ user[ID] = 123' },
+            { desc: 'secret', color: '#ec4899', id: 'SECRET',  note:'→ user[SECRET] = "hidden"' },
+          ],
+          global: [],
+          wellKnown: [],
+          note: `Object.keys(user)    →  <span class="a1-text">['name', 'age']</span>  ⚠️\nJSON.stringify(user) →  <span class="a1-text">{"name":"Alice","age":30}</span>\nuser[ID]             →  <span class="ok-text">123</span>  ✓`,
+        },
+        console: [
+          { type: 'info', text: "['name', 'age']" },
+          { type: 'warn', text: '{"name":"Alice","age":30}' },
+          { type: 'ok',   text: '123' },
+        ],
+        title: 'Symbols as Object Keys',
+        desc: `Use bracket notation to set a symbol as a property key: <code>obj[sym] = value</code>. In object literals use <strong>computed property</strong> syntax: <code>[sym]: value</code>.<br><br>Symbol-keyed properties are <strong>invisible to normal enumeration</strong> — hidden from <code>for...in</code>, <code>Object.keys()</code>, <code>Object.values()</code>, <code>Object.entries()</code>, and <code>JSON.stringify()</code>.<br><br>You can still retrieve them with <code>Object.getOwnPropertySymbols(obj)</code> or <code>Reflect.ownKeys(obj)</code>.`,
+        tip: `⚠️ Symbol properties are non-enumerable by default — great for metadata that shouldn't appear in JSON or loops, but not truly secret.`,
+        tipVariant: 'warn',
+      },
+
+      /* ── Step 3: Symbol.for() global registry ───────────────────────────── */
+      {
+        phase: 'exec',
+        phaseLabel: 'Global Registry',
+        phaseDesc: '— Symbol.for() shares symbols across the entire runtime',
+        badgeText: 'Step 3 — Symbol.for()',
+        code: [
+          { n:1,  t:`<span class="cm">// Symbol.for() — get OR create from global registry</span>` },
+          { n:2,  t:`<span class="kw">const</span> g1 = <span class="sym">Symbol</span>.for(<span class="str">'user.id'</span>);` },
+          { n:3,  t:`<span class="kw">const</span> g2 = <span class="sym">Symbol</span>.for(<span class="str">'user.id'</span>); <span class="cm">// same!</span>` },
+          { n:4,  t:``, sep:true },
+          { n:5,  t:`<span class="fn">console</span>.log(g1 === g2); <span class="cm">// true</span>` },
+          { n:6,  t:``, sep:true },
+          { n:7,  t:`<span class="cm">// Retrieve the key string from a global symbol</span>` },
+          { n:8,  t:`<span class="fn">console</span>.log(<span class="sym">Symbol</span>.keyFor(g1)); <span class="cm">// "user.id"</span>` },
+          { n:9,  t:``, sep:true },
+          { n:10, t:`<span class="cm">// Local symbols are NOT in registry</span>` },
+          { n:11, t:`<span class="kw">const</span> local = <span class="sym">Symbol</span>(<span class="str">'test'</span>);` },
+          { n:12, t:`<span class="fn">console</span>.log(<span class="sym">Symbol</span>.keyFor(local)); <span class="cm">// undefined</span>` },
+        ],
+        activeLines: [2, 3],
+        highlightLines: [5],
+        warnLines: [12],
+        registry: {
+          label: 'Local Symbols',
+          local: [
+            { desc: 'test', color: '#8b949e', id: 'local' },
+          ],
+          global: [
+            { desc: 'user.id', color: '#10b981', id: 'g1_g2', note:'g1 === g2 → true' },
+          ],
+          wellKnown: [],
+          note: `g1 === g2              →  <span class="ok-text">true</span>  ✓\nSymbol.keyFor(g1)      →  <span class="ok-text">"user.id"</span>\nSymbol.keyFor(local)   →  <span class="err-text">undefined</span>  (not in registry)`,
+        },
+        console: [
+          { type: 'ok',   text: 'true' },
+          { type: 'ok',   text: '"user.id"' },
+          { type: 'warn', text: 'undefined' },
+        ],
+        title: 'Symbol.for() — Global Registry',
+        desc: `<code>Symbol.for(key)</code> checks the <strong>global symbol registry</strong> first. If a symbol with that key exists, it returns it — otherwise it creates and registers a new one. Every subsequent call with the same key returns the <em>same</em> symbol.<br><br><code>Symbol.keyFor(sym)</code> reverses the lookup: given a global symbol, it returns its string key. For local symbols created with <code>Symbol()</code> it returns <code>undefined</code> — they live outside the registry.<br><br>Global symbols are useful for <strong>cross-module</strong> or cross-realm sharing without needing an import.`,
+        tip: `💡 Use Symbol.for() when you need the same symbol in multiple files. Use Symbol() when you need a symbol that is absolutely private to one module.`,
+        tipVariant: 'default',
+      },
+
+      /* ── Step 4: Well-Known Symbols ─────────────────────────────────────── */
+      {
+        phase: 'advanced',
+        phaseLabel: 'Well-Known',
+        phaseDesc: '— built-in symbols that hook into JavaScript engine behavior',
+        badgeText: 'Step 4 — Well-Known Symbols',
+        code: [
+          { n:1,  t:`<span class="cm">// JavaScript's built-in Well-Known Symbols</span>` },
+          { n:2,  t:`<span class="sym">Symbol</span>.iterator     <span class="cm">// for...of, spread, destructuring</span>` },
+          { n:3,  t:`<span class="sym">Symbol</span>.toPrimitive  <span class="cm">// type coercion control</span>` },
+          { n:4,  t:`<span class="sym">Symbol</span>.hasInstance  <span class="cm">// instanceof operator hook</span>` },
+          { n:5,  t:`<span class="sym">Symbol</span>.toStringTag  <span class="cm">// Object.prototype.toString</span>` },
+          { n:6,  t:`<span class="sym">Symbol</span>.species      <span class="cm">// constructor for derived objects</span>` },
+          { n:7,  t:`<span class="sym">Symbol</span>.asyncIterator <span class="cm">// for await...of</span>` },
+          { n:8,  t:``, sep:true },
+          { n:9,  t:`<span class="cm">// They live on the Symbol constructor itself</span>` },
+          { n:10, t:`<span class="fn">console</span>.log(<span class="kw">typeof</span> <span class="sym">Symbol</span>.iterator); <span class="cm">// "symbol"</span>` },
+          { n:11, t:``, sep:true },
+          { n:12, t:`<span class="cm">// Check: does Array have an iterator?</span>` },
+          { n:13, t:`<span class="fn">console</span>.log(<span class="sym">Symbol</span>.iterator <span class="kw">in</span> []); <span class="cm">// true</span>` },
+        ],
+        activeLines: [2,3,4,5,6,7],
+        highlightLines: [10, 13],
+        warnLines: [],
+        registry: {
+          label: 'Well-Known Symbols',
+          local: [],
+          global: [],
+          wellKnown: [
+            { desc: 'Symbol.iterator',      color: '#06b6d4' },
+            { desc: 'Symbol.toPrimitive',   color: '#ec4899' },
+            { desc: 'Symbol.hasInstance',   color: '#a855f7' },
+            { desc: 'Symbol.toStringTag',   color: '#10b981' },
+            { desc: 'Symbol.species',       color: '#f97316' },
+            { desc: 'Symbol.asyncIterator', color: '#22d3ee' },
+          ],
+          note: `typeof Symbol.iterator  →  <span class="a3-text">"symbol"</span>\nSymbol.iterator in []   →  <span class="ok-text">true</span>  ✓\nThese are shared globally — always the same symbol`,
+        },
+        console: [
+          { type: 'sym',  text: '"symbol"' },
+          { type: 'ok',   text: 'true' },
+        ],
+        title: 'Well-Known Symbols',
+        desc: `Well-known symbols are pre-defined symbols stored as static properties of <code>Symbol</code>. They serve as <strong>hooks into the JavaScript engine</strong> — implementing one gives your object special superpowers.<br><br><code>Symbol.iterator</code> makes objects work with <code>for...of</code>, spread (<code>...</code>), and destructuring. <code>Symbol.toPrimitive</code> controls how your object converts to a primitive. <code>Symbol.hasInstance</code> customizes the <code>instanceof</code> operator.<br><br>These symbols are globally unique — <code>Symbol.iterator</code> is always the exact same symbol, everywhere.`,
+        tip: `💡 Implementing a well-known symbol is like implementing an interface in typed languages — you're opting into a protocol the engine already knows how to use.`,
+        tipVariant: 'a3',
+      },
+
+      /* ── Step 5: Symbol.iterator in practice ────────────────────────────── */
+      {
+        phase: 'advanced',
+        phaseLabel: 'Well-Known',
+        phaseDesc: '— implementing Symbol.iterator makes any object iterable',
+        badgeText: 'Step 5 — Symbol.iterator',
+        code: [
+          { n:1,  t:`<span class="kw">const</span> range = {` },
+          { n:2,  t:`  from: <span class="num">1</span>, to: <span class="num">5</span>,` },
+          { n:3,  t:`  [<span class="sym">Symbol</span>.iterator]() {   <span class="cm">// ← hook!</span>` },
+          { n:4,  t:`    <span class="kw">let</span> cur = <span class="kw">this</span>.from;` },
+          { n:5,  t:`    <span class="kw">const</span> end = <span class="kw">this</span>.to;` },
+          { n:6,  t:`    <span class="kw">return</span> {` },
+          { n:7,  t:`      next() {` },
+          { n:8,  t:`        <span class="kw">if</span> (cur <= end)` },
+          { n:9,  t:`          <span class="kw">return</span> { value: cur++, done: <span class="kw">false</span> };` },
+          { n:10, t:`        <span class="kw">return</span> { done: <span class="kw">true</span> };` },
+          { n:11, t:`      }` },
+          { n:12, t:`    };` },
+          { n:13, t:`  }` },
+          { n:14, t:`};` },
+          { n:15, t:``, sep:true },
+          { n:16, t:`<span class="kw">for</span> (<span class="kw">const</span> n <span class="kw">of</span> range) <span class="fn">console</span>.log(n); <span class="cm">// 1 2 3 4 5</span>` },
+          { n:17, t:`<span class="fn">console</span>.log([...range]);          <span class="cm">// [1,2,3,4,5]</span>` },
+        ],
+        activeLines: [3],
+        highlightLines: [16, 17],
+        warnLines: [],
+        registry: {
+          label: 'Well-Known Symbols in Use',
+          local: [],
+          global: [],
+          wellKnown: [
+            { desc: 'Symbol.iterator', color: '#06b6d4', note: '← range implements this' },
+          ],
+          note: `range[Symbol.iterator]  →  <span class="ok-text">function</span>  ✓\nfor...of range          →  <span class="ok-text">1, 2, 3, 4, 5</span>\n[...range]              →  <span class="ok-text">[1, 2, 3, 4, 5]</span>`,
+        },
+        console: [
+          { type: 'ok',   text: '1' },
+          { type: 'ok',   text: '2' },
+          { type: 'ok',   text: '3' },
+          { type: 'ok',   text: '4' },
+          { type: 'ok',   text: '5' },
+          { type: 'info', text: '[1, 2, 3, 4, 5]' },
+        ],
+        title: 'Symbol.iterator in Practice',
+        desc: `By implementing <code>[Symbol.iterator]()</code> on any object, you make it <strong>iterable</strong> — compatible with <code>for...of</code>, spread syntax, destructuring, <code>Array.from()</code>, and any other iterator-consuming construct.<br><br>The method must return an <strong>iterator object</strong> with a <code>next()</code> method that returns <code>{ value, done }</code> pairs.<br><br>This is exactly how arrays, strings, Maps, and Sets become iterable in JavaScript — they all implement <code>Symbol.iterator</code>.`,
+        tip: `💡 Once you implement Symbol.iterator, your object speaks the iteration protocol — it works everywhere arrays work: for...of, spread, destructuring, Promise.all(), etc.`,
+        tipVariant: 'ok',
+      },
+
+      /* ── Step 6: Symbol.toPrimitive ─────────────────────────────────────── */
+      {
+        phase: 'advanced',
+        phaseLabel: 'Well-Known',
+        phaseDesc: '— Symbol.toPrimitive controls how objects convert to primitives',
+        badgeText: 'Step 6 — Symbol.toPrimitive',
+        code: [
+          { n:1,  t:`<span class="kw">const</span> price = {` },
+          { n:2,  t:`  value: <span class="num">100</span>,` },
+          { n:3,  t:`  [<span class="sym">Symbol</span>.toPrimitive](hint) {` },
+          { n:4,  t:`    <span class="cm">// hint: "string" | "number" | "default"</span>` },
+          { n:5,  t:`    <span class="kw">if</span> (hint === <span class="str">'string'</span>)  <span class="kw">return</span> <span class="str">\`$\${this.value}\`</span>;` },
+          { n:6,  t:`    <span class="kw">if</span> (hint === <span class="str">'number'</span>)  <span class="kw">return</span> <span class="kw">this</span>.value;` },
+          { n:7,  t:`    <span class="kw">return</span> <span class="kw">this</span>.value; <span class="cm">// default</span>` },
+          { n:8,  t:`  }` },
+          { n:9,  t:`};` },
+          { n:10, t:``, sep:true },
+          { n:11, t:`<span class="fn">console</span>.log(<span class="fn">String</span>(price));     <span class="cm">// "$100"  (hint: string)</span>` },
+          { n:12, t:`<span class="fn">console</span>.log(<span class="fn">Number</span>(price));     <span class="cm">// 100    (hint: number)</span>` },
+          { n:13, t:`<span class="fn">console</span>.log(<span class="str">\`Price: \${price}\`</span>);  <span class="cm">// "Price: $100"</span>` },
+          { n:14, t:`<span class="fn">console</span>.log(price + <span class="num">50</span>);       <span class="cm">// 150    (hint: default)</span>` },
+        ],
+        activeLines: [3],
+        highlightLines: [5,6,7],
+        warnLines: [],
+        registry: {
+          label: 'Well-Known Symbols in Use',
+          local: [],
+          global: [],
+          wellKnown: [
+            { desc: 'Symbol.toPrimitive', color: '#ec4899', note: '← price implements this' },
+          ],
+          note: `String(price)      →  <span class="ok-text">"$100"</span>   (hint: "string")\nNumber(price)      →  <span class="ok-text">100</span>    (hint: "number")\n\`Price: \${price}\`  →  <span class="ok-text">"Price: $100"</span>\nprice + 50         →  <span class="ok-text">150</span>    (hint: "default")`,
+        },
+        console: [
+          { type: 'ok',   text: '"$100"' },
+          { type: 'ok',   text: '100' },
+          { type: 'ok',   text: '"Price: $100"' },
+          { type: 'ok',   text: '150' },
+        ],
+        title: 'Symbol.toPrimitive',
+        desc: `<code>Symbol.toPrimitive</code> lets you control exactly how an object converts to a primitive value. The engine calls it with a <strong>hint</strong> string: <code>"string"</code>, <code>"number"</code>, or <code>"default"</code>.<br><br><strong>Hint contexts:</strong><br>• <code>"string"</code> — template literals, <code>String()</code>, string concatenation<br>• <code>"number"</code> — <code>Number()</code>, unary <code>+</code>, comparison operators<br>• <code>"default"</code> — <code>+</code> operator with mixed types, <code>==</code>, <code>switch</code><br><br>Without this symbol, JavaScript falls back to <code>valueOf()</code> and <code>toString()</code>.`,
+        tip: `💡 Symbol.toPrimitive gives you fine-grained control that valueOf/toString can't — you see exactly how the engine intends to use the value, and can tailor the output.`,
+        tipVariant: 'a3',
+      },
+
+      /* ── Step 7: Use cases ──────────────────────────────────────────────── */
+      {
+        phase: 'exec',
+        phaseLabel: 'Use Cases',
+        phaseDesc: '— unique constants, private-ish keys, metaprogramming hooks',
+        badgeText: 'Step 7 — Practical Use Cases',
+        code: [
+          { n:1,  t:`<span class="cm">// 1. Enum-like unique constants</span>` },
+          { n:2,  t:`<span class="kw">const</span> STATUS = {` },
+          { n:3,  t:`  PENDING:  <span class="sym">Symbol</span>(<span class="str">'pending'</span>),` },
+          { n:4,  t:`  APPROVED: <span class="sym">Symbol</span>(<span class="str">'approved'</span>),` },
+          { n:5,  t:`  REJECTED: <span class="sym">Symbol</span>(<span class="str">'rejected'</span>),` },
+          { n:6,  t:`};` },
+          { n:7,  t:`<span class="cm">// Can't forge: Symbol('pending') !== STATUS.PENDING</span>` },
+          { n:8,  t:``, sep:true },
+          { n:9,  t:`<span class="cm">// 2. Private-ish object properties</span>` },
+          { n:10, t:`<span class="kw">const</span> _pwd = <span class="sym">Symbol</span>(<span class="str">'password'</span>);` },
+          { n:11, t:`<span class="kw">class</span> User {` },
+          { n:12, t:`  constructor(name, pwd) {` },
+          { n:13, t:`    <span class="kw">this</span>.name = name;` },
+          { n:14, t:`    <span class="kw">this</span>[_pwd] = pwd; <span class="cm">// hidden from JSON / for..in</span>` },
+          { n:15, t:`  }` },
+          { n:16, t:`}` },
+          { n:17, t:``, sep:true },
+          { n:18, t:`<span class="cm">// 3. Cross-module protocol (global registry)</span>` },
+          { n:19, t:`<span class="kw">const</span> DISPOSABLE = <span class="sym">Symbol</span>.for(<span class="str">'mylib.disposable'</span>);` },
+        ],
+        activeLines: [3,4,5, 10, 14, 19],
+        highlightLines: [],
+        warnLines: [],
+        registry: {
+          label: 'All Symbols Combined',
+          local: [
+            { desc: 'pending',  color: '#f97316', id: 'PENDING' },
+            { desc: 'approved', color: '#10b981', id: 'APPROVED' },
+            { desc: 'rejected', color: '#ef4444', id: 'REJECTED' },
+            { desc: 'password', color: '#ec4899', id: '_pwd' },
+          ],
+          global: [
+            { desc: 'mylib.disposable', color: '#06b6d4', id: 'DISPOSABLE' },
+          ],
+          wellKnown: [],
+          note: `Symbol('pending') === STATUS.PENDING  →  <span class="err-text">false</span>  ✓\nJSON.stringify(new User('A','x'))     →  <span class="a1-text">{"name":"A"}</span>\nSymbol.keyFor(DISPOSABLE)            →  <span class="ok-text">"mylib.disposable"</span>`,
+        },
+        console: [
+          { type: 'err',  text: 'false  // Symbol("pending") !== STATUS.PENDING' },
+          { type: 'info', text: '{"name":"Alice"}  // password hidden' },
+          { type: 'ok',   text: '"mylib.disposable"  // global key' },
+        ],
+        title: 'Practical Use Cases',
+        desc: `<strong>1. Enum-like constants</strong> — Symbols guarantee that no two status values can accidentally be equal. You can't forge <code>STATUS.PENDING</code> by writing <code>Symbol('pending')</code> — it will always be a different symbol.<br><br><strong>2. Private-ish properties</strong> — <code>this[_pwd] = value</code> hides the property from <code>for...in</code>, <code>Object.keys()</code>, and <code>JSON.stringify()</code>. Not cryptographically secret, but protects against accidental access.<br><br><strong>3. Protocol / metaprogramming</strong> — <code>Symbol.for()</code> lets you define shared protocols (like <code>DISPOSABLE</code>) that any module can implement or detect without importing a shared constant.`,
+        tip: `💡 Think of Symbols as tamper-evident property keys: they won't show up in accidental iteration, can't be recreated by description alone, and integrate cleanly with JS engine protocols via well-known symbols.`,
+        tipVariant: 'default',
+      },
+    ];
+
+    // ── State ───────────────────────────────────────────────────────────────
+    let currentStep = 0;
+    let playing = false;
+    let playTimer = null;
+
+    // ── Build code HTML ─────────────────────────────────────────────────────
+    function buildCode(step) {
+      return step.code.map(line => {
+        if (line.sep) return `<div class="c-sep"></div>`;
+        const cls = getLineClass(step, line.n);
+        return `<div class="c-line${cls ? ' '+cls : ''}" data-line="${line.n}">
+          <span class="c-num">${line.n}</span>
+          <span class="c-code">${line.t}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function getLineClass(step, n) {
+      if (step.activeLines    && step.activeLines.includes(n))    return 'active';
+      if (step.highlightLines && step.highlightLines.includes(n)) return 'highlight';
+      if (step.warnLines      && step.warnLines.includes(n))      return 'warn-line';
+      return '';
+    }
+
+    // ── Build registry HTML ─────────────────────────────────────────────────
+    // Pill color palette — deterministic per index
+    const PILL_COLORS = [
+      ['#06b6d4','rgba(6,182,212,0.15)'],
+      ['#ec4899','rgba(236,72,153,0.15)'],
+      ['#a855f7','rgba(168,85,247,0.15)'],
+      ['#10b981','rgba(16,185,129,0.15)'],
+      ['#f97316','rgba(249,115,22,0.15)'],
+      ['#ef4444','rgba(239,68,68,0.15)'],
+      ['#22d3ee','rgba(34,211,238,0.15)'],
+      ['#fbbf24','rgba(251,191,36,0.15)'],
+      ['#8b5cf6','rgba(139,92,246,0.15)'],
+    ];
+
+    function symPill(sym, index, isWellKnown) {
+      const col = sym.color || PILL_COLORS[index % PILL_COLORS.length][0];
+      const bg  = sym.color
+        ? col.replace(')', ', 0.12)').replace('rgb', 'rgba').replace('#', 'rgba(').split('rgba(').pop()
+        : PILL_COLORS[index % PILL_COLORS.length][1];
+
+      // Parse hex -> rgba for bg
+      let bgStyle;
+      if (sym.color && sym.color.startsWith('#')) {
+        const r = parseInt(sym.color.slice(1,3),16);
+        const g = parseInt(sym.color.slice(3,5),16);
+        const b = parseInt(sym.color.slice(5,7),16);
+        bgStyle = `rgba(${r},${g},${b},0.13)`;
+      } else {
+        bgStyle = PILL_COLORS[index % PILL_COLORS.length][1];
+      }
+
+      const wkBadge = isWellKnown ? `<span class="wk-badge">built-in</span>` : '';
+      const noteHtml = sym.note
+        ? `<span style="font-size:10px;color:var(--muted);opacity:0.8"> ${sym.note}</span>`
+        : '';
+
+      return `<div class="sym-pill" style="color:${col};background:${bgStyle};border-color:${col}">
+        <div class="sym-pill-dot" style="background:${col}"></div>
+        Symbol(<span style="opacity:0.75">'</span>${sym.desc}<span style="opacity:0.75">'</span>)
+        ${wkBadge}${noteHtml}
+      </div>`;
+    }
+
+    function buildRegistry(step) {
+      const reg = step.registry;
+      let html = `<span class="mem-phase${step.phase === 'exec' ? ' exec' : step.phase === 'advanced' ? ' advanced' : ''}">${step.phaseLabel}</span>`;
+
+      const hasLocal    = reg.local    && reg.local.length > 0;
+      const hasGlobal   = reg.global   && reg.global.length > 0;
+      const hasWellKnown= reg.wellKnown&& reg.wellKnown.length > 0;
+
+      if (!hasLocal && !hasGlobal && !hasWellKnown) {
+        html += `<div class="reg-empty">No symbols created yet...</div>`;
+      }
+
+      if (hasLocal) {
+        html += `<div class="reg-section-label">Local Symbols — Symbol()</div>`;
+        html += `<div class="reg-pills">${reg.local.map((s,i) => symPill(s,i,false)).join('')}</div>`;
+      }
+
+      if (hasGlobal) {
+        html += `<div class="reg-section-label">Global Registry — Symbol.for()</div>`;
+        html += `<div class="reg-pills">${reg.global.map((s,i) => symPill(s,i,false)).join('')}</div>`;
+      }
+
+      if (hasWellKnown) {
+        html += `<div class="reg-section-label">Well-Known Symbols</div>`;
+        html += `<div class="reg-pills" style="flex-direction:column;align-items:flex-start">${reg.wellKnown.map((s,i) => symPill(s,i,true)).join('')}</div>`;
+      }
+
+      if (reg.note) {
+        html += `<div class="reg-note">${reg.note}</div>`;
+      }
+
+      return html;
+    }
+
+    // ── Render ──────────────────────────────────────────────────────────────
+    function render() {
+      const s = STEPS[currentStep];
+      const total = STEPS.length;
+
+      // Phase banner
+      const banner = document.getElementById('phase-banner');
+      banner.className = 'phase-banner' +
+        (s.phase === 'exec' ? ' exec' : s.phase === 'advanced' ? ' advanced' : '');
+      document.getElementById('phase-label').textContent = s.phaseLabel;
+      document.getElementById('phase-desc').textContent  = s.phaseDesc;
+      document.getElementById('phase-step').textContent  = `Step ${currentStep + 1} / ${total}`;
+
+      // Code panel
+      document.getElementById('code-body').innerHTML = buildCode(s);
+      document.getElementById('code-phase-badge').textContent = s.badgeText;
+
+      // Error/warn glow on code panel
+      const panelCode = document.getElementById('panel-code');
+      panelCode.classList.remove('error-glow', 'warn-glow');
+      if (s.warnLines && s.warnLines.length > 0) panelCode.classList.add('warn-glow');
+
+      // Registry panel
+      document.getElementById('reg-body').innerHTML = buildRegistry(s);
+      document.getElementById('reg-badge').textContent =
+        s.registry.global && s.registry.global.length > 0 ? 'Local + Global' :
+        s.registry.wellKnown && s.registry.wellKnown.length > 0 ? 'Well-Known' :
+        'Local Symbols';
+
+      // Explanation
+      document.getElementById('ex-num').textContent   = `Step ${currentStep + 1} of ${total}`;
+      document.getElementById('ex-badge').textContent = `Step ${currentStep + 1} of ${total} — ${s.title}`;
+      document.getElementById('ex-title').textContent = s.title;
+      document.getElementById('ex-desc').innerHTML    = s.desc;
+
+      const tip = document.getElementById('ex-tip');
+      tip.innerHTML = s.tip;
+      tip.className = 'ex-tip' +
+        (s.tipVariant === 'warn' ? ' warn-tip' :
+         s.tipVariant === 'ok'   ? ' ok-tip'   :
+         s.tipVariant === 'a3'   ? ' a3-tip'   : '');
+
+      // Console
+      const conBody = document.getElementById('con-body');
+      if (!s.console || s.console.length === 0) {
+        conBody.innerHTML = '<div class="con-empty">No output yet</div>';
+      } else {
+        conBody.innerHTML = s.console.map(c => `
+          <div class="con-line">
+            <span class="con-prompt">${c.type === 'err' ? '✕' : '›'}</span>
+            <span class="co-${c.type}">${c.text}</span>
+          </div>`).join('');
+      }
+
+      // Dots
+      const dots = document.getElementById('s-dots');
+      dots.innerHTML = STEPS.map((_, i) => `
+        <div class="s-dot${i === currentStep ? ' on' : i < currentStep ? ' done' : ''}"
+             onclick="goToStep(${i})" title="Step ${i+1}"></div>`).join('');
+
+      // Counter
+      const phaseLabel = s.phase === 'basics' ? 'Basics' :
+                         s.phase === 'exec'    ? 'Registry' : 'Well-Known';
+      document.getElementById('s-counter').innerHTML =
+        `<b>${phaseLabel}</b> · ${currentStep + 1} / ${total}`;
+
+      // Buttons
+      document.getElementById('btn-prev').disabled = currentStep === 0;
+      document.getElementById('btn-next').disabled = currentStep === total - 1;
+    }
+
+    // ── Navigation ──────────────────────────────────────────────────────────
+    function prevStep() { if (currentStep > 0) { currentStep--; render(); } }
+    function nextStep() {
+      if (currentStep < STEPS.length - 1) { currentStep++; render(); }
+      else if (playing) stopPlay();
+    }
+    function goToStep(i) { currentStep = i; render(); }
+
+    function togglePlay() { playing ? stopPlay() : startPlay(); }
+    function startPlay() {
+      playing = true;
+      document.getElementById('btn-play').textContent = '⏸ Pause';
+      document.getElementById('btn-play').classList.add('playing');
+      playTimer = setInterval(() => {
+        if (currentStep < STEPS.length - 1) { currentStep++; render(); }
+        else stopPlay();
+      }, 1800);
+    }
+    function stopPlay() {
+      playing = false;
+      clearInterval(playTimer);
+      document.getElementById('btn-play').textContent = '⏵ Auto-play';
+      document.getElementById('btn-play').classList.remove('playing');
+    }
+
+    // Keyboard nav
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextStep();
+      if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   prevStep();
+      if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+    });
+
+    // Init
+    buildThemePicker();
+    render();
+  </script>
+</body>
+</html>

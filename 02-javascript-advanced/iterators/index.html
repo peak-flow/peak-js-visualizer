@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="neon">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iterators &amp; Generators | JavaScript Visualized</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ── Theme tokens ──────────────────────────────────────────────────────── */
+    [data-theme="neon"] {
+      --bg: #0d1117; --surface: #161b22; --card: #1c2128; --border: #30363d;
+      --text: #e6edf3; --muted: #8b949e; --subtle: #21262d;
+      --a1: #06b6d4; --a2: #ec4899; --a3: #a855f7;
+      --ok: #10b981; --warn: #f97316; --err: #ef4444;
+      --r: 8px; --code-bg: #0d1117; --btn-text: #000;
+      --sh: none;
+    }
+    [data-theme="obsidian"] {
+      --bg: #09090b; --surface: #111115; --card: #18181c; --border: #27272a;
+      --text: #fafafa; --muted: #71717a; --subtle: #1c1c1f;
+      --a1: #22d3ee; --a2: #f59e0b; --a3: #4ade80;
+      --ok: #22c55e; --warn: #f59e0b; --err: #f87171;
+      --r: 5px; --code-bg: #050507; --btn-text: #000;
+      --sh: none;
+    }
+    [data-theme="slate"] {
+      --bg: #f8fafc; --surface: #f1f5f9; --card: #e2e8f0; --border: #cbd5e1;
+      --text: #0f172a; --muted: #475569; --subtle: #e8edf4;
+      --a1: #0284c7; --a2: #7c3aed; --a3: #0891b2;
+      --ok: #059669; --warn: #d97706; --err: #dc2626;
+      --r: 6px; --code-bg: #f1f5f9; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="github"] {
+      --bg: #ffffff; --surface: #f6f8fa; --card: #f0f2f5; --border: #d0d7de;
+      --text: #1f2328; --muted: #656d76; --subtle: #eaeef2;
+      --a1: #0969da; --a2: #cf222e; --a3: #8250df;
+      --ok: #1a7f37; --warn: #9a6700; --err: #cf222e;
+      --r: 8px; --code-bg: #f6f8fa; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="paper"] {
+      --bg: #fdfbf7; --surface: #f5f0e8; --card: #ede8dd; --border: #d4c9b8;
+      --text: #2c2416; --muted: #7a6a54; --subtle: #ece7db;
+      --a1: #0891b2; --a2: #be185d; --a3: #7c3aed;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 10px; --code-bg: #f5f0e8; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.04);
+    }
+    [data-theme="lavender"] {
+      --bg: #f5f3ff; --surface: #ede9fe; --card: #ddd6fe; --border: #c4b5fd;
+      --text: #1e1b4b; --muted: #5b21b6; --subtle: #e8e4fc;
+      --a1: #6d28d9; --a2: #db2777; --a3: #0891b2;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 12px; --code-bg: #ede9fe; --btn-text: #fff;
+      --sh: 0 3px 10px rgba(109,40,217,0.12), 0 1px 4px rgba(109,40,217,0.06);
+    }
+    [data-theme="synth"] {
+      --bg: #0d0015; --surface: #180028; --card: #220040; --border: #400080;
+      --text: #f0e8ff; --muted: #8050b0; --subtle: #1e0035;
+      --a1: #e879f9; --a2: #fbbf24; --a3: #67e8f9;
+      --ok: #4ade80; --warn: #fbbf24; --err: #f87171;
+      --r: 4px; --code-bg: #0a000f; --btn-text: #000;
+      --sh: none;
+    }
+
+    /* ── Reset + Base ──────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      transition: background 0.25s, color 0.25s;
+      min-height: 100vh;
+    }
+    code, .mono {
+      font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ── Navbar ────────────────────────────────────────────────────────────── */
+    .nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--sh);
+    }
+    .nav-back { font-size: 12px; color: var(--muted); text-decoration: none; display: flex; align-items: center; gap: 4px; }
+    .nav-back:hover { color: var(--a1); }
+    .nav-sep  { color: var(--border); font-size: 16px; }
+    .nav-brand { font-size: 14px; font-weight: 700; color: var(--a1); letter-spacing: -0.01em; }
+    .nav-crumb { font-size: 12px; color: var(--muted); }
+    .nav-space { flex: 1; }
+    .nav-pill  {
+      font-size: 10px; font-weight: 600; padding: 3px 10px;
+      border-radius: 99px; border: 1px solid var(--a1); color: var(--a1); opacity: 0.7;
+    }
+    .nav-icon-btn {
+      width: 32px; height: 32px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--card);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 14px; transition: all 0.15s;
+      position: relative;
+    }
+    .nav-icon-btn:hover { border-color: var(--a1); color: var(--a1); }
+
+    /* Theme panel */
+    .theme-panel {
+      position: absolute; top: calc(100% + 8px); right: 0;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px;
+      width: 290px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 200;
+    }
+    .theme-panel.open { display: block; }
+    .theme-section-label {
+      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.12em; color: var(--muted); margin-bottom: 8px;
+    }
+    .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 12px; }
+    .theme-grid:last-child { margin-bottom: 0; }
+    .theme-opt {
+      padding: 7px 9px; border-radius: 6px; border: 2px solid transparent;
+      cursor: pointer; display: flex; align-items: center; gap: 7px;
+      transition: border-color 0.15s; overflow: hidden; min-width: 0;
+    }
+    .theme-opt:hover { border-color: rgba(128,128,200,0.3); }
+    .theme-opt.active { border-color: var(--a1); }
+    .theme-swatches { display: flex; gap: 2px; flex-shrink: 0; }
+    .tswatch { width: 11px; height: 11px; border-radius: 2px; }
+    .theme-opt-name { font-size: 10.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+    /* ── Page header ───────────────────────────────────────────────────────── */
+    .page-header {
+      padding: 28px 24px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-row { display: flex; align-items: flex-start; gap: 16px; }
+    .header-icon {
+      width: 52px; height: 52px; border-radius: var(--r);
+      background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; flex-shrink: 0; box-shadow: var(--sh);
+    }
+    .header-title { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+    .header-sub   { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .header-tags  { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+    .tag     { padding: 3px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); font-size: 10.5px; color: var(--muted); }
+    .tag-a1  { border-color: var(--a1); color: var(--a1); }
+    .tag-a2  { border-color: var(--a2); color: var(--a2); }
+    .tag-a3  { border-color: var(--a3); color: var(--a3); }
+
+    /* ── Phase banner ──────────────────────────────────────────────────────── */
+    .phase-banner {
+      margin: 0 24px;
+      margin-top: 20px;
+      padding: 10px 16px;
+      border-radius: var(--r);
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s;
+    }
+    .phase-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--a1); flex-shrink: 0;
+    }
+    .phase-banner.gen .phase-dot { background: var(--ok); }
+    .phase-banner.infinite .phase-dot { background: var(--warn); }
+    .phase-banner.practical .phase-dot { background: var(--a3); }
+    .phase-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--a1); }
+    .phase-banner.gen .phase-label { color: var(--ok); }
+    .phase-banner.infinite .phase-label { color: var(--warn); }
+    .phase-banner.practical .phase-label { color: var(--a3); }
+    .phase-desc { font-size: 12px; color: var(--muted); margin-left: 4px; }
+    .phase-step { margin-left: auto; font-size: 11px; color: var(--muted); font-family: 'Fira Code', monospace; }
+
+    /* ── Layout ────────────────────────────────────────────────────────────── */
+    .main { padding: 20px 24px 40px; display: flex; flex-direction: column; gap: 18px; }
+    .cols {
+      display: grid;
+      grid-template-columns: 5fr 4fr;
+      gap: 18px;
+    }
+    @media (max-width: 860px) {
+      .cols { grid-template-columns: 1fr; }
+    }
+
+    /* ── Panel ─────────────────────────────────────────────────────────────── */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+      box-shadow: var(--sh);
+      transition: box-shadow 0.3s;
+    }
+    /* Dark mode glows */
+    [data-theme="neon"]    .panel-code    { box-shadow: 0 0 22px rgba(6,182,212,0.18); }
+    [data-theme="neon"]    .panel-mem     { box-shadow: 0 0 22px rgba(236,72,153,0.18); }
+    [data-theme="neon"]    .panel-explain { box-shadow: 0 0 16px rgba(168,85,247,0.15); }
+    [data-theme="obsidian"].panel-code    { box-shadow: 0 0 18px rgba(34,211,238,0.15); }
+    [data-theme="obsidian"].panel-mem     { box-shadow: 0 0 18px rgba(245,158,11,0.15); }
+    [data-theme="synth"]   .panel-code    { box-shadow: 0 0 28px rgba(232,121,249,0.3); }
+    [data-theme="synth"]   .panel-mem     { box-shadow: 0 0 28px rgba(251,191,36,0.25); }
+
+    .panel-head {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .panel-dot   { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .panel-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; }
+    .panel-badge { margin-left: auto; font-size: 9.5px; padding: 2px 8px; border-radius: 99px; border: 1px solid currentColor; opacity: 0.65; }
+
+    /* ── Code panel ────────────────────────────────────────────────────────── */
+    .code-body {
+      padding: 12px 0;
+      font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 14px;
+      line-height: 1.8;
+      background: var(--code-bg);
+    }
+    .c-line { display: flex; align-items: baseline; padding: 0 14px; gap: 10px; transition: background 0.2s; }
+    .c-line.active {
+      background: color-mix(in srgb, var(--a1) 10%, transparent);
+      border-left: 2px solid var(--a1);
+      padding-left: 12px;
+    }
+    .c-line.active-gen {
+      background: color-mix(in srgb, var(--ok) 10%, transparent);
+      border-left: 2px solid var(--ok);
+      padding-left: 12px;
+    }
+    .c-line.active-yield {
+      background: color-mix(in srgb, var(--warn) 10%, transparent);
+      border-left: 2px solid var(--warn);
+      padding-left: 12px;
+    }
+    .c-line.active-a3 {
+      background: color-mix(in srgb, var(--a3) 10%, transparent);
+      border-left: 2px solid var(--a3);
+      padding-left: 12px;
+    }
+    .c-line.scan {
+      background: color-mix(in srgb, var(--a3) 6%, transparent);
+    }
+    .c-num { min-width: 20px; text-align: right; font-size: 13px; color: var(--border); user-select: none; flex-shrink: 0; transition: color 0.2s; }
+    .c-line.active .c-num      { color: var(--a1); }
+    .c-line.active-gen .c-num  { color: var(--ok); }
+    .c-line.active-yield .c-num{ color: var(--warn); }
+    .c-line.active-a3 .c-num   { color: var(--a3); }
+    .c-code { flex: 1; color: var(--text); }
+    .c-sep { display: block; height: 6px; }
+
+    /* Syntax */
+    .kw  { color: var(--a2); }
+    .kwg { color: var(--ok); }        /* function* / yield keywords */
+    .fn  { color: var(--a1); }
+    .str { color: var(--ok); }
+    .num { color: var(--warn); }
+    .cm  { color: var(--muted); font-style: italic; font-size: 13px; }
+    .sym { color: var(--a3); }        /* Symbol.iterator */
+    .op  { color: var(--a2); }        /* operators */
+
+    /* ── Iterator State panel ──────────────────────────────────────────────── */
+    .mem-body { padding: 12px 14px; min-height: 200px; }
+    .mem-phase {
+      font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; padding: 3px 10px; border-radius: 99px;
+      display: inline-block; margin-bottom: 12px;
+      border: 1px solid var(--a1);
+      background: color-mix(in srgb, var(--a1) 10%, transparent);
+      color: var(--a1);
+      transition: all 0.2s;
+    }
+    .mem-phase.gen     { border-color: var(--ok);   background: color-mix(in srgb, var(--ok)   10%, transparent); color: var(--ok); }
+    .mem-phase.inf     { border-color: var(--warn);  background: color-mix(in srgb, var(--warn)  10%, transparent); color: var(--warn); }
+    .mem-phase.prac    { border-color: var(--a3);   background: color-mix(in srgb, var(--a3)   10%, transparent); color: var(--a3); }
+
+    /* Iterator state grid */
+    .iter-state {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .iter-field {
+      padding: 8px 10px;
+      border-radius: calc(var(--r) - 2px);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: all 0.25s;
+    }
+    .iter-field.highlight-val  { border-color: var(--ok);   background: color-mix(in srgb, var(--ok)   8%, transparent); }
+    .iter-field.highlight-done { border-color: var(--err);  background: color-mix(in srgb, var(--err)  8%, transparent); }
+    .iter-field.highlight-a1   { border-color: var(--a1);   background: color-mix(in srgb, var(--a1)   8%, transparent); }
+    .iter-field-label {
+      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--muted); margin-bottom: 4px;
+    }
+    .iter-field-val {
+      font-family: 'Fira Code', monospace;
+      font-size: 15px; font-weight: 600;
+      color: var(--text);
+    }
+    .iter-field-val.val-ok   { color: var(--ok); }
+    .iter-field-val.val-done { color: var(--err); }
+    .iter-field-val.val-a1   { color: var(--a1); }
+    .iter-field-val.val-mute { color: var(--muted); }
+
+    /* Value tape */
+    .tape-label {
+      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--muted); margin-bottom: 6px;
+    }
+    .tape {
+      display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 12px;
+    }
+    .tape-empty { color: var(--muted); font-size: 13px; font-style: italic; }
+    .tape-item {
+      padding: 3px 9px; border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: 'Fira Code', monospace;
+      font-size: 13px; color: var(--text);
+      transition: all 0.2s;
+    }
+    .tape-item.new-item {
+      animation: tapePop 0.35s ease;
+      border-color: var(--ok);
+      color: var(--ok);
+      background: color-mix(in srgb, var(--ok) 10%, transparent);
+    }
+    .tape-item.current {
+      border-color: var(--a1);
+      color: var(--a1);
+      background: color-mix(in srgb, var(--a1) 12%, transparent);
+    }
+    @keyframes tapePop {
+      0%   { transform: scale(0.7); opacity: 0; }
+      60%  { transform: scale(1.12); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Pause-point indicator */
+    .pause-section { margin-top: 4px; }
+    .pause-label {
+      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--muted); margin-bottom: 6px;
+    }
+    .pause-track {
+      display: flex; gap: 4px; align-items: center; flex-wrap: wrap;
+    }
+    .pause-node {
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Fira Code', monospace; font-size: 11px; color: var(--muted);
+      transition: all 0.25s;
+    }
+    .pause-node.done-node {
+      border-color: color-mix(in srgb, var(--ok) 50%, var(--border));
+      color: var(--ok);
+      background: color-mix(in srgb, var(--ok) 10%, transparent);
+    }
+    .pause-node.current-node {
+      border-color: var(--warn);
+      color: var(--warn);
+      background: color-mix(in srgb, var(--warn) 15%, transparent);
+      box-shadow: 0 0 8px color-mix(in srgb, var(--warn) 40%, transparent);
+    }
+    .pause-arrow {
+      font-size: 10px; color: var(--border); flex-shrink: 0;
+    }
+    .pause-status {
+      font-size: 11px; color: var(--muted); font-style: italic; margin-top: 4px;
+    }
+
+    /* Iterator object display */
+    .iter-obj {
+      font-family: 'Fira Code', monospace;
+      font-size: 12.5px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: calc(var(--r) - 2px);
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      line-height: 1.7;
+    }
+
+    .mem-empty { color: var(--muted); font-size: 14px; font-style: italic; padding: 8px 0; }
+
+    @keyframes rowFadeIn { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+    @keyframes fadeIn    { from { opacity: 0; } to { opacity: 1; } }
+
+    /* ── Explain panel ─────────────────────────────────────────────────────── */
+    .explain-body { padding: 20px 24px; display: flex; gap: 32px; align-items: flex-start; }
+    .explain-main { flex: 1; min-width: 0; }
+    .explain-aside { width: 320px; flex-shrink: 0; }
+    .ex-num   { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 6px; }
+    .ex-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 10px; line-height: 1.3; }
+    .ex-desc  { font-size: 14px; color: var(--muted); line-height: 1.75; }
+    .ex-desc code { font-family: 'Fira Code', monospace; color: var(--a1); font-size: 13px; }
+    .ex-desc strong { color: var(--text); font-weight: 600; }
+    .ex-tip {
+      margin-top: 0; padding: 14px 16px;
+      background: color-mix(in srgb, var(--a1) 7%, transparent);
+      border-left: 3px solid var(--a1); border-radius: 0 6px 6px 0;
+      font-size: 13.5px; color: var(--a1); line-height: 1.65;
+    }
+    .ex-tip code { font-family: 'Fira Code', monospace; font-size: 12.5px; }
+    .ex-tip.warn-tip  { background: color-mix(in srgb, var(--warn) 7%, transparent); border-color: var(--warn); color: var(--warn); }
+    .ex-tip.ok-tip    { background: color-mix(in srgb, var(--ok)   7%, transparent); border-color: var(--ok);   color: var(--ok);  }
+    .ex-tip.a3-tip    { background: color-mix(in srgb, var(--a3)   7%, transparent); border-color: var(--a3);   color: var(--a3);  }
+    @media (max-width: 860px) {
+      .explain-body { flex-direction: column; }
+      .explain-aside { width: 100%; }
+    }
+
+    /* ── Step controls ─────────────────────────────────────────────────────── */
+    .steps {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--r);
+      padding: 14px 20px; display: flex; align-items: center; justify-content: center;
+      gap: 14px; flex-wrap: wrap; box-shadow: var(--sh);
+    }
+    .s-btn {
+      padding: 9px 20px; border-radius: calc(var(--r) - 2px);
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit;
+      white-space: nowrap; transition: all 0.15s; user-select: none;
+    }
+    .s-btn:hover:not(:disabled) { border-color: var(--a1); color: var(--a1); }
+    .s-btn:disabled { opacity: 0.35; cursor: default; }
+    .s-btn-primary {
+      background: var(--a1); border-color: var(--a1); color: var(--btn-text);
+      font-weight: 600; min-width: 96px;
+    }
+    .s-btn-primary:hover:not(:disabled) { opacity: 0.88; border-color: var(--a1); color: var(--btn-text); }
+    .s-btn-primary.playing { background: var(--a2); border-color: var(--a2); }
+
+    .s-dots { display: flex; gap: 5px; align-items: center; }
+    .s-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); transition: all 0.2s; cursor: pointer; }
+    .s-dot:hover { background: var(--muted); }
+    .s-dot.on { background: var(--a1); width: 20px; border-radius: 4px; }
+    .s-dot.done { background: color-mix(in srgb, var(--a1) 40%, var(--border)); }
+    .s-counter { font-size: 14px; color: var(--muted); min-width: 180px; text-align: center; font-family: 'Fira Code', monospace; }
+    .s-counter b { color: var(--text); }
+
+    /* ── Console ───────────────────────────────────────────────────────────── */
+    .console {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: var(--r); overflow: hidden; box-shadow: var(--sh);
+    }
+    .con-head {
+      padding: 8px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
+      font-size: 10.5px; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .con-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--a1); }
+    .con-body { padding: 10px 14px; font-family: 'Fira Code', monospace; font-size: 14px; min-height: 44px; }
+    .con-line { display: flex; gap: 8px; padding: 2px 0; animation: fadeIn 0.25s ease; }
+    .con-prompt { color: var(--border); user-select: none; }
+    .co-warn { color: var(--warn); }
+    .co-ok   { color: var(--ok); }
+    .co-err  { color: var(--err); }
+    .co-a1   { color: var(--a1); }
+    .co-a3   { color: var(--a3); }
+    .con-empty { color: var(--muted); font-style: italic; font-size: 13.5px; padding: 4px 0; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="nav">
+    <a class="nav-back" href="../../index.html">← Back</a>
+    <span class="nav-sep">/</span>
+    <span class="nav-brand">JS Visualized</span>
+    <span class="nav-sep">/</span>
+    <span class="nav-crumb">02 Advanced</span>
+    <span class="nav-sep">/</span>
+    <span class="nav-crumb">Iterators &amp; Generators</span>
+    <span class="nav-space"></span>
+    <span class="nav-pill">Interactive</span>
+    <div class="nav-icon-btn" id="theme-btn" title="Change theme" onclick="toggleThemePanel()">🎨
+      <div class="theme-panel" id="theme-panel">
+        <div class="theme-section-label">Dark Themes</div>
+        <div class="theme-grid" id="dark-themes"></div>
+        <div class="theme-section-label">Light Themes</div>
+        <div class="theme-grid" id="light-themes"></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page header -->
+  <div class="page-header">
+    <div class="header-row">
+      <div class="header-icon">⏭️</div>
+      <div>
+        <div class="header-title">Iterators &amp; Generators</div>
+        <div class="header-sub">Custom iteration protocols and generator functions with yield</div>
+      </div>
+    </div>
+    <div class="header-tags">
+      <span class="tag tag-a1">Symbol.iterator</span>
+      <span class="tag tag-a2">next()</span>
+      <span class="tag tag-a3">yield</span>
+      <span class="tag">for...of</span>
+      <span class="tag">lazy</span>
+    </div>
+  </div>
+
+  <!-- Phase banner -->
+  <div class="phase-banner" id="phase-banner">
+    <div class="phase-dot"></div>
+    <span class="phase-label" id="phase-label">Iterator Protocol</span>
+    <span class="phase-desc" id="phase-desc">— any object with next() returning { value, done }</span>
+    <span class="phase-step" id="phase-step">Step 1 / 7</span>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Step controls (top) -->
+    <div class="steps">
+      <button class="s-btn" id="btn-prev" onclick="prevStep()">← Prev</button>
+      <div class="s-dots" id="s-dots"></div>
+      <div class="s-counter" id="s-counter"><b>Protocol</b> · 1 / 7</div>
+      <button class="s-btn" id="btn-next" onclick="nextStep()">Next →</button>
+      <button class="s-btn s-btn-primary" id="btn-play" onclick="togglePlay()">⏵ Auto-play</button>
+    </div>
+
+    <!-- 2-col panels -->
+    <div class="cols">
+
+      <!-- Code panel -->
+      <div class="panel panel-code" id="panel-code">
+        <div class="panel-head">
+          <div class="panel-dot" style="background:var(--a1)"></div>
+          <span class="panel-title" style="color:var(--a1)">Source Code</span>
+          <span class="panel-badge" id="code-phase-badge" style="color:var(--a1)">Iterator Protocol</span>
+        </div>
+        <div class="code-body" id="code-body">
+          <!-- injected by JS -->
+        </div>
+      </div>
+
+      <!-- Iterator State panel -->
+      <div class="panel panel-mem">
+        <div class="panel-head">
+          <div class="panel-dot" style="background:var(--a2)"></div>
+          <span class="panel-title" style="color:var(--a2)">Iterator State</span>
+          <span class="panel-badge" id="iter-badge" style="color:var(--a2)">Live View</span>
+        </div>
+        <div class="mem-body" id="mem-body">
+          <span class="mem-phase" id="mem-phase">Protocol</span>
+          <div id="iter-state-wrap">
+            <!-- injected by JS -->
+          </div>
+        </div>
+      </div>
+
+    </div><!-- cols -->
+
+    <!-- What's Happening — full-width row -->
+    <div class="panel panel-explain">
+      <div class="panel-head">
+        <div class="panel-dot" style="background:var(--a3)"></div>
+        <span class="panel-title" style="color:var(--a3)">What's Happening</span>
+        <span class="panel-badge" id="ex-badge" style="color:var(--a3)">Step 1 of 7</span>
+      </div>
+      <div class="explain-body">
+        <div class="explain-main">
+          <div class="ex-num" id="ex-num">Step 1 of 7</div>
+          <div class="ex-title" id="ex-title">The Iteration Protocol</div>
+          <div class="ex-desc" id="ex-desc">Loading...</div>
+        </div>
+        <div class="explain-aside">
+          <div class="ex-tip" id="ex-tip"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Console -->
+    <div class="console">
+      <div class="con-head"><div class="con-dot"></div>Console Output</div>
+      <div class="con-body" id="con-body">
+        <div class="con-empty" id="con-empty">No output yet — step through the code</div>
+      </div>
+    </div>
+
+  </div><!-- main -->
+
+  <script>
+    // ── Theme data ──────────────────────────────────────────────────────────
+    const THEMES = {
+      dark: {
+        neon:    { label:'Terminal Neon', fg:'#c9d1d9', bg:'#161b22', s:['#0d1117','#06b6d4','#ec4899','#10b981'] },
+        obsidian:{ label:'Obsidian',      fg:'#e4e4e7', bg:'#111115', s:['#09090b','#22d3ee','#f59e0b','#4ade80'] },
+        synth:   { label:'Synthwave',     fg:'#e8d5ff', bg:'#180028', s:['#0d0015','#e879f9','#fbbf24','#67e8f9'] },
+      },
+      light: {
+        slate:   { label:'Slate Cool',   fg:'#0f172a', bg:'#f1f5f9', s:['#f8fafc','#0284c7','#7c3aed','#059669'] },
+        github:  { label:'GitHub Light', fg:'#1f2328', bg:'#f6f8fa', s:['#ffffff','#0969da','#cf222e','#1a7f37'] },
+        paper:   { label:'Paper Warm',   fg:'#2c2416', bg:'#f5f0e8', s:['#fdfbf7','#0891b2','#be185d','#047857'] },
+        lavender:{ label:'Lavender',     fg:'#1e1b4b', bg:'#ede9fe', s:['#f5f3ff','#6d28d9','#db2777','#0891b2'] },
+      },
+    };
+
+    let currentTheme = 'neon';
+
+    function buildThemePicker() {
+      ['dark','light'].forEach(mode => {
+        const el = document.getElementById(mode + '-themes');
+        Object.entries(THEMES[mode]).forEach(([key, t]) => {
+          const d = document.createElement('div');
+          d.className = 'theme-opt' + (key === currentTheme ? ' active' : '');
+          d.dataset.theme = key;
+          d.style.background = t.bg;
+          d.innerHTML = `
+            <div class="theme-swatches">${t.s.map(c=>`<div class="tswatch" style="background:${c}"></div>`).join('')}</div>
+            <div class="theme-opt-name" style="color:${t.fg}">${t.label}</div>`;
+          d.addEventListener('click', e => { e.stopPropagation(); setTheme(key); });
+          el.appendChild(d);
+        });
+      });
+    }
+
+    function setTheme(key) {
+      currentTheme = key;
+      document.documentElement.setAttribute('data-theme', key);
+      document.querySelectorAll('.theme-opt').forEach(o => {
+        o.classList.toggle('active', o.dataset.theme === key);
+      });
+    }
+
+    function toggleThemePanel() {
+      document.getElementById('theme-panel').classList.toggle('open');
+    }
+    document.addEventListener('click', e => {
+      if (!document.getElementById('theme-btn').contains(e.target)) {
+        document.getElementById('theme-panel').classList.remove('open');
+      }
+    });
+
+    // ── Code blocks per step ────────────────────────────────────────────────
+    const CODE_BLOCKS = [
+      // Step 1 — The iteration protocol
+      `<div class="c-line" data-line="1"><span class="c-num">1</span><span class="c-code"><span class="cm">// An iterator = any object with a next() method</span></span></div>
+<div class="c-line" data-line="2"><span class="c-num">2</span><span class="c-code"><span class="kw">const</span> manualIterator = {</span></div>
+<div class="c-line active" data-line="3"><span class="c-num">3</span><span class="c-code">&nbsp;&nbsp;count: <span class="num">0</span>,</span></div>
+<div class="c-line active" data-line="4"><span class="c-num">4</span><span class="c-code">&nbsp;&nbsp;<span class="fn">next</span>() {</span></div>
+<div class="c-line active" data-line="5"><span class="c-num">5</span><span class="c-code">&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> (<span class="kw">this</span>.count &lt; <span class="num">3</span>) {</span></div>
+<div class="c-line active" data-line="6"><span class="c-num">6</span><span class="c-code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> { value: <span class="kw">this</span>.count++, done: <span class="kw">false</span> };</span></div>
+<div class="c-line active" data-line="7"><span class="c-num">7</span><span class="c-code">&nbsp;&nbsp;&nbsp;&nbsp;}</span></div>
+<div class="c-line active" data-line="8"><span class="c-num">8</span><span class="c-code">&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> { value: <span class="kw">undefined</span>, done: <span class="kw">true</span> };</span></div>
+<div class="c-line active" data-line="9"><span class="c-num">9</span><span class="c-code">&nbsp;&nbsp;}</span></div>
+<div class="c-line active" data-line="10"><span class="c-num">10</span><span class="c-code">};</span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="12"><span class="c-num">12</span><span class="c-code"><span class="fn">console</span>.log(manualIterator.<span class="fn">next</span>()); <span class="cm">// call next() to get values</span></span></div>`,
+
+      // Step 2 — Built-in iterables
+      `<div class="c-line" data-line="1"><span class="c-num">1</span><span class="c-code"><span class="cm">// Arrays, Strings, Maps, Sets implement Symbol.iterator</span></span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="3"><span class="c-num">3</span><span class="c-code"><span class="kw">const</span> arr = [<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>];</span></div>
+<div class="c-line active" data-line="4"><span class="c-num">4</span><span class="c-code"><span class="kw">const</span> iter = arr[<span class="sym">Symbol.iterator</span>](); <span class="cm">// get the iterator</span></span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="6"><span class="c-num">6</span><span class="c-code"><span class="cm">// for...of calls next() under the hood each iteration</span></span></div>
+<div class="c-line" data-line="7"><span class="c-num">7</span><span class="c-code"><span class="kw">for</span> (<span class="kw">const</span> val <span class="kw">of</span> arr) {</span></div>
+<div class="c-line" data-line="8"><span class="c-num">8</span><span class="c-code">&nbsp;&nbsp;<span class="fn">console</span>.log(val); <span class="cm">// 10, 20, 30</span></span></div>
+<div class="c-line" data-line="9"><span class="c-num">9</span><span class="c-code">}</span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="11"><span class="c-num">11</span><span class="c-code"><span class="cm">// Equivalent manual loop:</span></span></div>
+<div class="c-line" data-line="12"><span class="c-num">12</span><span class="c-code">iter.<span class="fn">next</span>(); <span class="cm">// { value: 10, done: false }</span></span></div>
+<div class="c-line" data-line="13"><span class="c-num">13</span><span class="c-code">iter.<span class="fn">next</span>(); <span class="cm">// { value: 20, done: false }</span></span></div>
+<div class="c-line" data-line="14"><span class="c-num">14</span><span class="c-code">iter.<span class="fn">next</span>(); <span class="cm">// { value: 30, done: false }</span></span></div>
+<div class="c-line" data-line="15"><span class="c-num">15</span><span class="c-code">iter.<span class="fn">next</span>(); <span class="cm">// { value: undefined, done: true }</span></span></div>`,
+
+      // Step 3 — Custom iterator (range)
+      `<div class="c-line" data-line="1"><span class="c-num">1</span><span class="c-code"><span class="kw">function</span> <span class="fn">range</span>(start, end) {</span></div>
+<div class="c-line" data-line="2"><span class="c-num">2</span><span class="c-code">&nbsp;&nbsp;<span class="kw">let</span> count = start;</span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="4"><span class="c-num">4</span><span class="c-code">&nbsp;&nbsp;<span class="kw">return</span> { <span class="cm">// iterator object</span></span></div>
+<div class="c-line active" data-line="5"><span class="c-num">5</span><span class="c-code">&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">next</span>() {</span></div>
+<div class="c-line active" data-line="6"><span class="c-num">6</span><span class="c-code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> (count &lt;= end) {</span></div>
+<div class="c-line active" data-line="7"><span class="c-num">7</span><span class="c-code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> { value: count++, done: <span class="kw">false</span> };</span></div>
+<div class="c-line active" data-line="8"><span class="c-num">8</span><span class="c-code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</span></div>
+<div class="c-line active" data-line="9"><span class="c-num">9</span><span class="c-code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> { value: <span class="kw">undefined</span>, done: <span class="kw">true</span> };</span></div>
+<div class="c-line active" data-line="10"><span class="c-num">10</span><span class="c-code">&nbsp;&nbsp;&nbsp;&nbsp;}</span></div>
+<div class="c-line" data-line="11"><span class="c-num">11</span><span class="c-code">&nbsp;&nbsp;};</span></div>
+<div class="c-line" data-line="12"><span class="c-num">12</span><span class="c-code">}</span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="14"><span class="c-num">14</span><span class="c-code"><span class="kw">const</span> nums = <span class="fn">range</span>(<span class="num">1</span>, <span class="num">4</span>);</span></div>
+<div class="c-line" data-line="15"><span class="c-num">15</span><span class="c-code">nums.<span class="fn">next</span>(); <span class="cm">// { value: 1, done: false }</span></span></div>`,
+
+      // Step 4 — Generator function syntax
+      `<div class="c-line" data-line="1"><span class="c-num">1</span><span class="c-code"><span class="cm">// function* declares a generator — note the star!</span></span></div>
+<div class="c-line active-gen" data-line="2"><span class="c-num">2</span><span class="c-code"><span class="kwg">function*</span> <span class="fn">range</span>(start, end) {</span></div>
+<div class="c-line" data-line="3"><span class="c-num">3</span><span class="c-code">&nbsp;&nbsp;<span class="kw">while</span> (start &lt;= end) {</span></div>
+<div class="c-line active-yield" data-line="4"><span class="c-num">4</span><span class="c-code">&nbsp;&nbsp;&nbsp;&nbsp;<span class="kwg">yield</span> start++; <span class="cm">// pause &amp; emit value</span></span></div>
+<div class="c-line" data-line="5"><span class="c-num">5</span><span class="c-code">&nbsp;&nbsp;}</span></div>
+<div class="c-line" data-line="6"><span class="c-num">6</span><span class="c-code">} <span class="cm">// implicit return → { value: undefined, done: true }</span></span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="8"><span class="c-num">8</span><span class="c-code"><span class="cm">// Calling the generator returns a generator object (NOT run yet)</span></span></div>
+<div class="c-line active-gen" data-line="9"><span class="c-num">9</span><span class="c-code"><span class="kw">const</span> gen = <span class="fn">range</span>(<span class="num">1</span>, <span class="num">3</span>); <span class="cm">// ← generator object, paused at start</span></span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="11"><span class="c-num">11</span><span class="c-code"><span class="cm">// Each next() runs until the next yield, then pauses</span></span></div>
+<div class="c-line" data-line="12"><span class="c-num">12</span><span class="c-code">gen.<span class="fn">next</span>(); <span class="cm">// { value: 1, done: false }</span></span></div>
+<div class="c-line" data-line="13"><span class="c-num">13</span><span class="c-code">gen.<span class="fn">next</span>(); <span class="cm">// { value: 2, done: false }</span></span></div>
+<div class="c-line" data-line="14"><span class="c-num">14</span><span class="c-code">gen.<span class="fn">next</span>(); <span class="cm">// { value: 3, done: false }</span></span></div>
+<div class="c-line" data-line="15"><span class="c-num">15</span><span class="c-code">gen.<span class="fn">next</span>(); <span class="cm">// { value: undefined, done: true }</span></span></div>`,
+
+      // Step 5 — Execution model / pause-resume
+      `<div class="c-line" data-line="1"><span class="c-num">1</span><span class="c-code"><span class="kwg">function*</span> <span class="fn">pauseDemo</span>() {</span></div>
+<div class="c-line" data-line="2"><span class="c-num">2</span><span class="c-code">&nbsp;&nbsp;<span class="fn">console</span>.log(<span class="str">'A — generator started'</span>);</span></div>
+<div class="c-line active-yield" data-line="3"><span class="c-num">3</span><span class="c-code">&nbsp;&nbsp;<span class="kwg">yield</span> <span class="num">1</span>; <span class="cm">// ← PAUSE #1</span></span></div>
+<div class="c-line" data-line="4"><span class="c-num">4</span><span class="c-code">&nbsp;&nbsp;<span class="fn">console</span>.log(<span class="str">'B — resumed after yield 1'</span>);</span></div>
+<div class="c-line active-yield" data-line="5"><span class="c-num">5</span><span class="c-code">&nbsp;&nbsp;<span class="kwg">yield</span> <span class="num">2</span>; <span class="cm">// ← PAUSE #2</span></span></div>
+<div class="c-line" data-line="6"><span class="c-num">6</span><span class="c-code">&nbsp;&nbsp;<span class="fn">console</span>.log(<span class="str">'C — resumed after yield 2'</span>);</span></div>
+<div class="c-line active-yield" data-line="7"><span class="c-num">7</span><span class="c-code">&nbsp;&nbsp;<span class="kwg">yield</span> <span class="num">3</span>; <span class="cm">// ← PAUSE #3</span></span></div>
+<div class="c-line" data-line="8"><span class="c-num">8</span><span class="c-code">&nbsp;&nbsp;<span class="fn">console</span>.log(<span class="str">'D — done'</span>);</span></div>
+<div class="c-line" data-line="9"><span class="c-num">9</span><span class="c-code">}</span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="11"><span class="c-num">11</span><span class="c-code"><span class="kw">const</span> g = <span class="fn">pauseDemo</span>(); <span class="cm">// create — body NOT run yet</span></span></div>
+<div class="c-line" data-line="12"><span class="c-num">12</span><span class="c-code">g.<span class="fn">next</span>(); <span class="cm">// "A" printed → pauses at yield 1</span></span></div>
+<div class="c-line" data-line="13"><span class="c-num">13</span><span class="c-code">g.<span class="fn">next</span>(); <span class="cm">// "B" printed → pauses at yield 2</span></span></div>
+<div class="c-line" data-line="14"><span class="c-num">14</span><span class="c-code">g.<span class="fn">next</span>(); <span class="cm">// "C" printed → pauses at yield 3</span></span></div>
+<div class="c-line" data-line="15"><span class="c-num">15</span><span class="c-code">g.<span class="fn">next</span>(); <span class="cm">// "D" printed → done: true</span></span></div>`,
+
+      // Step 6 — Infinite generator
+      `<div class="c-line" data-line="1"><span class="c-num">1</span><span class="c-code"><span class="cm">// Lazy evaluation — only computes on demand</span></span></div>
+<div class="c-line active-gen" data-line="2"><span class="c-num">2</span><span class="c-code"><span class="kwg">function*</span> <span class="fn">ids</span>() {</span></div>
+<div class="c-line" data-line="3"><span class="c-num">3</span><span class="c-code">&nbsp;&nbsp;<span class="kw">let</span> id = <span class="num">1</span>;</span></div>
+<div class="c-line" data-line="4"><span class="c-num">4</span><span class="c-code">&nbsp;&nbsp;<span class="kw">while</span> (<span class="kw">true</span>) { <span class="cm">// infinite loop — safe with lazy eval</span></span></div>
+<div class="c-line active-yield" data-line="5"><span class="c-num">5</span><span class="c-code">&nbsp;&nbsp;&nbsp;&nbsp;<span class="kwg">yield</span> id++; <span class="cm">// emits id then increments</span></span></div>
+<div class="c-line" data-line="6"><span class="c-num">6</span><span class="c-code">&nbsp;&nbsp;}</span></div>
+<div class="c-line" data-line="7"><span class="c-num">7</span><span class="c-code">}</span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="9"><span class="c-num">9</span><span class="c-code"><span class="kw">const</span> uid = <span class="fn">ids</span>();</span></div>
+<div class="c-line" data-line="10"><span class="c-num">10</span><span class="c-code">uid.<span class="fn">next</span>().value; <span class="cm">// 1</span></span></div>
+<div class="c-line" data-line="11"><span class="c-num">11</span><span class="c-code">uid.<span class="fn">next</span>().value; <span class="cm">// 2</span></span></div>
+<div class="c-line" data-line="12"><span class="c-num">12</span><span class="c-code">uid.<span class="fn">next</span>().value; <span class="cm">// 3 — can continue forever!</span></span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="14"><span class="c-num">14</span><span class="c-code"><span class="cm">// ❌ NEVER: [...ids()] — exhausts memory!</span></span></div>
+<div class="c-line" data-line="15"><span class="c-num">15</span><span class="c-code"><span class="cm">// ✅ Always: take only what you need</span></span></div>`,
+
+      // Step 7 — yield* delegation + async bridge
+      `<div class="c-line" data-line="1"><span class="c-num">1</span><span class="c-code"><span class="cm">// yield* delegates to another generator/iterable</span></span></div>
+<div class="c-line" data-line="2"><span class="c-num">2</span><span class="c-code"><span class="kwg">function*</span> <span class="fn">inner</span>() { <span class="kwg">yield</span> <span class="num">1</span>; <span class="kwg">yield</span> <span class="num">2</span>; }</span></div>
+<div class="c-line" data-line="3"><span class="c-num">3</span><span class="c-code"><span class="kwg">function*</span> <span class="fn">outer</span>() {</span></div>
+<div class="c-line" data-line="4"><span class="c-num">4</span><span class="c-code">&nbsp;&nbsp;<span class="kwg">yield</span> <span class="str">'a'</span>;</span></div>
+<div class="c-line active-a3" data-line="5"><span class="c-num">5</span><span class="c-code">&nbsp;&nbsp;<span class="kwg">yield*</span> <span class="fn">inner</span>(); <span class="cm">// delegate — inlines inner's values</span></span></div>
+<div class="c-line" data-line="6"><span class="c-num">6</span><span class="c-code">&nbsp;&nbsp;<span class="kwg">yield</span> <span class="str">'b'</span>;</span></div>
+<div class="c-line" data-line="7"><span class="c-num">7</span><span class="c-code">}</span></div>
+<div class="c-line" data-line="8"><span class="c-num">8</span><span class="c-code">[...<span class="fn">outer</span>()]; <span class="cm">// ['a', 1, 2, 'b']</span></span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="10"><span class="c-num">10</span><span class="c-code"><span class="cm">// Generators were the async/await precursor (via co lib)</span></span></div>
+<div class="c-line active-a3" data-line="11"><span class="c-num">11</span><span class="c-code"><span class="kw">async</span> <span class="kwg">function*</span> <span class="fn">fetchPages</span>(url) {</span></div>
+<div class="c-line" data-line="12"><span class="c-num">12</span><span class="c-code">&nbsp;&nbsp;<span class="kw">let</span> page = <span class="num">1</span>;</span></div>
+<div class="c-line" data-line="13"><span class="c-num">13</span><span class="c-code">&nbsp;&nbsp;<span class="kw">while</span> (<span class="kw">true</span>) {</span></div>
+<div class="c-line" data-line="14"><span class="c-num">14</span><span class="c-code">&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">const</span> data = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">\`\${url}?page=\${page++}\`</span>);</span></div>
+<div class="c-line" data-line="15"><span class="c-num">15</span><span class="c-code">&nbsp;&nbsp;&nbsp;&nbsp;<span class="kwg">yield</span> data; <span class="cm">// stream one page at a time</span></span></div>
+<div class="c-line" data-line="16"><span class="c-num">16</span><span class="c-code">&nbsp;&nbsp;}</span></div>
+<div class="c-line" data-line="17"><span class="c-num">17</span><span class="c-code">} <span class="cm">// consume with: for await (const page of fetchPages(url))</span></span></div>`,
+    ];
+
+    // ── Step data ───────────────────────────────────────────────────────────
+    const STEPS = [
+      // ── Step 1: The Iteration Protocol ──
+      {
+        phase: 'protocol',
+        phaseLabel: 'Iterator Protocol',
+        phaseDesc: '— any object with next() returning { value, done }',
+        memPhase: 'Protocol',
+        memPhaseClass: '',
+        codeBadge: 'Iterator Protocol',
+        title: 'The Iteration Protocol',
+        desc: 'An <strong>iterator</strong> is any object that has a <code>next()</code> method returning <code>{ value, done }</code>. That\'s the entire protocol — nothing more.<br><br>When <code>done</code> is <code>false</code>, iteration continues. When <code>done</code> is <code>true</code>, the sequence is exhausted. The <code>value</code> field carries the current item (or <code>undefined</code> when done).',
+        tip: '💡 The iterator protocol is a convention, not a language keyword. Any plain object with the right next() shape is a valid iterator.',
+        tipClass: '',
+        iterState: {
+          kind: 'manual',
+          value: 'undefined',
+          done: false,
+          valueClass: 'val-mute',
+          doneClass: 'val-mute',
+          tape: [],
+          newIndex: -1,
+          callCount: 0,
+          pauseYields: [],
+          pauseCurrent: -1,
+          note: 'Iterator not yet called — call next() to begin',
+          objLines: [
+            '{ <span class="fn">next</span>() {',
+            '&nbsp;&nbsp;<span class="kw">return</span> { value: ..., done: <span class="kw">false</span> }',
+            '} }',
+          ],
+        },
+        console: [],
+      },
+
+      // ── Step 2: Built-in iterables ──
+      {
+        phase: 'protocol',
+        phaseLabel: 'Iterator Protocol',
+        phaseDesc: '— built-in iterables expose Symbol.iterator',
+        memPhase: 'Built-in',
+        memPhaseClass: '',
+        codeBadge: 'Symbol.iterator',
+        title: 'Built-in Iterables',
+        desc: 'Arrays, strings, Maps, Sets, and NodeLists all implement <code>Symbol.iterator</code> — a special property that returns an iterator. <code>for...of</code> calls this automatically under the hood.<br><br>You can access it manually: <code>arr[Symbol.iterator]()</code> returns the same iterator <code>for...of</code> would use. The loop calls <code>next()</code> on each iteration until <code>done: true</code>.',
+        tip: '💡 Symbol.iterator is a well-known Symbol — a unique key guaranteed never to conflict with regular string properties. This is what makes the protocol extensible.',
+        tipClass: '',
+        iterState: {
+          kind: 'builtin',
+          value: '10',
+          done: false,
+          valueClass: 'val-ok',
+          doneClass: 'val-ok',
+          tape: ['10', '20', '30'],
+          newIndex: 0,
+          callCount: 1,
+          pauseYields: [],
+          pauseCurrent: -1,
+          note: 'Array iterator: called next() once → value: 10',
+          objLines: [
+            'arr[<span class="sym">Symbol.iterator</span>]()',
+            '<span class="cm">→ ArrayIterator { }</span>',
+            '.<span class="fn">next</span>() → { value: <span class="num">10</span>, done: <span class="kw">false</span> }',
+          ],
+        },
+        console: [
+          { type: 'a1', text: '{ value: 10, done: false }' },
+          { type: 'a1', text: '{ value: 20, done: false }' },
+          { type: 'a1', text: '{ value: 30, done: false }' },
+          { type: 'ok', text: '{ value: undefined, done: true }' },
+        ],
+      },
+
+      // ── Step 3: Custom iterator ──
+      {
+        phase: 'protocol',
+        phaseLabel: 'Iterator Protocol',
+        phaseDesc: '— implementing range(1, 4) with a custom next()',
+        memPhase: 'Custom',
+        memPhaseClass: '',
+        codeBadge: 'Custom Iterator',
+        title: 'Custom Range Iterator',
+        desc: 'Building a custom iterator means returning an object whose <code>next()</code> method closes over mutable state (<code>count</code>). Each call advances the state and returns the appropriate result object.<br><br>When <code>count &gt; end</code>, we return <code>{ value: undefined, done: true }</code> — signalling exhaustion. Any consumer (<code>for...of</code>, spread, destructuring) will stop here.',
+        tip: '💡 To make this custom iterator work with for...of and spread, add [Symbol.iterator]() { return this; } to the returned object — making it both an iterator and an iterable.',
+        tipClass: '',
+        iterState: {
+          kind: 'custom',
+          value: '1',
+          done: false,
+          valueClass: 'val-ok',
+          doneClass: 'val-ok',
+          tape: ['1', '2', '3', '4'],
+          newIndex: 0,
+          callCount: 4,
+          pauseYields: [],
+          pauseCurrent: -1,
+          note: 'range(1, 4) — produces 1, 2, 3, 4 then done',
+          objLines: [
+            '<span class="kw">let</span> count = <span class="num">1</span>; end = <span class="num">4</span>',
+            '.<span class="fn">next</span>() → { value: <span class="num">1</span>, done: <span class="kw">false</span> }',
+            '.<span class="fn">next</span>() → { value: <span class="num">2</span>, done: <span class="kw">false</span> }',
+          ],
+        },
+        console: [
+          { type: 'ok', text: '{ value: 1, done: false }' },
+          { type: 'ok', text: '{ value: 2, done: false }' },
+          { type: 'ok', text: '{ value: 3, done: false }' },
+          { type: 'ok', text: '{ value: 4, done: false }' },
+          { type: 'a1', text: '{ value: undefined, done: true }' },
+        ],
+      },
+
+      // ── Step 4: Generator function ──
+      {
+        phase: 'gen',
+        phaseLabel: 'Generator Function',
+        phaseDesc: '— function* and yield turn any function into an iterator factory',
+        memPhase: 'Generator',
+        memPhaseClass: 'gen',
+        codeBadge: 'function* / yield',
+        title: 'Generator Function',
+        desc: 'A <strong>generator function</strong> is declared with <code>function*</code> (note the star). Inside it, <code>yield</code> is used to emit values and pause execution.<br><br>Calling <code>range(1, 3)</code> does <em>not</em> run the body — it returns a <strong>generator object</strong>, paused before the first line. Only calling <code>.next()</code> starts and then resumes execution.',
+        tip: '💡 Generators automatically implement both the iterator protocol (next()) and the iterable protocol (Symbol.iterator returning this). They work with for...of, spread [...gen()], and destructuring out of the box.',
+        tipClass: 'ok-tip',
+        iterState: {
+          kind: 'gen',
+          value: '—',
+          done: false,
+          valueClass: 'val-mute',
+          doneClass: 'val-ok',
+          tape: [],
+          newIndex: -1,
+          callCount: 0,
+          pauseYields: ['yield 1', 'yield 2', 'yield 3'],
+          pauseCurrent: -1,
+          note: 'Generator object created — paused before first line. No code has run yet.',
+          objLines: [
+            '<span class="kwg">function*</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">3</span>)',
+            '→ GeneratorObject { }',
+            'state: <span class="cm">suspended (before start)</span>',
+          ],
+        },
+        console: [],
+      },
+
+      // ── Step 5: Execution model ──
+      {
+        phase: 'gen',
+        phaseLabel: 'Generator Execution Model',
+        phaseDesc: '— pause at yield, resume on next(), run to completion',
+        memPhase: 'Pause/Resume',
+        memPhaseClass: 'gen',
+        codeBadge: 'Pause / Resume',
+        title: 'Generator Execution Model',
+        desc: 'Each call to <code>.next()</code> runs the generator body until the <strong>next <code>yield</code></strong>, then pauses again. The generator\'s local variables (its <em>stack frame</em>) are preserved between calls — this is the key insight.<br><br>Calling <code>pauseDemo()</code> creates the object. The first <code>.next()</code> prints "A" and pauses at <code>yield 1</code>. The second resumes from that exact line, prints "B", pauses at <code>yield 2</code>. And so on.',
+        tip: '⚠️ The first .next() call cannot send a value into the generator — it just starts it. Only subsequent .next(value) calls inject a value as the result of the yield expression.',
+        tipClass: 'warn-tip',
+        iterState: {
+          kind: 'gen',
+          value: '2',
+          done: false,
+          valueClass: 'val-ok',
+          doneClass: 'val-ok',
+          tape: ['1', '2'],
+          newIndex: 1,
+          callCount: 2,
+          pauseYields: ['yield 1', 'yield 2', 'yield 3'],
+          pauseCurrent: 1,
+          note: 'Paused at yield 2 — called next() twice. Local state is preserved.',
+          objLines: [
+            'state: <span class="cm">suspended at yield 2</span>',
+            'last: { value: <span class="num">2</span>, done: <span class="kw">false</span> }',
+            'next call resumes from line 6',
+          ],
+        },
+        console: [
+          { type: 'ok',   text: 'A — generator started' },
+          { type: 'a1',   text: '{ value: 1, done: false }' },
+          { type: 'ok',   text: 'B — resumed after yield 1' },
+          { type: 'a1',   text: '{ value: 2, done: false }' },
+        ],
+      },
+
+      // ── Step 6: Infinite generator ──
+      {
+        phase: 'infinite',
+        phaseLabel: 'Infinite Generator',
+        phaseDesc: '— lazy evaluation, only computes values on demand',
+        memPhase: 'Infinite / Lazy',
+        memPhaseClass: 'inf',
+        codeBadge: 'Lazy Evaluation',
+        title: 'Infinite Generator',
+        desc: 'Because generators only run when <code>.next()</code> is called, an <code>while(true)</code> loop inside is perfectly safe — it will never run ahead of you. The generator only produces a value when you ask for one.<br><br>This is <strong>lazy evaluation</strong>: values are computed on demand, not up front. A classic use case is an ID generator or Fibonacci sequence where you need as many values as the consumer requests.',
+        tip: '⚠️ Never spread an infinite generator: [...ids()] will hang the tab. Always pull values manually with .next() or limit with a take() helper.',
+        tipClass: 'warn-tip',
+        iterState: {
+          kind: 'infinite',
+          value: '4',
+          done: false,
+          valueClass: 'val-ok',
+          doneClass: 'val-ok',
+          tape: ['1', '2', '3', '4'],
+          newIndex: 3,
+          callCount: 4,
+          pauseYields: ['yield id++'],
+          pauseCurrent: 0,
+          note: 'ids() — called 4 times. Will never return done: true.',
+          objLines: [
+            '<span class="kw">let</span> id = <span class="num">5</span> <span class="cm">(next value)</span>',
+            'state: <span class="cm">suspended at yield id++</span>',
+            'done: <span class="kw">never</span> — infinite sequence',
+          ],
+        },
+        console: [
+          { type: 'ok', text: '1' },
+          { type: 'ok', text: '2' },
+          { type: 'ok', text: '3' },
+          { type: 'ok', text: '4' },
+          { type: 'a3', text: '… continues indefinitely' },
+        ],
+      },
+
+      // ── Step 7: yield* + async ──
+      {
+        phase: 'practical',
+        phaseLabel: 'Practical Use',
+        phaseDesc: '— yield* delegation and async generators for streaming',
+        memPhase: 'Practical',
+        memPhaseClass: 'prac',
+        codeBadge: 'yield* / async',
+        title: 'yield* Delegation & Async Generators',
+        desc: '<code>yield*</code> delegates iteration to another generator or any iterable, inlining all its values at that point. It\'s the generator equivalent of <code>Array.prototype.concat</code>.<br><br>Combining <code>async function*</code> with <code>yield</code> creates an <strong>async generator</strong> — perfect for streaming paginated APIs, file chunks, or WebSocket messages. Consume them with <code>for await...of</code>. This pattern was the conceptual precursor to <code>async/await</code> itself.',
+        tip: '💡 yield* also works with arrays, strings, Sets, Maps — any iterable. yield* [1,2,3] inlines those three values exactly as if you had written yield 1; yield 2; yield 3.',
+        tipClass: 'a3-tip',
+        iterState: {
+          kind: 'delegation',
+          value: "'b'",
+          done: true,
+          valueClass: 'val-a1',
+          doneClass: 'val-done',
+          tape: ["'a'", '1', '2', "'b'"],
+          newIndex: 3,
+          callCount: 5,
+          pauseYields: ['yield a', 'yield* inner()', 'yield b'],
+          pauseCurrent: 2,
+          note: 'outer() complete — yield* inlined inner()\'s values transparently.',
+          objLines: [
+            '[...<span class="fn">outer</span>()]',
+            "→ [<span class=\"str\">'a'</span>, <span class=\"num\">1</span>, <span class=\"num\">2</span>, <span class=\"str\">'b'</span>]",
+            'state: <span class="cm">completed (done: true)</span>',
+          ],
+        },
+        console: [
+          { type: 'a3',  text: "[ 'a', 1, 2, 'b' ]" },
+          { type: 'a1',  text: '{ value: undefined, done: true }' },
+          { type: 'ok',  text: 'async generator: for await (const page of fetchPages(url))' },
+        ],
+      },
+    ];
+
+    // ── State ───────────────────────────────────────────────────────────────
+    let currentStep = 0;
+    let playing = false;
+    let playTimer = null;
+
+    // ── Render ──────────────────────────────────────────────────────────────
+    function render() {
+      const s = STEPS[currentStep];
+      const total = STEPS.length;
+
+      // Phase banner
+      const banner = document.getElementById('phase-banner');
+      banner.className = 'phase-banner' + (s.phase !== 'protocol' ? ' ' + s.phase : '');
+      document.getElementById('phase-label').textContent = s.phaseLabel;
+      document.getElementById('phase-desc').textContent = s.phaseDesc;
+      document.getElementById('phase-step').textContent = `Step ${currentStep + 1} / ${total}`;
+
+      // Code block
+      document.getElementById('code-body').innerHTML = CODE_BLOCKS[currentStep];
+      document.getElementById('code-phase-badge').textContent = s.codeBadge;
+
+      // Memory phase label
+      const mp = document.getElementById('mem-phase');
+      mp.textContent = s.memPhase;
+      mp.className = 'mem-phase' + (s.memPhaseClass ? ' ' + s.memPhaseClass : '');
+
+      // Iterator State panel
+      renderIterState(s.iterState);
+
+      // Explanation
+      document.getElementById('ex-num').textContent = `Step ${currentStep + 1} of ${total}`;
+      document.getElementById('ex-badge').textContent = `Step ${currentStep + 1} of ${total} — ${s.title}`;
+      document.getElementById('ex-title').textContent = s.title;
+      document.getElementById('ex-desc').innerHTML = s.desc;
+      const tip = document.getElementById('ex-tip');
+      tip.innerHTML = s.tip;
+      tip.className = 'ex-tip' + (s.tipClass ? ' ' + s.tipClass : '');
+
+      // Console
+      const conBody = document.getElementById('con-body');
+      if (s.console.length === 0) {
+        conBody.innerHTML = '<div class="con-empty">No output yet — step through the code</div>';
+      } else {
+        conBody.innerHTML = s.console.map(c => `
+          <div class="con-line">
+            <span class="con-prompt">›</span>
+            <span class="co-${c.type}">${c.text}</span>
+          </div>`).join('');
+      }
+
+      // Dots
+      const dots = document.getElementById('s-dots');
+      dots.innerHTML = STEPS.map((_, i) => `
+        <div class="s-dot${i === currentStep ? ' on' : i < currentStep ? ' done' : ''}"
+             onclick="goToStep(${i})" title="Step ${i+1}"></div>`).join('');
+
+      // Counter
+      const phaseLabel = s.phase === 'protocol' ? 'Protocol'
+                       : s.phase === 'gen'      ? 'Generator'
+                       : s.phase === 'infinite' ? 'Infinite'
+                       : 'Practical';
+      document.getElementById('s-counter').innerHTML =
+        `<b>${phaseLabel}</b> · ${currentStep + 1} / ${total}`;
+
+      // Buttons
+      document.getElementById('btn-prev').disabled = currentStep === 0;
+      document.getElementById('btn-next').disabled = currentStep === total - 1;
+    }
+
+    function renderIterState(st) {
+      const wrap = document.getElementById('iter-state-wrap');
+
+      // Value / Done highlight classes
+      const valHL  = st.done  ? '' : 'highlight-val';
+      const doneHL = st.done  ? 'highlight-done' : 'highlight-a1';
+      const doneText = st.done ? 'true' : 'false';
+      const doneValClass = st.done ? 'val-done' : 'val-ok';
+
+      // Tape HTML
+      const tapeHTML = st.tape.length === 0
+        ? '<span class="tape-empty">no values yet</span>'
+        : st.tape.map((v, i) => {
+            let cls = 'tape-item';
+            if (i === st.newIndex) cls += ' new-item';
+            else if (i === st.tape.length - 1 && st.newIndex === -1) cls += ' current';
+            return `<span class="${cls}">${v}</span>`;
+          }).join('');
+
+      // Pause track HTML
+      let pauseHTML = '';
+      if (st.pauseYields && st.pauseYields.length > 0) {
+        pauseHTML = `
+          <div class="pause-section">
+            <div class="pause-label">Pause Point</div>
+            <div class="pause-track">
+              <div class="pause-node${st.pauseCurrent === -1 ? '' : ' done-node'}">▶</div>
+              ${st.pauseYields.map((y, i) => {
+                const arrow = '<span class="pause-arrow">→</span>';
+                const nodeCls = i < st.pauseCurrent ? 'done-node'
+                              : i === st.pauseCurrent ? 'current-node'
+                              : '';
+                return `${arrow}<div class="pause-node ${nodeCls}" title="${y}">Y${i+1}</div>`;
+              }).join('')}
+              <span class="pause-arrow">→</span>
+              <div class="pause-node${st.done ? ' done-node' : ''}">✓</div>
+            </div>
+            <div class="pause-status">${st.pauseCurrent === -1
+              ? (st.done ? 'Generator completed' : 'Not started — call next() to begin')
+              : `Paused at: <code style="font-family:\'Fira Code\',monospace;font-size:11px;color:var(--warn)">${st.pauseYields[st.pauseCurrent]}</code>`}
+            </div>
+          </div>`;
+      }
+
+      // Object display
+      const objHTML = `
+        <div class="iter-obj">
+          ${st.objLines.join('<br>')}
+        </div>`;
+
+      wrap.innerHTML = `
+        ${objHTML}
+        <div class="iter-state">
+          <div class="iter-field ${valHL}">
+            <div class="iter-field-label">value</div>
+            <div class="iter-field-val ${st.valueClass}">${st.value}</div>
+          </div>
+          <div class="iter-field ${doneHL}">
+            <div class="iter-field-label">done</div>
+            <div class="iter-field-val ${doneValClass}">${doneText}</div>
+          </div>
+          <div class="iter-field highlight-a1" style="grid-column:1/-1">
+            <div class="iter-field-label">calls to next()</div>
+            <div class="iter-field-val val-a1">${st.callCount}</div>
+          </div>
+        </div>
+        <div class="tape-label">Values produced so far</div>
+        <div class="tape">${tapeHTML}</div>
+        ${pauseHTML}
+        <div class="pause-status" style="margin-top:6px;font-size:11.5px;color:var(--muted)">${st.note}</div>
+      `;
+    }
+
+    // ── Navigation ──────────────────────────────────────────────────────────
+    function prevStep() { if (currentStep > 0) { currentStep--; render(); } }
+    function nextStep() {
+      if (currentStep < STEPS.length - 1) { currentStep++; render(); }
+      else if (playing) stopPlay();
+    }
+    function goToStep(i) { currentStep = i; render(); }
+
+    function togglePlay() {
+      playing ? stopPlay() : startPlay();
+    }
+    function startPlay() {
+      playing = true;
+      document.getElementById('btn-play').textContent = '⏸ Pause';
+      document.getElementById('btn-play').classList.add('playing');
+      playTimer = setInterval(() => {
+        if (currentStep < STEPS.length - 1) { currentStep++; render(); }
+        else stopPlay();
+      }, 1800);
+    }
+    function stopPlay() {
+      playing = false;
+      clearInterval(playTimer);
+      document.getElementById('btn-play').textContent = '⏵ Auto-play';
+      document.getElementById('btn-play').classList.remove('playing');
+    }
+
+    // Keyboard nav
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextStep();
+      if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   prevStep();
+      if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+    });
+
+    // Init
+    buildThemePicker();
+    render();
+  </script>
+</body>
+</html>
