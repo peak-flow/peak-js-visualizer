@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="neon">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Higher-Order Functions | JavaScript Visualized</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ── Theme tokens ──────────────────────────────────────────────────────── */
+    [data-theme="neon"] {
+      --bg: #0d1117; --surface: #161b22; --card: #1c2128; --border: #30363d;
+      --text: #e6edf3; --muted: #8b949e; --subtle: #21262d;
+      --a1: #06b6d4; --a2: #ec4899; --a3: #a855f7;
+      --ok: #10b981; --warn: #f97316; --err: #ef4444;
+      --r: 8px; --code-bg: #0d1117; --btn-text: #000;
+      --sh: none;
+    }
+    [data-theme="obsidian"] {
+      --bg: #09090b; --surface: #111115; --card: #18181c; --border: #27272a;
+      --text: #fafafa; --muted: #71717a; --subtle: #1c1c1f;
+      --a1: #22d3ee; --a2: #f59e0b; --a3: #4ade80;
+      --ok: #22c55e; --warn: #f59e0b; --err: #f87171;
+      --r: 5px; --code-bg: #050507; --btn-text: #000;
+      --sh: none;
+    }
+    [data-theme="slate"] {
+      --bg: #f8fafc; --surface: #f1f5f9; --card: #e2e8f0; --border: #cbd5e1;
+      --text: #0f172a; --muted: #475569; --subtle: #e8edf4;
+      --a1: #0284c7; --a2: #7c3aed; --a3: #0891b2;
+      --ok: #059669; --warn: #d97706; --err: #dc2626;
+      --r: 6px; --code-bg: #f1f5f9; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="github"] {
+      --bg: #ffffff; --surface: #f6f8fa; --card: #f0f2f5; --border: #d0d7de;
+      --text: #1f2328; --muted: #656d76; --subtle: #eaeef2;
+      --a1: #0969da; --a2: #cf222e; --a3: #8250df;
+      --ok: #1a7f37; --warn: #9a6700; --err: #cf222e;
+      --r: 8px; --code-bg: #f6f8fa; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="paper"] {
+      --bg: #fdfbf7; --surface: #f5f0e8; --card: #ede8dd; --border: #d4c9b8;
+      --text: #2c2416; --muted: #7a6a54; --subtle: #ece7db;
+      --a1: #0891b2; --a2: #be185d; --a3: #7c3aed;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 10px; --code-bg: #f5f0e8; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.04);
+    }
+    [data-theme="lavender"] {
+      --bg: #f5f3ff; --surface: #ede9fe; --card: #ddd6fe; --border: #c4b5fd;
+      --text: #1e1b4b; --muted: #5b21b6; --subtle: #e8e4fc;
+      --a1: #6d28d9; --a2: #db2777; --a3: #0891b2;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 12px; --code-bg: #ede9fe; --btn-text: #fff;
+      --sh: 0 3px 10px rgba(109,40,217,0.12), 0 1px 4px rgba(109,40,217,0.06);
+    }
+    [data-theme="synth"] {
+      --bg: #0d0015; --surface: #180028; --card: #220040; --border: #400080;
+      --text: #f0e8ff; --muted: #8050b0; --subtle: #1e0035;
+      --a1: #e879f9; --a2: #fbbf24; --a3: #67e8f9;
+      --ok: #4ade80; --warn: #fbbf24; --err: #f87171;
+      --r: 4px; --code-bg: #0a000f; --btn-text: #000;
+      --sh: none;
+    }
+
+    /* ── Reset + Base ──────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      transition: background 0.25s, color 0.25s;
+      min-height: 100vh;
+    }
+    code, .mono {
+      font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ── Navbar ────────────────────────────────────────────────────────────── */
+    .nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--sh);
+    }
+    .nav-back { font-size: 12px; color: var(--muted); text-decoration: none; display: flex; align-items: center; gap: 4px; }
+    .nav-back:hover { color: var(--a1); }
+    .nav-sep  { color: var(--border); font-size: 16px; }
+    .nav-brand { font-size: 14px; font-weight: 700; color: var(--a1); letter-spacing: -0.01em; }
+    .nav-crumb { font-size: 12px; color: var(--muted); }
+    .nav-space { flex: 1; }
+    .nav-pill  {
+      font-size: 10px; font-weight: 600; padding: 3px 10px;
+      border-radius: 99px; border: 1px solid var(--a1); color: var(--a1); opacity: 0.7;
+    }
+    .nav-icon-btn {
+      width: 32px; height: 32px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--card);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 14px; transition: all 0.15s;
+      position: relative;
+    }
+    .nav-icon-btn:hover { border-color: var(--a1); color: var(--a1); }
+
+    /* Theme panel */
+    .theme-panel {
+      position: absolute; top: calc(100% + 8px); right: 0;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px;
+      width: 290px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 200;
+    }
+    .theme-panel.open { display: block; }
+    .theme-section-label {
+      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.12em; color: var(--muted); margin-bottom: 8px;
+    }
+    .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 12px; }
+    .theme-grid:last-child { margin-bottom: 0; }
+    .theme-opt {
+      padding: 7px 9px; border-radius: 6px; border: 2px solid transparent;
+      cursor: pointer; display: flex; align-items: center; gap: 7px;
+      transition: border-color 0.15s; overflow: hidden; min-width: 0;
+    }
+    .theme-opt:hover { border-color: rgba(128,128,200,0.3); }
+    .theme-opt.active { border-color: var(--a1); }
+    .theme-swatches { display: flex; gap: 2px; flex-shrink: 0; }
+    .tswatch { width: 11px; height: 11px; border-radius: 2px; }
+    .theme-opt-name { font-size: 10.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+    /* ── Page header ───────────────────────────────────────────────────────── */
+    .page-header {
+      padding: 28px 24px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-row { display: flex; align-items: flex-start; gap: 16px; }
+    .header-icon {
+      width: 52px; height: 52px; border-radius: var(--r);
+      background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; flex-shrink: 0; box-shadow: var(--sh);
+    }
+    .header-title { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+    .header-sub   { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .header-tags  { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+    .tag     { padding: 3px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); font-size: 10.5px; color: var(--muted); }
+    .tag-a1  { border-color: var(--a1); color: var(--a1); }
+    .tag-a2  { border-color: var(--a2); color: var(--a2); }
+    .tag-a3  { border-color: var(--a3); color: var(--a3); }
+
+    /* ── Phase banner ──────────────────────────────────────────────────────── */
+    .phase-banner {
+      margin: 0 24px;
+      margin-top: 20px;
+      padding: 10px 16px;
+      border-radius: var(--r);
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s;
+    }
+    .phase-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--a1); flex-shrink: 0;
+    }
+    .phase-banner.exec .phase-dot { background: var(--a2); }
+    .phase-banner.transform .phase-dot { background: var(--ok); }
+    .phase-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--a1); }
+    .phase-banner.exec .phase-label { color: var(--a2); }
+    .phase-banner.transform .phase-label { color: var(--ok); }
+    .phase-desc { font-size: 12px; color: var(--muted); margin-left: 4px; }
+    .phase-step { margin-left: auto; font-size: 11px; color: var(--muted); font-family: 'Fira Code', monospace; }
+
+    /* ── Layout ────────────────────────────────────────────────────────────── */
+    .main { padding: 20px 24px 40px; display: flex; flex-direction: column; gap: 18px; }
+    .cols {
+      display: grid;
+      grid-template-columns: 5fr 4fr;
+      gap: 18px;
+    }
+    @media (max-width: 860px) {
+      .cols { grid-template-columns: 1fr; }
+    }
+
+    /* ── Panel ─────────────────────────────────────────────────────────────── */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+      box-shadow: var(--sh);
+      transition: box-shadow 0.3s;
+    }
+    /* Dark mode glows */
+    [data-theme="neon"]    .panel-code    { box-shadow: 0 0 22px rgba(6,182,212,0.18); }
+    [data-theme="neon"]    .panel-pipeline { box-shadow: 0 0 22px rgba(236,72,153,0.18); }
+    [data-theme="neon"]    .panel-explain { box-shadow: 0 0 16px rgba(168,85,247,0.15); }
+    [data-theme="obsidian"].panel-code    { box-shadow: 0 0 18px rgba(34,211,238,0.15); }
+    [data-theme="obsidian"].panel-pipeline { box-shadow: 0 0 18px rgba(245,158,11,0.15); }
+    [data-theme="synth"]   .panel-code    { box-shadow: 0 0 28px rgba(232,121,249,0.3); }
+    [data-theme="synth"]   .panel-pipeline { box-shadow: 0 0 28px rgba(251,191,36,0.25); }
+
+    .panel-head {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .panel-dot   { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .panel-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; }
+    .panel-badge { margin-left: auto; font-size: 9.5px; padding: 2px 8px; border-radius: 99px; border: 1px solid currentColor; opacity: 0.65; }
+
+    /* ── Code panel ────────────────────────────────────────────────────────── */
+    .code-body {
+      padding: 12px 0;
+      font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 15px;
+      line-height: 1.8;
+      background: var(--code-bg);
+    }
+    .c-line { display: flex; align-items: baseline; padding: 0 14px; gap: 10px; transition: background 0.2s; }
+    .c-line.active {
+      background: color-mix(in srgb, var(--a1) 10%, transparent);
+      border-left: 2px solid var(--a1);
+      padding-left: 12px;
+    }
+    .c-line.highlight {
+      background: color-mix(in srgb, var(--ok) 9%, transparent);
+      border-left: 2px solid var(--ok);
+      padding-left: 12px;
+    }
+    .c-line.dim { opacity: 0.38; }
+    .c-num { min-width: 20px; text-align: right; font-size: 13px; color: var(--border); user-select: none; flex-shrink: 0; transition: color 0.2s; }
+    .c-line.active .c-num    { color: var(--a1); }
+    .c-line.highlight .c-num { color: var(--ok); }
+    .c-code { flex: 1; color: var(--text); }
+
+    /* Syntax */
+    .kw  { color: var(--a2); }
+    .fn  { color: var(--a1); }
+    .str { color: var(--ok); }
+    .num { color: var(--warn); }
+    .cm  { color: var(--muted); font-style: italic; font-size: 13px; }
+    .c-sep { display: block; height: 6px; }
+    .arr { color: var(--a3); }
+
+    /* ── Data Pipeline panel ───────────────────────────────────────────────── */
+    .pipeline-body { padding: 14px; min-height: 200px; }
+
+    .pipeline-label {
+      font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; padding: 3px 10px; border-radius: 99px;
+      display: inline-block; margin-bottom: 12px;
+      border: 1px solid var(--a2);
+      background: color-mix(in srgb, var(--a2) 10%, transparent);
+      color: var(--a2);
+      transition: all 0.2s;
+    }
+
+    .pipeline-row {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .pipeline-section {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: calc(var(--r) - 2px); padding: 10px 12px;
+    }
+    .pipeline-section-label {
+      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--muted); margin-bottom: 6px;
+    }
+    .pipeline-arrow {
+      text-align: center; color: var(--a2); font-size: 14px;
+      font-family: 'Fira Code', monospace; padding: 1px 0;
+    }
+
+    /* Array item chips */
+    .array-chips { display: flex; flex-wrap: wrap; gap: 5px; min-height: 28px; align-items: center; }
+    .chip {
+      font-family: 'Fira Code', monospace; font-size: 13px;
+      padding: 3px 10px; border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      transition: all 0.3s;
+    }
+    .chip.chip-in    { border-color: var(--a1); color: var(--a1); background: color-mix(in srgb, var(--a1) 8%, transparent); }
+    .chip.chip-out   { border-color: var(--ok); color: var(--ok); background: color-mix(in srgb, var(--ok) 8%, transparent); }
+    .chip.chip-pass  { border-color: var(--ok); color: var(--ok); background: color-mix(in srgb, var(--ok) 8%, transparent); }
+    .chip.chip-fail  { border-color: var(--border); color: var(--muted); opacity: 0.45; }
+    .chip.chip-acc   { border-color: var(--warn); color: var(--warn); background: color-mix(in srgb, var(--warn) 8%, transparent); }
+    .chip.chip-fn    { border-color: var(--a3); color: var(--a3); background: color-mix(in srgb, var(--a3) 8%, transparent); }
+    .chip.chip-new   { animation: chipPop 0.35s ease; }
+    @keyframes chipPop {
+      0%   { opacity: 0; transform: scale(0.7); }
+      60%  { transform: scale(1.1); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Accumulator display */
+    .acc-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .acc-label { font-size: 11px; color: var(--muted); font-family: 'Fira Code', monospace; }
+    .acc-value {
+      font-family: 'Fira Code', monospace; font-size: 15px; font-weight: 600;
+      color: var(--warn); padding: 2px 10px; border-radius: 5px;
+      border: 1px solid var(--warn); background: color-mix(in srgb, var(--warn) 8%, transparent);
+      transition: all 0.25s;
+    }
+    .acc-step { font-size: 11px; color: var(--muted); font-family: 'Fira Code', monospace; }
+
+    /* Op badge inside pipeline */
+    .op-badge {
+      font-size: 11px; font-weight: 700; font-family: 'Fira Code', monospace;
+      padding: 3px 10px; border-radius: 99px; display: inline-block; margin-bottom: 8px;
+      border: 1px solid var(--a3); color: var(--a3);
+      background: color-mix(in srgb, var(--a3) 10%, transparent);
+    }
+
+    .pipeline-empty { color: var(--muted); font-size: 13px; font-style: italic; }
+
+    /* ── Explain panel ─────────────────────────────────────────────────────── */
+    .explain-body { padding: 20px 24px; display: flex; gap: 32px; align-items: flex-start; }
+    .explain-main { flex: 1; min-width: 0; }
+    .explain-aside { width: 320px; flex-shrink: 0; }
+    .ex-num   { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 6px; }
+    .ex-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 10px; line-height: 1.3; }
+    .ex-desc  { font-size: 14px; color: var(--muted); line-height: 1.75; }
+    .ex-desc code { font-family: 'Fira Code', monospace; color: var(--a1); font-size: 13px; }
+    .ex-desc strong { color: var(--text); font-weight: 600; }
+    .ex-tip {
+      margin-top: 0; padding: 14px 16px;
+      background: color-mix(in srgb, var(--a1) 7%, transparent);
+      border-left: 3px solid var(--a1); border-radius: 0 6px 6px 0;
+      font-size: 13.5px; color: var(--a1); line-height: 1.65;
+    }
+    .ex-tip code { font-family: 'Fira Code', monospace; font-size: 12.5px; }
+    .ex-tip.warn-tip { background: color-mix(in srgb, var(--err) 7%, transparent); border-color: var(--err); color: var(--err); }
+    .ex-tip.ok-tip   { background: color-mix(in srgb, var(--ok) 7%, transparent); border-color: var(--ok); color: var(--ok); }
+    @media (max-width: 860px) {
+      .explain-body { flex-direction: column; }
+      .explain-aside { width: 100%; }
+    }
+
+    /* ── Step controls ─────────────────────────────────────────────────────── */
+    .steps {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--r);
+      padding: 14px 20px; display: flex; align-items: center; justify-content: center;
+      gap: 14px; flex-wrap: wrap; box-shadow: var(--sh);
+    }
+    .s-btn {
+      padding: 9px 20px; border-radius: calc(var(--r) - 2px);
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit;
+      white-space: nowrap; transition: all 0.15s; user-select: none;
+    }
+    .s-btn:hover:not(:disabled) { border-color: var(--a1); color: var(--a1); }
+    .s-btn:disabled { opacity: 0.35; cursor: default; }
+    .s-btn-primary {
+      background: var(--a1); border-color: var(--a1); color: var(--btn-text);
+      font-weight: 600; min-width: 96px;
+    }
+    .s-btn-primary:hover:not(:disabled) { opacity: 0.88; border-color: var(--a1); color: var(--btn-text); }
+    .s-btn-primary.playing { background: var(--a2); border-color: var(--a2); }
+
+    .s-dots { display: flex; gap: 5px; align-items: center; }
+    .s-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); transition: all 0.2s; cursor: pointer; }
+    .s-dot:hover { background: var(--muted); }
+    .s-dot.on { background: var(--a1); width: 20px; border-radius: 4px; }
+    .s-dot.done { background: color-mix(in srgb, var(--a1) 40%, var(--border)); }
+    .s-counter { font-size: 14px; color: var(--muted); min-width: 160px; text-align: center; font-family: 'Fira Code', monospace; }
+    .s-counter b { color: var(--text); }
+
+    /* ── Console ───────────────────────────────────────────────────────────── */
+    .console {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: var(--r); overflow: hidden; box-shadow: var(--sh);
+    }
+    .con-head {
+      padding: 8px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
+      font-size: 10.5px; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .con-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--a1); }
+    .con-body { padding: 10px 14px; font-family: 'Fira Code', monospace; font-size: 14px; min-height: 44px; }
+    .con-line { display: flex; gap: 8px; padding: 2px 0; animation: fadeIn 0.25s ease; }
+    .con-prompt { color: var(--border); user-select: none; }
+    .co-warn { color: var(--warn); }
+    .co-ok   { color: var(--ok); }
+    .co-err  { color: var(--err); }
+    .co-info { color: var(--a1); }
+    .co-muted { color: var(--muted); }
+    .con-empty { color: var(--muted); font-style: italic; font-size: 13.5px; padding: 4px 0; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="nav">
+    <a class="nav-back" href="../../index.html">← Back</a>
+    <span class="nav-sep">/</span>
+    <span class="nav-brand">JS Visualized</span>
+    <span class="nav-sep">/</span>
+    <span class="nav-crumb">01 Fundamentals</span>
+    <span class="nav-sep">/</span>
+    <span class="nav-crumb">Higher-Order Functions</span>
+    <span class="nav-space"></span>
+    <span class="nav-pill">Interactive</span>
+    <div class="nav-icon-btn" id="theme-btn" title="Change theme" onclick="toggleThemePanel()">🎨
+      <div class="theme-panel" id="theme-panel">
+        <div class="theme-section-label">Dark Themes</div>
+        <div class="theme-grid" id="dark-themes"></div>
+        <div class="theme-section-label">Light Themes</div>
+        <div class="theme-grid" id="light-themes"></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page header -->
+  <div class="page-header">
+    <div class="header-row">
+      <div class="header-icon">🔄</div>
+      <div>
+        <div class="header-title">Higher-Order Functions</div>
+        <div class="header-sub">Functions that take or return other functions — the heart of functional JavaScript</div>
+      </div>
+    </div>
+    <div class="header-tags">
+      <span class="tag tag-a1">map</span>
+      <span class="tag tag-a2">filter</span>
+      <span class="tag tag-a3">reduce</span>
+      <span class="tag tag-a1">compose</span>
+      <span class="tag">Functional</span>
+    </div>
+  </div>
+
+  <!-- Phase banner -->
+  <div class="phase-banner" id="phase-banner">
+    <div class="phase-dot"></div>
+    <span class="phase-label" id="phase-label">Concept</span>
+    <span class="phase-desc" id="phase-desc">— A HOF takes a function as argument OR returns a function</span>
+    <span class="phase-step" id="phase-step">Step 1 / 7</span>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Step controls (top) -->
+    <div class="steps">
+      <button class="s-btn" id="btn-prev" onclick="prevStep()">← Prev</button>
+      <div class="s-dots" id="s-dots"></div>
+      <div class="s-counter" id="s-counter"><b>Definition</b> · 1 / 7</div>
+      <button class="s-btn" id="btn-next" onclick="nextStep()">Next →</button>
+      <button class="s-btn s-btn-primary" id="btn-play" onclick="togglePlay()">⏵ Auto-play</button>
+    </div>
+
+    <!-- 2-col panels -->
+    <div class="cols">
+
+      <!-- Code panel -->
+      <div class="panel panel-code" id="panel-code">
+        <div class="panel-head">
+          <div class="panel-dot" style="background:var(--a1)"></div>
+          <span class="panel-title" style="color:var(--a1)">Source Code</span>
+          <span class="panel-badge" id="code-phase-badge" style="color:var(--a1)">Definition</span>
+        </div>
+        <div class="code-body" id="code-body">
+          <!-- populated by JS -->
+        </div>
+      </div>
+
+      <!-- Data Pipeline panel -->
+      <div class="panel panel-pipeline" id="panel-pipeline">
+        <div class="panel-head">
+          <div class="panel-dot" style="background:var(--a2)"></div>
+          <span class="panel-title" style="color:var(--a2)">Data Pipeline</span>
+          <span class="panel-badge" id="pipeline-badge" style="color:var(--a2)">Input → Output</span>
+        </div>
+        <div class="pipeline-body" id="pipeline-body">
+          <!-- populated by JS -->
+        </div>
+      </div>
+
+    </div><!-- cols -->
+
+    <!-- What's Happening — full-width row -->
+    <div class="panel panel-explain">
+      <div class="panel-head">
+        <div class="panel-dot" style="background:var(--a3)"></div>
+        <span class="panel-title" style="color:var(--a3)">What's Happening</span>
+        <span class="panel-badge" id="ex-badge" style="color:var(--a3)">Step 1 of 7</span>
+      </div>
+      <div class="explain-body">
+        <div class="explain-main">
+          <div class="ex-num" id="ex-num">Step 1 of 7</div>
+          <div class="ex-title" id="ex-title">Definition</div>
+          <div class="ex-desc" id="ex-desc">Loading...</div>
+        </div>
+        <div class="explain-aside">
+          <div class="ex-tip" id="ex-tip"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Console -->
+    <div class="console">
+      <div class="con-head"><div class="con-dot"></div>Console Output</div>
+      <div class="con-body" id="con-body">
+        <div class="con-empty">No output yet</div>
+      </div>
+    </div>
+
+  </div><!-- main -->
+
+  <script>
+    // ── Theme data ──────────────────────────────────────────────────────────
+    const THEMES = {
+      dark: {
+        neon:    { label:'Terminal Neon', fg:'#c9d1d9', bg:'#161b22', s:['#0d1117','#06b6d4','#ec4899','#10b981'] },
+        obsidian:{ label:'Obsidian',      fg:'#e4e4e7', bg:'#111115', s:['#09090b','#22d3ee','#f59e0b','#4ade80'] },
+        synth:   { label:'Synthwave',     fg:'#e8d5ff', bg:'#180028', s:['#0d0015','#e879f9','#fbbf24','#67e8f9'] },
+      },
+      light: {
+        slate:   { label:'Slate Cool',   fg:'#0f172a', bg:'#f1f5f9', s:['#f8fafc','#0284c7','#7c3aed','#059669'] },
+        github:  { label:'GitHub Light', fg:'#1f2328', bg:'#f6f8fa', s:['#ffffff','#0969da','#cf222e','#1a7f37'] },
+        paper:   { label:'Paper Warm',   fg:'#2c2416', bg:'#f5f0e8', s:['#fdfbf7','#0891b2','#be185d','#047857'] },
+        lavender:{ label:'Lavender',     fg:'#1e1b4b', bg:'#ede9fe', s:['#f5f3ff','#6d28d9','#db2777','#0891b2'] },
+      },
+    };
+
+    let currentTheme = 'neon';
+
+    function buildThemePicker() {
+      ['dark','light'].forEach(mode => {
+        const el = document.getElementById(mode + '-themes');
+        Object.entries(THEMES[mode]).forEach(([key, t]) => {
+          const d = document.createElement('div');
+          d.className = 'theme-opt' + (key === currentTheme ? ' active' : '');
+          d.dataset.theme = key;
+          d.style.background = t.bg;
+          d.innerHTML = `
+            <div class="theme-swatches">${t.s.map(c=>`<div class="tswatch" style="background:${c}"></div>`).join('')}</div>
+            <div class="theme-opt-name" style="color:${t.fg}">${t.label}</div>`;
+          d.addEventListener('click', e => { e.stopPropagation(); setTheme(key); });
+          el.appendChild(d);
+        });
+      });
+    }
+
+    function setTheme(key) {
+      currentTheme = key;
+      document.documentElement.setAttribute('data-theme', key);
+      document.querySelectorAll('.theme-opt').forEach(o => {
+        o.classList.toggle('active', o.dataset.theme === key);
+      });
+    }
+
+    function toggleThemePanel() {
+      document.getElementById('theme-panel').classList.toggle('open');
+    }
+    document.addEventListener('click', e => {
+      if (!document.getElementById('theme-btn').contains(e.target)) {
+        document.getElementById('theme-panel').classList.remove('open');
+      }
+    });
+
+    // ── Code snippets (HTML strings) ────────────────────────────────────────
+    const CODE_BLOCKS = [
+      // Step 1 — Definition
+      `<div class="c-line" data-line="1"><span class="c-num">1</span><span class="c-code"><span class="cm">// Pattern 1: takes a function as argument</span></span></div>
+<div class="c-line" data-line="2"><span class="c-num">2</span><span class="c-code"><span class="kw">function</span> <span class="fn">applyTo5</span>(fn) {</span></div>
+<div class="c-line" data-line="3"><span class="c-num">3</span><span class="c-code">  <span class="kw">return</span> fn(<span class="num">5</span>);</span></div>
+<div class="c-line" data-line="4"><span class="c-num">4</span><span class="c-code">}</span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="6"><span class="c-num">6</span><span class="c-code"><span class="fn">applyTo5</span>(x =&gt; x * <span class="num">2</span>); <span class="cm">// 10 — takes a fn</span></span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="8"><span class="c-num">8</span><span class="c-code"><span class="cm">// Pattern 2: returns a function</span></span></div>
+<div class="c-line" data-line="9"><span class="c-num">9</span><span class="c-code"><span class="kw">function</span> <span class="fn">multiplier</span>(factor) {</span></div>
+<div class="c-line" data-line="10"><span class="c-num">10</span><span class="c-code">  <span class="kw">return</span> x =&gt; x * factor;</span></div>
+<div class="c-line" data-line="11"><span class="c-num">11</span><span class="c-code">}</span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="13"><span class="c-num">13</span><span class="c-code"><span class="kw">const</span> <span class="fn">double</span> = <span class="fn">multiplier</span>(<span class="num">2</span>); <span class="cm">// returns a fn</span></span></div>
+<div class="c-line" data-line="14"><span class="c-num">14</span><span class="c-code"><span class="fn">double</span>(<span class="num">5</span>); <span class="cm">// 10</span></span></div>`,
+
+      // Step 2 — map
+      `<div class="c-line" data-line="1"><span class="c-num">1</span><span class="c-code"><span class="kw">const</span> <span class="arr">nums</span> = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>];</span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="3"><span class="c-num">3</span><span class="c-code"><span class="cm">// map: transform every element</span></span></div>
+<div class="c-line" data-line="4"><span class="c-num">4</span><span class="c-code"><span class="kw">const</span> <span class="arr">doubled</span> = <span class="arr">nums</span>.<span class="fn">map</span>(x =&gt; x * <span class="num">2</span>);</span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="6"><span class="c-num">6</span><span class="c-code"><span class="cm">// Each element is transformed independently</span></span></div>
+<div class="c-line" data-line="7"><span class="c-num">7</span><span class="c-code"><span class="cm">// 1 → 2,  2 → 4,  3 → 6</span></span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="9"><span class="c-num">9</span><span class="c-code"><span class="fn">console</span>.log(<span class="arr">nums</span>);    <span class="cm">// [1, 2, 3] unchanged</span></span></div>
+<div class="c-line" data-line="10"><span class="c-num">10</span><span class="c-code"><span class="fn">console</span>.log(<span class="arr">doubled</span>); <span class="cm">// [2, 4, 6]</span></span></div>`,
+
+      // Step 3 — filter
+      `<div class="c-line" data-line="1"><span class="c-num">1</span><span class="c-code"><span class="kw">const</span> <span class="arr">nums</span> = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>];</span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="3"><span class="c-num">3</span><span class="c-code"><span class="cm">// filter: keep elements that pass the test</span></span></div>
+<div class="c-line" data-line="4"><span class="c-num">4</span><span class="c-code"><span class="kw">const</span> <span class="arr">evens</span> = <span class="arr">nums</span>.<span class="fn">filter</span>(x =&gt; x % <span class="num">2</span> === <span class="num">0</span>);</span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="6"><span class="c-num">6</span><span class="c-code"><span class="cm">// Predicate test on each element:</span></span></div>
+<div class="c-line" data-line="7"><span class="c-num">7</span><span class="c-code"><span class="cm">// 1 → ✗  2 → ✓  3 → ✗  4 → ✓  5 → ✗</span></span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="9"><span class="c-num">9</span><span class="c-code"><span class="fn">console</span>.log(<span class="arr">evens</span>); <span class="cm">// [2, 4]</span></span></div>`,
+
+      // Step 4 — reduce
+      `<div class="c-line" data-line="1"><span class="c-num">1</span><span class="c-code"><span class="kw">const</span> <span class="arr">nums</span> = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>];</span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="3"><span class="c-num">3</span><span class="c-code"><span class="cm">// reduce: fold array into a single value</span></span></div>
+<div class="c-line" data-line="4"><span class="c-num">4</span><span class="c-code"><span class="kw">const</span> sum = <span class="arr">nums</span>.<span class="fn">reduce</span>(</span></div>
+<div class="c-line" data-line="5"><span class="c-num">5</span><span class="c-code">  (acc, x) =&gt; acc + x,</span></div>
+<div class="c-line" data-line="6"><span class="c-num">6</span><span class="c-code">  <span class="num">0</span>  <span class="cm">// initial value</span></span></div>
+<div class="c-line" data-line="7"><span class="c-num">7</span><span class="c-code">);</span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="9"><span class="c-num">9</span><span class="c-code"><span class="cm">// acc=0 + 1 → 1</span></span></div>
+<div class="c-line" data-line="10"><span class="c-num">10</span><span class="c-code"><span class="cm">// acc=1 + 2 → 3</span></span></div>
+<div class="c-line" data-line="11"><span class="c-num">11</span><span class="c-code"><span class="cm">// acc=3 + 3 → 6</span></span></div>
+<div class="c-line" data-line="12"><span class="c-num">12</span><span class="c-code"><span class="cm">// acc=6 + 4 → 10</span></span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="14"><span class="c-num">14</span><span class="c-code"><span class="fn">console</span>.log(sum); <span class="cm">// 10</span></span></div>`,
+
+      // Step 5 — Chaining
+      `<div class="c-line" data-line="1"><span class="c-num">1</span><span class="c-code"><span class="kw">const</span> <span class="arr">nums</span> = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>];</span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="3"><span class="c-num">3</span><span class="c-code"><span class="kw">const</span> result = <span class="arr">nums</span></span></div>
+<div class="c-line" data-line="4"><span class="c-num">4</span><span class="c-code">  .<span class="fn">filter</span>(x =&gt; x % <span class="num">2</span> !== <span class="num">0</span>)  <span class="cm">// odds</span></span></div>
+<div class="c-line" data-line="5"><span class="c-num">5</span><span class="c-code">  .<span class="fn">map</span>(x =&gt; x * <span class="num">10</span>)          <span class="cm">// scale</span></span></div>
+<div class="c-line" data-line="6"><span class="c-num">6</span><span class="c-code">  .<span class="fn">reduce</span>((a, x) =&gt; a + x, <span class="num">0</span>); <span class="cm">// sum</span></span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="8"><span class="c-num">8</span><span class="c-code"><span class="cm">// [1,2,3,4,5]</span></span></div>
+<div class="c-line" data-line="9"><span class="c-num">9</span><span class="c-code"><span class="cm">// → filter → [1,3,5]</span></span></div>
+<div class="c-line" data-line="10"><span class="c-num">10</span><span class="c-code"><span class="cm">// → map    → [10,30,50]</span></span></div>
+<div class="c-line" data-line="11"><span class="c-num">11</span><span class="c-code"><span class="cm">// → reduce → 90</span></span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="13"><span class="c-num">13</span><span class="c-code"><span class="fn">console</span>.log(result); <span class="cm">// 90</span></span></div>`,
+
+      // Step 6 — Custom HOF
+      `<div class="c-line" data-line="1"><span class="c-num">1</span><span class="c-code"><span class="cm">// Returns a function — classic HOF</span></span></div>
+<div class="c-line" data-line="2"><span class="c-num">2</span><span class="c-code"><span class="kw">function</span> <span class="fn">multiply</span>(factor) {</span></div>
+<div class="c-line" data-line="3"><span class="c-num">3</span><span class="c-code">  <span class="kw">return</span> x =&gt; x * factor;</span></div>
+<div class="c-line" data-line="4"><span class="c-num">4</span><span class="c-code">}</span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="6"><span class="c-num">6</span><span class="c-code"><span class="cm">// Each call creates a specialized function</span></span></div>
+<div class="c-line" data-line="7"><span class="c-num">7</span><span class="c-code"><span class="kw">const</span> <span class="fn">double</span> = <span class="fn">multiply</span>(<span class="num">2</span>);</span></div>
+<div class="c-line" data-line="8"><span class="c-num">8</span><span class="c-code"><span class="kw">const</span> <span class="fn">triple</span> = <span class="fn">multiply</span>(<span class="num">3</span>);</span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="10"><span class="c-num">10</span><span class="c-code"><span class="fn">double</span>(<span class="num">5</span>);  <span class="cm">// 10 — 5 × 2</span></span></div>
+<div class="c-line" data-line="11"><span class="c-num">11</span><span class="c-code"><span class="fn">triple</span>(<span class="num">5</span>);  <span class="cm">// 15 — 5 × 3</span></span></div>
+<div class="c-line" data-line="12"><span class="c-num">12</span><span class="c-code"><span class="fn">double</span>(<span class="num">10</span>); <span class="cm">// 20 — 10 × 2</span></span></div>`,
+
+      // Step 7 — Compose / pipe
+      `<div class="c-line" data-line="1"><span class="c-num">1</span><span class="c-code"><span class="cm">// compose: right-to-left execution</span></span></div>
+<div class="c-line" data-line="2"><span class="c-num">2</span><span class="c-code"><span class="kw">const</span> <span class="fn">compose</span> = (...fns) =&gt;</span></div>
+<div class="c-line" data-line="3"><span class="c-num">3</span><span class="c-code">  x =&gt; fns.<span class="fn">reduceRight</span>((v, f) =&gt; f(v), x);</span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="5"><span class="c-num">5</span><span class="c-code"><span class="kw">const</span> <span class="fn">addOne</span>  = x =&gt; x + <span class="num">1</span>;</span></div>
+<div class="c-line" data-line="6"><span class="c-num">6</span><span class="c-code"><span class="kw">const</span> <span class="fn">double</span>  = x =&gt; x * <span class="num">2</span>;</span></div>
+<div class="c-line" data-line="7"><span class="c-num">7</span><span class="c-code"><span class="kw">const</span> <span class="fn">square</span>  = x =&gt; x ** <span class="num">2</span>;</span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="9"><span class="c-num">9</span><span class="c-code"><span class="cm">// compose(f, g)(x) === f(g(x))</span></span></div>
+<div class="c-line" data-line="10"><span class="c-num">10</span><span class="c-code"><span class="kw">const</span> transform = <span class="fn">compose</span>(<span class="fn">square</span>, <span class="fn">double</span>, <span class="fn">addOne</span>);</span></div>
+<div class="c-sep"></div>
+<div class="c-line" data-line="12"><span class="c-num">12</span><span class="c-code"><span class="cm">// x=3 → addOne(3)=4 → double(4)=8 → square(8)=64</span></span></div>
+<div class="c-line" data-line="13"><span class="c-num">13</span><span class="c-code"><span class="fn">console</span>.log(transform(<span class="num">3</span>)); <span class="cm">// 64</span></span></div>`,
+    ];
+
+    // Active lines per step (data-line values to highlight)
+    const ACTIVE_LINES = [
+      [2, 9, 10, 13, 14],   // Step 1
+      [4],                   // Step 2
+      [4],                   // Step 3
+      [4, 5, 6],             // Step 4
+      [4, 5, 6],             // Step 5
+      [2, 3, 7, 8],          // Step 6
+      [2, 3, 10],            // Step 7
+    ];
+
+    // Highlight (secondary) lines
+    const HIGHLIGHT_LINES = [
+      [6],                   // Step 1
+      [9, 10],               // Step 2
+      [9],                   // Step 3
+      [14],                  // Step 4
+      [13],                  // Step 5
+      [10, 11, 12],          // Step 6
+      [12, 13],              // Step 7
+    ];
+
+    // ── Pipeline render functions ────────────────────────────────────────────
+    function makeChips(arr, cls) {
+      return arr.map((v, i) =>
+        `<span class="chip ${cls} chip-new" style="animation-delay:${i * 60}ms">${v}</span>`
+      ).join('');
+    }
+
+    function pipelineHTML(step) {
+      switch(step) {
+        case 0: // Definition
+          return `
+            <div class="pipeline-label">HOF Patterns</div>
+            <div class="pipeline-row">
+              <div class="pipeline-section">
+                <div class="pipeline-section-label">Pattern 1 — Takes a Function</div>
+                <div class="array-chips">
+                  <span class="chip chip-fn chip-new">applyTo5</span>
+                  <span class="chip chip-new">⟵ receives</span>
+                  <span class="chip chip-fn chip-new">x => x * 2</span>
+                </div>
+              </div>
+              <div class="pipeline-arrow">↓</div>
+              <div class="pipeline-section">
+                <div class="pipeline-section-label">Output</div>
+                <div class="array-chips">
+                  <span class="chip chip-out chip-new">10</span>
+                </div>
+              </div>
+              <div class="pipeline-arrow" style="color:var(--a3)">— — —</div>
+              <div class="pipeline-section">
+                <div class="pipeline-section-label">Pattern 2 — Returns a Function</div>
+                <div class="array-chips">
+                  <span class="chip chip-fn chip-new">multiplier(2)</span>
+                  <span class="chip chip-new">⟶ returns</span>
+                  <span class="chip chip-fn chip-new">x => x * 2</span>
+                </div>
+              </div>
+            </div>`;
+
+        case 1: // map
+          return `
+            <div class="pipeline-label">map( x =&gt; x * 2 )</div>
+            <div class="pipeline-row">
+              <div class="pipeline-section">
+                <div class="pipeline-section-label">Input Array (original — unchanged)</div>
+                <div class="array-chips">${makeChips([1,2,3], 'chip-in')}</div>
+              </div>
+              <div class="pipeline-arrow">↓ &nbsp;transform each element</div>
+              <div class="pipeline-section">
+                <div class="pipeline-section-label">Transformation</div>
+                <div class="array-chips">
+                  <span class="chip chip-new" style="font-size:12px">1×2=<strong style="color:var(--ok)">2</strong></span>
+                  <span class="chip chip-new" style="font-size:12px;animation-delay:60ms">2×2=<strong style="color:var(--ok)">4</strong></span>
+                  <span class="chip chip-new" style="font-size:12px;animation-delay:120ms">3×2=<strong style="color:var(--ok)">6</strong></span>
+                </div>
+              </div>
+              <div class="pipeline-arrow">↓ &nbsp;collect results</div>
+              <div class="pipeline-section">
+                <div class="pipeline-section-label">Output Array (new array)</div>
+                <div class="array-chips">${makeChips([2,4,6], 'chip-out')}</div>
+              </div>
+            </div>`;
+
+        case 2: // filter
+          return `
+            <div class="pipeline-label">filter( x =&gt; x % 2 === 0 )</div>
+            <div class="pipeline-row">
+              <div class="pipeline-section">
+                <div class="pipeline-section-label">Input Array</div>
+                <div class="array-chips">${makeChips([1,2,3,4,5], 'chip-in')}</div>
+              </div>
+              <div class="pipeline-arrow">↓ &nbsp;test each element</div>
+              <div class="pipeline-section">
+                <div class="pipeline-section-label">Predicate Result per Element</div>
+                <div class="array-chips">
+                  <span class="chip chip-fail chip-new">1 ✗</span>
+                  <span class="chip chip-pass chip-new" style="animation-delay:60ms">2 ✓</span>
+                  <span class="chip chip-fail chip-new" style="animation-delay:120ms">3 ✗</span>
+                  <span class="chip chip-pass chip-new" style="animation-delay:180ms">4 ✓</span>
+                  <span class="chip chip-fail chip-new" style="animation-delay:240ms">5 ✗</span>
+                </div>
+              </div>
+              <div class="pipeline-arrow">↓ &nbsp;keep passing elements only</div>
+              <div class="pipeline-section">
+                <div class="pipeline-section-label">Output Array</div>
+                <div class="array-chips">${makeChips([2,4], 'chip-out')}</div>
+              </div>
+            </div>`;
+
+        case 3: // reduce
+          return `
+            <div class="pipeline-label">reduce( (acc, x) =&gt; acc + x, 0 )</div>
+            <div class="pipeline-row">
+              <div class="pipeline-section">
+                <div class="pipeline-section-label">Input Array</div>
+                <div class="array-chips">${makeChips([1,2,3,4], 'chip-in')}</div>
+              </div>
+              <div class="pipeline-arrow">↓ &nbsp;fold left with accumulator</div>
+              <div class="pipeline-section">
+                <div class="pipeline-section-label">Accumulator Steps</div>
+                <div style="display:flex;flex-direction:column;gap:5px">
+                  <div class="acc-row"><span class="acc-label">start:</span><span class="acc-value chip-new">acc = 0</span></div>
+                  <div class="acc-row"><span class="acc-label">+&nbsp;1&nbsp;&nbsp;:</span><span class="acc-value chip-new" style="animation-delay:80ms">acc = 1</span></div>
+                  <div class="acc-row"><span class="acc-label">+&nbsp;2&nbsp;&nbsp;:</span><span class="acc-value chip-new" style="animation-delay:160ms">acc = 3</span></div>
+                  <div class="acc-row"><span class="acc-label">+&nbsp;3&nbsp;&nbsp;:</span><span class="acc-value chip-new" style="animation-delay:240ms">acc = 6</span></div>
+                  <div class="acc-row"><span class="acc-label">+&nbsp;4&nbsp;&nbsp;:</span><span class="acc-value chip-new" style="animation-delay:320ms">acc = 10</span></div>
+                </div>
+              </div>
+              <div class="pipeline-arrow">↓ &nbsp;final value</div>
+              <div class="pipeline-section">
+                <div class="pipeline-section-label">Output (single value)</div>
+                <div class="array-chips"><span class="chip chip-out chip-new" style="font-size:18px;padding:4px 16px">10</span></div>
+              </div>
+            </div>`;
+
+        case 4: // Chaining
+          return `
+            <div class="pipeline-label">Pipeline: filter → map → reduce</div>
+            <div class="pipeline-row">
+              <div class="pipeline-section">
+                <div class="pipeline-section-label">Stage 0 — Input</div>
+                <div class="array-chips">${makeChips([1,2,3,4,5], 'chip-in')}</div>
+              </div>
+              <div class="pipeline-arrow">↓ &nbsp;.filter( odds )</div>
+              <div class="pipeline-section">
+                <div class="pipeline-section-label">Stage 1 — After filter (odd numbers)</div>
+                <div class="array-chips">${makeChips([1,3,5], 'chip-pass')}</div>
+              </div>
+              <div class="pipeline-arrow">↓ &nbsp;.map( × 10 )</div>
+              <div class="pipeline-section">
+                <div class="pipeline-section-label">Stage 2 — After map (scaled)</div>
+                <div class="array-chips">${makeChips([10,30,50], 'chip-fn')}</div>
+              </div>
+              <div class="pipeline-arrow">↓ &nbsp;.reduce( sum )</div>
+              <div class="pipeline-section">
+                <div class="pipeline-section-label">Stage 3 — Final Output</div>
+                <div class="array-chips"><span class="chip chip-out chip-new" style="font-size:18px;padding:4px 16px">90</span></div>
+              </div>
+            </div>`;
+
+        case 5: // Custom HOF
+          return `
+            <div class="pipeline-label">multiply(factor) → returns fn</div>
+            <div class="pipeline-row">
+              <div class="pipeline-section">
+                <div class="pipeline-section-label">Factory Call</div>
+                <div class="array-chips">
+                  <span class="chip chip-fn chip-new">multiply(2)</span>
+                  <span class="chip chip-new">⟶</span>
+                  <span class="chip chip-fn chip-new">double = x => x*2</span>
+                </div>
+              </div>
+              <div class="pipeline-arrow" style="color:var(--a3)">— — —</div>
+              <div class="pipeline-section">
+                <div class="pipeline-section-label">Factory Call</div>
+                <div class="array-chips">
+                  <span class="chip chip-fn chip-new">multiply(3)</span>
+                  <span class="chip chip-new">⟶</span>
+                  <span class="chip chip-fn chip-new">triple = x => x*3</span>
+                </div>
+              </div>
+              <div class="pipeline-arrow">↓ &nbsp;apply specialized functions</div>
+              <div class="pipeline-section">
+                <div class="pipeline-section-label">Results</div>
+                <div class="array-chips">
+                  <span class="chip chip-in chip-new">double(5)</span>
+                  <span class="chip chip-new">=</span>
+                  <span class="chip chip-out chip-new">10</span>
+                  &nbsp;&nbsp;
+                  <span class="chip chip-in chip-new" style="animation-delay:80ms">triple(5)</span>
+                  <span class="chip chip-new" style="animation-delay:80ms">=</span>
+                  <span class="chip chip-out chip-new" style="animation-delay:80ms">15</span>
+                </div>
+              </div>
+            </div>`;
+
+        case 6: // Compose
+          return `
+            <div class="pipeline-label">compose( square, double, addOne )</div>
+            <div class="pipeline-row">
+              <div class="pipeline-section">
+                <div class="pipeline-section-label">Input</div>
+                <div class="array-chips"><span class="chip chip-in chip-new">x = 3</span></div>
+              </div>
+              <div class="pipeline-arrow">↓ &nbsp;addOne(3) — rightmost first</div>
+              <div class="pipeline-section">
+                <div class="pipeline-section-label">Step 1 — addOne</div>
+                <div class="array-chips">
+                  <span class="chip chip-fn chip-new">3 + 1</span>
+                  <span class="chip chip-new">=</span>
+                  <span class="chip chip-pass chip-new">4</span>
+                </div>
+              </div>
+              <div class="pipeline-arrow">↓ &nbsp;double(4)</div>
+              <div class="pipeline-section">
+                <div class="pipeline-section-label">Step 2 — double</div>
+                <div class="array-chips">
+                  <span class="chip chip-fn chip-new">4 × 2</span>
+                  <span class="chip chip-new">=</span>
+                  <span class="chip chip-pass chip-new">8</span>
+                </div>
+              </div>
+              <div class="pipeline-arrow">↓ &nbsp;square(8)</div>
+              <div class="pipeline-section">
+                <div class="pipeline-section-label">Step 3 — square (output)</div>
+                <div class="array-chips">
+                  <span class="chip chip-fn chip-new">8²</span>
+                  <span class="chip chip-new">=</span>
+                  <span class="chip chip-out chip-new" style="font-size:18px;padding:4px 16px">64</span>
+                </div>
+              </div>
+            </div>`;
+      }
+      return '<div class="pipeline-empty">No pipeline data</div>';
+    }
+
+    // ── Step data ───────────────────────────────────────────────────────────
+    const STEPS = [
+      {
+        phaseClass: '',
+        phaseLabel: 'Concept',
+        phaseDesc: '— A HOF takes a function as argument OR returns a function',
+        codeBadge: 'Definition',
+        pipelineBadge: 'Both Patterns',
+        title: 'What is a Higher-Order Function?',
+        desc: 'A <strong>Higher-Order Function (HOF)</strong> is any function that:<br><br>' +
+          '1. <strong>Takes one or more functions as arguments</strong> — e.g. <code>array.map(fn)</code><br>' +
+          '2. <strong>Returns a function as its result</strong> — e.g. <code>multiplier(2)</code><br><br>' +
+          'Functions in JavaScript are <strong>first-class citizens</strong> — they can be passed around like any other value: stored in variables, put in arrays, passed to other functions.',
+        tip: '💡 Both patterns qualify as HOFs. Many functions do both — like compose() which takes functions and returns a new function.',
+        tipCls: '',
+        console: [],
+      },
+      {
+        phaseClass: 'exec',
+        phaseLabel: 'map()',
+        phaseDesc: '— transform every element, return a new array',
+        codeBadge: 'Array Method',
+        pipelineBadge: '[1,2,3] → [2,4,6]',
+        title: 'map — Transform Each Element',
+        desc: '<code>[1,2,3].map(x =&gt; x * 2)</code> returns <code>[2,4,6]</code>.<br><br>' +
+          '<strong>map</strong> calls your callback once per element, collects the return values, and produces a <strong>brand-new array</strong>. The original array is <strong>never mutated</strong>.<br><br>' +
+          'Think of it as: "for every item, apply this transformation, give me the results."',
+        tip: '💡 map always returns a new array of the same length. If your callback returns undefined (e.g. forgot return), you\'ll get [undefined, undefined, ...].',
+        tipCls: '',
+        console: [
+          { type: 'muted', text: '// original' },
+          { type: 'info',  text: '[1, 2, 3]' },
+          { type: 'muted', text: '// mapped' },
+          { type: 'ok',    text: '[2, 4, 6]' },
+        ],
+      },
+      {
+        phaseClass: 'exec',
+        phaseLabel: 'filter()',
+        phaseDesc: '— keep elements that pass the predicate test',
+        codeBadge: 'Array Method',
+        pipelineBadge: '[1,2,3,4,5] → [2,4]',
+        title: 'filter — Select Elements by Condition',
+        desc: '<code>[1,2,3,4,5].filter(x =&gt; x % 2 === 0)</code> returns <code>[2,4]</code>.<br><br>' +
+          '<strong>filter</strong> runs your predicate (a function that returns true/false) on every element. Elements that return <code>true</code> are kept; elements that return <code>false</code> are discarded. Returns a <strong>new array</strong> — original is unchanged.',
+        tip: '💡 filter returns a subset — its output array is always shorter than or equal to the input. If no elements pass, you get [].',
+        tipCls: '',
+        console: [
+          { type: 'muted', text: '// predicate: x % 2 === 0' },
+          { type: 'warn',  text: '1 → false  (skip)' },
+          { type: 'ok',    text: '2 → true   (keep)' },
+          { type: 'warn',  text: '3 → false  (skip)' },
+          { type: 'ok',    text: '4 → true   (keep)' },
+          { type: 'warn',  text: '5 → false  (skip)' },
+          { type: 'ok',    text: 'Result: [2, 4]' },
+        ],
+      },
+      {
+        phaseClass: 'exec',
+        phaseLabel: 'reduce()',
+        phaseDesc: '— fold array into a single accumulated value',
+        codeBadge: 'Array Method',
+        pipelineBadge: '[1,2,3,4] → 10',
+        title: 'reduce — Accumulate Into One Value',
+        desc: '<code>[1,2,3,4].reduce((acc, x) =&gt; acc + x, 0)</code> returns <code>10</code>.<br><br>' +
+          '<strong>reduce</strong> walks through the array, passing an <strong>accumulator</strong> to each callback call. The accumulator starts as the initial value (<code>0</code> here), then each step updates it. At the end, the final accumulator value is returned.<br><br>' +
+          'reduce is the most powerful array method — map and filter can both be implemented with it.',
+        tip: '💡 acc=0 + 1=1, + 2=3, + 3=6, + 4=10. The accumulator is a running total that grows at each step.',
+        tipCls: 'ok-tip',
+        console: [
+          { type: 'muted', text: '// accumulator steps' },
+          { type: 'info',  text: 'start:  acc = 0' },
+          { type: 'info',  text: '+ 1  →  acc = 1' },
+          { type: 'info',  text: '+ 2  →  acc = 3' },
+          { type: 'info',  text: '+ 3  →  acc = 6' },
+          { type: 'info',  text: '+ 4  →  acc = 10' },
+          { type: 'ok',    text: 'Result: 10' },
+        ],
+      },
+      {
+        phaseClass: 'transform',
+        phaseLabel: 'Chaining',
+        phaseDesc: '— data flows through a pipeline of transformations',
+        codeBadge: 'Pipeline',
+        pipelineBadge: '3 Stages',
+        title: 'Chaining — .filter().map().reduce()',
+        desc: 'Array methods return arrays (except reduce), so you can <strong>chain</strong> them to build a data pipeline.<br><br>' +
+          '<code>[1,2,3,4,5].filter(odds).map(×10).reduce(sum)</code>:<br>' +
+          '1. <strong>filter</strong> → <code>[1,3,5]</code> (odd numbers)<br>' +
+          '2. <strong>map</strong> → <code>[10,30,50]</code> (scaled by 10)<br>' +
+          '3. <strong>reduce</strong> → <code>90</code> (total sum)<br><br>' +
+          'Each stage is independent and readable — you can see exactly what transformation happens at each step.',
+        tip: '💡 Chains read left-to-right, top-to-bottom. Each method receives the output of the previous. This is functional programming\'s power.',
+        tipCls: 'ok-tip',
+        console: [
+          { type: 'muted', text: '// [1,2,3,4,5]' },
+          { type: 'info',  text: 'filter(odds)  → [1, 3, 5]' },
+          { type: 'info',  text: 'map(×10)      → [10, 30, 50]' },
+          { type: 'ok',    text: 'reduce(sum)   → 90' },
+        ],
+      },
+      {
+        phaseClass: 'exec',
+        phaseLabel: 'Custom HOF',
+        phaseDesc: '— function factory: returns a specialized function',
+        codeBadge: 'Returns Function',
+        pipelineBadge: 'double & triple',
+        title: 'Custom HOF — Function Factory',
+        desc: '<code>multiply(factor)</code> returns <code>x =&gt; x * factor</code>.<br><br>' +
+          'Calling <code>multiply(2)</code> creates a <strong>double</strong> function. Calling <code>multiply(3)</code> creates a <strong>triple</strong> function. Each returned function <strong>closes over</strong> its factor value.<br><br>' +
+          'This is the HOF + closure combo — one of the most powerful patterns in JavaScript. You write the logic once in multiply and get specialized functions for free.',
+        tip: '💡 The returned functions are closures — they remember factor from the outer call. This is how function factories work.',
+        tipCls: '',
+        console: [
+          { type: 'muted', text: '// factory creates specialized fns' },
+          { type: 'info',  text: 'double = multiply(2)' },
+          { type: 'info',  text: 'triple = multiply(3)' },
+          { type: 'ok',    text: 'double(5)  = 10' },
+          { type: 'ok',    text: 'triple(5)  = 15' },
+          { type: 'ok',    text: 'double(10) = 20' },
+        ],
+      },
+      {
+        phaseClass: 'transform',
+        phaseLabel: 'Compose',
+        phaseDesc: '— compose(f, g)(x) === f(g(x)) — right to left',
+        codeBadge: 'Composition',
+        pipelineBadge: 'x=3 → 64',
+        title: 'compose / pipe — Function Composition',
+        desc: '<code>compose(f, g, h)(x)</code> is equivalent to <code>f(g(h(x)))</code> — functions apply <strong>right to left</strong>.<br><br>' +
+          '<code>compose(square, double, addOne)(3)</code>:<br>' +
+          '1. <code>addOne(3)</code> → <code>4</code><br>' +
+          '2. <code>double(4)</code> → <code>8</code><br>' +
+          '3. <code>square(8)</code> → <code>64</code><br><br>' +
+          '<strong>pipe</strong> is the same idea but left-to-right. Both take functions as arguments AND return a function — making compose itself a HOF.',
+        tip: '💡 compose is right-to-left (math style). pipe is left-to-right (data-flow style). Both are built with reduceRight / reduce respectively.',
+        tipCls: 'ok-tip',
+        console: [
+          { type: 'muted', text: '// compose(square, double, addOne)(3)' },
+          { type: 'info',  text: 'addOne(3)  → 4' },
+          { type: 'info',  text: 'double(4)  → 8' },
+          { type: 'info',  text: 'square(8)  → 64' },
+          { type: 'ok',    text: 'Result: 64' },
+        ],
+      },
+    ];
+
+    // ── State ───────────────────────────────────────────────────────────────
+    let currentStep = 0;
+    let playing = false;
+    let playTimer = null;
+
+    // ── Render ──────────────────────────────────────────────────────────────
+    function render() {
+      const s = STEPS[currentStep];
+      const total = STEPS.length;
+
+      // Phase banner
+      const banner = document.getElementById('phase-banner');
+      banner.className = 'phase-banner' + (s.phaseClass ? ' ' + s.phaseClass : '');
+      document.getElementById('phase-label').textContent = s.phaseLabel;
+      document.getElementById('phase-desc').textContent = s.phaseDesc;
+      document.getElementById('phase-step').textContent = `Step ${currentStep + 1} / ${total}`;
+
+      // Code panel
+      document.getElementById('code-body').innerHTML = CODE_BLOCKS[currentStep];
+      document.getElementById('code-phase-badge').textContent = s.codeBadge;
+
+      // Apply line highlights after injecting HTML
+      const activeLines   = ACTIVE_LINES[currentStep]    || [];
+      const highlightLines = HIGHLIGHT_LINES[currentStep] || [];
+      document.querySelectorAll('.c-line[data-line]').forEach(el => {
+        const ln = parseInt(el.dataset.line);
+        el.classList.remove('active', 'highlight', 'dim');
+        if (activeLines.includes(ln)) {
+          el.classList.add('active');
+        } else if (highlightLines.includes(ln)) {
+          el.classList.add('highlight');
+        }
+      });
+
+      // Pipeline panel
+      document.getElementById('pipeline-body').innerHTML = pipelineHTML(currentStep);
+      document.getElementById('pipeline-badge').textContent = s.pipelineBadge;
+
+      // Explanation
+      document.getElementById('ex-num').textContent = `Step ${currentStep + 1} of ${total}`;
+      document.getElementById('ex-badge').textContent = `Step ${currentStep + 1} of ${total} — ${s.title}`;
+      document.getElementById('ex-title').textContent = s.title;
+      document.getElementById('ex-desc').innerHTML = s.desc;
+      const tip = document.getElementById('ex-tip');
+      tip.textContent = s.tip;
+      tip.className = 'ex-tip' + (s.tipCls ? ' ' + s.tipCls : '');
+
+      // Console
+      const conBody = document.getElementById('con-body');
+      if (s.console.length === 0) {
+        conBody.innerHTML = '<div class="con-empty">No output yet</div>';
+      } else {
+        conBody.innerHTML = s.console.map(c => `
+          <div class="con-line">
+            <span class="con-prompt">${c.type === 'err' ? '✕' : '›'}</span>
+            <span class="co-${c.type}">${c.text}</span>
+          </div>`).join('');
+      }
+
+      // Dots
+      const dots = document.getElementById('s-dots');
+      dots.innerHTML = STEPS.map((_, i) => `
+        <div class="s-dot${i === currentStep ? ' on' : i < currentStep ? ' done' : ''}"
+             onclick="goToStep(${i})" title="Step ${i+1}"></div>`).join('');
+
+      // Counter
+      document.getElementById('s-counter').innerHTML =
+        `<b>${s.phaseLabel}</b> · ${currentStep + 1} / ${total}`;
+
+      // Buttons
+      document.getElementById('btn-prev').disabled = currentStep === 0;
+      document.getElementById('btn-next').disabled = currentStep === total - 1;
+    }
+
+    // ── Navigation ──────────────────────────────────────────────────────────
+    function prevStep() { if (currentStep > 0) { currentStep--; render(); } }
+    function nextStep() {
+      if (currentStep < STEPS.length - 1) { currentStep++; render(); }
+      else if (playing) stopPlay();
+    }
+    function goToStep(i) { currentStep = i; render(); }
+
+    function togglePlay() {
+      playing ? stopPlay() : startPlay();
+    }
+    function startPlay() {
+      playing = true;
+      document.getElementById('btn-play').textContent = '⏸ Pause';
+      document.getElementById('btn-play').classList.add('playing');
+      playTimer = setInterval(() => {
+        if (currentStep < STEPS.length - 1) { currentStep++; render(); }
+        else stopPlay();
+      }, 1800);
+    }
+    function stopPlay() {
+      playing = false;
+      clearInterval(playTimer);
+      document.getElementById('btn-play').textContent = '⏵ Auto-play';
+      document.getElementById('btn-play').classList.remove('playing');
+    }
+
+    // Keyboard nav
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextStep();
+      if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   prevStep();
+      if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+    });
+
+    // Init
+    buildThemePicker();
+    render();
+  </script>
+</body>
+</html>

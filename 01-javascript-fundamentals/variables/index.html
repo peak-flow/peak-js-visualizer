@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="neon">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Variables &amp; Data Types | JavaScript Visualized</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ── Theme tokens ──────────────────────────────────────────────────────── */
+    [data-theme="neon"] {
+      --bg: #0d1117; --surface: #161b22; --card: #1c2128; --border: #30363d;
+      --text: #e6edf3; --muted: #8b949e; --subtle: #21262d;
+      --a1: #06b6d4; --a2: #ec4899; --a3: #a855f7;
+      --ok: #10b981; --warn: #f97316; --err: #ef4444;
+      --r: 8px; --code-bg: #0d1117; --btn-text: #000;
+      --sh: none;
+    }
+    [data-theme="obsidian"] {
+      --bg: #09090b; --surface: #111115; --card: #18181c; --border: #27272a;
+      --text: #fafafa; --muted: #71717a; --subtle: #1c1c1f;
+      --a1: #22d3ee; --a2: #f59e0b; --a3: #4ade80;
+      --ok: #22c55e; --warn: #f59e0b; --err: #f87171;
+      --r: 5px; --code-bg: #050507; --btn-text: #000;
+      --sh: none;
+    }
+    [data-theme="slate"] {
+      --bg: #f8fafc; --surface: #f1f5f9; --card: #e2e8f0; --border: #cbd5e1;
+      --text: #0f172a; --muted: #475569; --subtle: #e8edf4;
+      --a1: #0284c7; --a2: #7c3aed; --a3: #0891b2;
+      --ok: #059669; --warn: #d97706; --err: #dc2626;
+      --r: 6px; --code-bg: #f1f5f9; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="github"] {
+      --bg: #ffffff; --surface: #f6f8fa; --card: #f0f2f5; --border: #d0d7de;
+      --text: #1f2328; --muted: #656d76; --subtle: #eaeef2;
+      --a1: #0969da; --a2: #cf222e; --a3: #8250df;
+      --ok: #1a7f37; --warn: #9a6700; --err: #cf222e;
+      --r: 8px; --code-bg: #f6f8fa; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="paper"] {
+      --bg: #fdfbf7; --surface: #f5f0e8; --card: #ede8dd; --border: #d4c9b8;
+      --text: #2c2416; --muted: #7a6a54; --subtle: #ece7db;
+      --a1: #0891b2; --a2: #be185d; --a3: #7c3aed;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 10px; --code-bg: #f5f0e8; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.04);
+    }
+    [data-theme="lavender"] {
+      --bg: #f5f3ff; --surface: #ede9fe; --card: #ddd6fe; --border: #c4b5fd;
+      --text: #1e1b4b; --muted: #5b21b6; --subtle: #e8e4fc;
+      --a1: #6d28d9; --a2: #db2777; --a3: #0891b2;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 12px; --code-bg: #ede9fe; --btn-text: #fff;
+      --sh: 0 3px 10px rgba(109,40,217,0.12), 0 1px 4px rgba(109,40,217,0.06);
+    }
+    [data-theme="synth"] {
+      --bg: #0d0015; --surface: #180028; --card: #220040; --border: #400080;
+      --text: #f0e8ff; --muted: #8050b0; --subtle: #1e0035;
+      --a1: #e879f9; --a2: #fbbf24; --a3: #67e8f9;
+      --ok: #4ade80; --warn: #fbbf24; --err: #f87171;
+      --r: 4px; --code-bg: #0a000f; --btn-text: #000;
+      --sh: none;
+    }
+
+    /* ── Reset + Base ──────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      transition: background 0.25s, color 0.25s;
+      min-height: 100vh;
+    }
+    code, .mono {
+      font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ── Navbar ────────────────────────────────────────────────────────────── */
+    .nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--sh);
+    }
+    .nav-back { font-size: 12px; color: var(--muted); text-decoration: none; display: flex; align-items: center; gap: 4px; }
+    .nav-back:hover { color: var(--a1); }
+    .nav-sep  { color: var(--border); font-size: 16px; }
+    .nav-brand { font-size: 14px; font-weight: 700; color: var(--a1); letter-spacing: -0.01em; }
+    .nav-crumb { font-size: 12px; color: var(--muted); }
+    .nav-space { flex: 1; }
+    .nav-pill  {
+      font-size: 10px; font-weight: 600; padding: 3px 10px;
+      border-radius: 99px; border: 1px solid var(--a1); color: var(--a1); opacity: 0.7;
+    }
+    .nav-icon-btn {
+      width: 32px; height: 32px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--card);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 14px; transition: all 0.15s;
+      position: relative;
+    }
+    .nav-icon-btn:hover { border-color: var(--a1); color: var(--a1); }
+
+    /* Theme panel */
+    .theme-panel {
+      position: absolute; top: calc(100% + 8px); right: 0;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px;
+      width: 290px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 200;
+    }
+    .theme-panel.open { display: block; }
+    .theme-section-label {
+      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.12em; color: var(--muted); margin-bottom: 8px;
+    }
+    .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 12px; }
+    .theme-grid:last-child { margin-bottom: 0; }
+    .theme-opt {
+      padding: 7px 9px; border-radius: 6px; border: 2px solid transparent;
+      cursor: pointer; display: flex; align-items: center; gap: 7px;
+      transition: border-color 0.15s; overflow: hidden; min-width: 0;
+    }
+    .theme-opt:hover { border-color: rgba(128,128,200,0.3); }
+    .theme-opt.active { border-color: var(--a1); }
+    .theme-swatches { display: flex; gap: 2px; flex-shrink: 0; }
+    .tswatch { width: 11px; height: 11px; border-radius: 2px; }
+    .theme-opt-name { font-size: 10.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+    /* ── Page header ───────────────────────────────────────────────────────── */
+    .page-header {
+      padding: 28px 24px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-row { display: flex; align-items: flex-start; gap: 16px; }
+    .header-icon {
+      width: 52px; height: 52px; border-radius: var(--r);
+      background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; flex-shrink: 0; box-shadow: var(--sh);
+    }
+    .header-title { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+    .header-sub   { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .header-tags  { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+    .tag     { padding: 3px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); font-size: 10.5px; color: var(--muted); }
+    .tag-a1  { border-color: var(--a1); color: var(--a1); }
+    .tag-a2  { border-color: var(--a2); color: var(--a2); }
+    .tag-a3  { border-color: var(--a3); color: var(--a3); }
+
+    /* ── Phase banner ──────────────────────────────────────────────────────── */
+    .phase-banner {
+      margin: 0 24px;
+      margin-top: 20px;
+      padding: 10px 16px;
+      border-radius: var(--r);
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s;
+    }
+    .phase-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--a1); flex-shrink: 0;
+    }
+    .phase-banner.exec .phase-dot  { background: var(--a2); }
+    .phase-banner.scope .phase-dot { background: var(--a3); }
+    .phase-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--a1); }
+    .phase-banner.exec  .phase-label  { color: var(--a2); }
+    .phase-banner.scope .phase-label  { color: var(--a3); }
+    .phase-desc { font-size: 12px; color: var(--muted); margin-left: 4px; }
+    .phase-step { margin-left: auto; font-size: 11px; color: var(--muted); font-family: 'Fira Code', monospace; }
+
+    /* ── Layout ────────────────────────────────────────────────────────────── */
+    .main { padding: 20px 24px 40px; display: flex; flex-direction: column; gap: 18px; }
+    .cols {
+      display: grid;
+      grid-template-columns: 5fr 4fr;
+      gap: 18px;
+    }
+    @media (max-width: 860px) {
+      .cols { grid-template-columns: 1fr; }
+    }
+
+    /* ── Panel ─────────────────────────────────────────────────────────────── */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+      box-shadow: var(--sh);
+      transition: box-shadow 0.3s;
+    }
+    /* Dark mode glows */
+    [data-theme="neon"]    .panel-code    { box-shadow: 0 0 22px rgba(6,182,212,0.18); }
+    [data-theme="neon"]    .panel-mem     { box-shadow: 0 0 22px rgba(236,72,153,0.18); }
+    [data-theme="neon"]    .panel-explain { box-shadow: 0 0 16px rgba(168,85,247,0.15); }
+    [data-theme="obsidian"].panel-code    { box-shadow: 0 0 18px rgba(34,211,238,0.15); }
+    [data-theme="obsidian"].panel-mem     { box-shadow: 0 0 18px rgba(245,158,11,0.15); }
+    [data-theme="synth"]   .panel-code    { box-shadow: 0 0 28px rgba(232,121,249,0.3); }
+    [data-theme="synth"]   .panel-mem     { box-shadow: 0 0 28px rgba(251,191,36,0.25); }
+    /* Error state glow */
+    .panel.error-glow { box-shadow: 0 0 28px rgba(239,68,68,0.35) !important; }
+
+    .panel-head {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .panel-dot   { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .panel-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; }
+    .panel-badge { margin-left: auto; font-size: 9.5px; padding: 2px 8px; border-radius: 99px; border: 1px solid currentColor; opacity: 0.65; }
+
+    /* ── Code panel ────────────────────────────────────────────────────────── */
+    .code-body {
+      padding: 12px 0;
+      font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 15px;
+      line-height: 1.8;
+      background: var(--code-bg);
+    }
+    .c-line { display: flex; align-items: baseline; padding: 0 14px; gap: 10px; transition: background 0.2s; }
+    .c-line.active {
+      background: color-mix(in srgb, var(--a1) 10%, transparent);
+      border-left: 2px solid var(--a1);
+      padding-left: 12px;
+    }
+    .c-line.scan {
+      background: color-mix(in srgb, var(--a3) 6%, transparent);
+    }
+    .c-line.hoisted {
+      background: color-mix(in srgb, var(--warn) 8%, transparent);
+      border-left: 2px solid var(--warn);
+      padding-left: 12px;
+    }
+    .c-line.highlight-ok {
+      background: color-mix(in srgb, var(--ok) 8%, transparent);
+      border-left: 2px solid var(--ok);
+      padding-left: 12px;
+    }
+    .c-line.highlight-err {
+      background: color-mix(in srgb, var(--err) 10%, transparent);
+      border-left: 2px solid var(--err);
+      padding-left: 12px;
+    }
+    .c-num { min-width: 20px; text-align: right; font-size: 13px; color: var(--border); user-select: none; flex-shrink: 0; transition: color 0.2s; }
+    .c-line.active .c-num       { color: var(--a1); }
+    .c-line.hoisted .c-num      { color: var(--warn); }
+    .c-line.highlight-ok .c-num { color: var(--ok); }
+    .c-line.highlight-err .c-num{ color: var(--err); }
+    .c-code { flex: 1; color: var(--text); }
+
+    /* Syntax */
+    .kw   { color: var(--a2); }
+    .fn   { color: var(--a1); }
+    .str  { color: var(--ok); }
+    .num  { color: var(--warn); }
+    .cm   { color: var(--muted); font-style: italic; font-size: 13px; }
+    .op   { color: var(--a3); }
+    .c-sep { display: block; height: 6px; }
+
+    /* ── Variable Inspector panel (right) ──────────────────────────────────── */
+    .mem-body { padding: 12px 14px; min-height: 160px; }
+    .mem-phase {
+      font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; padding: 3px 10px; border-radius: 99px;
+      display: inline-block; margin-bottom: 12px;
+      border: 1px solid var(--a1);
+      background: color-mix(in srgb, var(--a1) 10%, transparent);
+      color: var(--a1);
+      transition: all 0.2s;
+    }
+    .mem-phase.exec  { border-color: var(--a2); background: color-mix(in srgb, var(--a2) 10%, transparent); color: var(--a2); }
+    .mem-phase.scope { border-color: var(--a3); background: color-mix(in srgb, var(--a3) 10%, transparent); color: var(--a3); }
+
+    .mem-table { width: 100%; border-collapse: collapse; font-family: 'Fira Code', monospace; }
+    .mem-table th { text-align: left; padding: 4px 6px; font-size: 9px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid var(--border); }
+    .mem-table td { padding: 6px 6px; border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent); font-size: 13px; transition: all 0.2s; }
+    .mem-table tr:last-child td { border-bottom: none; }
+    .mem-table tr.row-new td { animation: rowFadeIn 0.4s ease; }
+    @keyframes rowFadeIn { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+
+    .mv-var    { color: var(--warn); }
+    .mv-let    { color: var(--a2); }
+    .mv-const  { color: var(--a1); }
+    .mv-undef  { color: var(--muted); }
+    .mv-tdz    { color: var(--err); }
+    .mv-val    { color: var(--ok); }
+    .mv-mut    { color: var(--a3); }
+    .mv-err    { color: var(--err); font-weight: 600; }
+    .mv-str    { color: var(--ok); }
+    .mv-num    { color: var(--warn); }
+    .mv-bool   { color: var(--a2); }
+    .mv-null   { color: var(--muted); font-style: italic; }
+    .mv-sym    { color: var(--a3); }
+    .mv-big    { color: var(--a1); }
+
+    .mem-empty { color: var(--muted); font-size: 14px; font-style: italic; padding: 8px 0; }
+
+    .mem-error-box {
+      margin-top: 12px; padding: 10px 12px; border-radius: calc(var(--r) - 2px);
+      background: color-mix(in srgb, var(--err) 8%, transparent);
+      border: 1px solid color-mix(in srgb, var(--err) 30%, transparent);
+      animation: fadeIn 0.3s ease;
+    }
+    .mem-error-label { font-size: 9.5px; font-weight: 700; color: var(--err); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+    .mem-error-msg   { font-family: 'Fira Code', monospace; font-size: 13px; color: var(--err); opacity: 0.85; line-height: 1.5; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    /* ── Explain panel ─────────────────────────────────────────────────────── */
+    .explain-body { padding: 20px 24px; display: flex; gap: 32px; align-items: flex-start; }
+    .explain-main { flex: 1; min-width: 0; }
+    .explain-aside { width: 320px; flex-shrink: 0; }
+    .ex-num   { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 6px; }
+    .ex-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 10px; line-height: 1.3; }
+    .ex-desc  { font-size: 14px; color: var(--muted); line-height: 1.75; }
+    .ex-desc code { font-family: 'Fira Code', monospace; color: var(--a1); font-size: 13px; }
+    .ex-desc strong { color: var(--text); font-weight: 600; }
+    .ex-tip {
+      margin-top: 0; padding: 14px 16px;
+      background: color-mix(in srgb, var(--a1) 7%, transparent);
+      border-left: 3px solid var(--a1); border-radius: 0 6px 6px 0;
+      font-size: 13.5px; color: var(--a1); line-height: 1.65;
+    }
+    .ex-tip code { font-family: 'Fira Code', monospace; font-size: 12.5px; }
+    .ex-tip.warn-tip  { background: color-mix(in srgb, var(--err) 7%, transparent);  border-color: var(--err);  color: var(--err);  }
+    .ex-tip.scope-tip { background: color-mix(in srgb, var(--a3) 7%, transparent);   border-color: var(--a3);   color: var(--a3);  }
+    .ex-tip.ok-tip    { background: color-mix(in srgb, var(--ok)  7%, transparent);   border-color: var(--ok);   color: var(--ok);  }
+    @media (max-width: 860px) {
+      .explain-body { flex-direction: column; }
+      .explain-aside { width: 100%; }
+    }
+
+    /* ── Step controls ─────────────────────────────────────────────────────── */
+    .steps {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--r);
+      padding: 14px 20px; display: flex; align-items: center; justify-content: center;
+      gap: 14px; flex-wrap: wrap; box-shadow: var(--sh);
+    }
+    .s-btn {
+      padding: 9px 20px; border-radius: calc(var(--r) - 2px);
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit;
+      white-space: nowrap; transition: all 0.15s; user-select: none;
+    }
+    .s-btn:hover:not(:disabled) { border-color: var(--a1); color: var(--a1); }
+    .s-btn:disabled { opacity: 0.35; cursor: default; }
+    .s-btn-primary {
+      background: var(--a1); border-color: var(--a1); color: var(--btn-text);
+      font-weight: 600; min-width: 96px;
+    }
+    .s-btn-primary:hover:not(:disabled) { opacity: 0.88; border-color: var(--a1); color: var(--btn-text); }
+    .s-btn-primary.playing { background: var(--a2); border-color: var(--a2); }
+
+    .s-dots { display: flex; gap: 5px; align-items: center; }
+    .s-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); transition: all 0.2s; cursor: pointer; }
+    .s-dot:hover { background: var(--muted); }
+    .s-dot.on { background: var(--a1); width: 20px; border-radius: 4px; }
+    .s-dot.done { background: color-mix(in srgb, var(--a1) 40%, var(--border)); }
+    .s-counter { font-size: 14px; color: var(--muted); min-width: 160px; text-align: center; font-family: 'Fira Code', monospace; }
+    .s-counter b { color: var(--text); }
+
+    /* ── Console ───────────────────────────────────────────────────────────── */
+    .console {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: var(--r); overflow: hidden; box-shadow: var(--sh);
+    }
+    .con-head {
+      padding: 8px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
+      font-size: 10.5px; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .con-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--a1); }
+    .con-body { padding: 10px 14px; font-family: 'Fira Code', monospace; font-size: 14px; min-height: 44px; }
+    .con-line { display: flex; gap: 8px; padding: 2px 0; animation: fadeIn 0.25s ease; }
+    .con-prompt { color: var(--border); user-select: none; }
+    .co-warn { color: var(--warn); }
+    .co-ok   { color: var(--ok); }
+    .co-err  { color: var(--err); }
+    .co-info { color: var(--a1); }
+    .co-muted{ color: var(--muted); }
+    .con-empty { color: var(--muted); font-style: italic; font-size: 13.5px; padding: 4px 0; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="nav">
+    <a class="nav-back" href="../../index.html">← Back</a>
+    <span class="nav-sep">/</span>
+    <span class="nav-brand">JS Visualized</span>
+    <span class="nav-sep">/</span>
+    <span class="nav-crumb">01 Fundamentals</span>
+    <span class="nav-sep">/</span>
+    <span class="nav-crumb">Variables &amp; Data Types</span>
+    <span class="nav-space"></span>
+    <span class="nav-pill">Interactive</span>
+    <div class="nav-icon-btn" id="theme-btn" title="Change theme" onclick="toggleThemePanel()">🎨
+      <div class="theme-panel" id="theme-panel">
+        <div class="theme-section-label">Dark Themes</div>
+        <div class="theme-grid" id="dark-themes"></div>
+        <div class="theme-section-label">Light Themes</div>
+        <div class="theme-grid" id="light-themes"></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page header -->
+  <div class="page-header">
+    <div class="header-row">
+      <div class="header-icon">📦</div>
+      <div>
+        <div class="header-title">Variables &amp; Data Types</div>
+        <div class="header-sub">var, let, const — declarations, scope, and the JavaScript type system</div>
+      </div>
+    </div>
+    <div class="header-tags">
+      <span class="tag tag-a1">var</span>
+      <span class="tag tag-a2">let</span>
+      <span class="tag tag-a3">const</span>
+      <span class="tag">Types</span>
+      <span class="tag">Coercion</span>
+    </div>
+  </div>
+
+  <!-- Phase banner -->
+  <div class="phase-banner" id="phase-banner">
+    <div class="phase-dot"></div>
+    <span class="phase-label" id="phase-label">Declarations</span>
+    <span class="phase-desc" id="phase-desc">— var, let, and const side by side</span>
+    <span class="phase-step" id="phase-step">Step 1 / 7</span>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Step controls (top) -->
+    <div class="steps">
+      <button class="s-btn" id="btn-prev" onclick="prevStep()">← Prev</button>
+      <div class="s-dots" id="s-dots"></div>
+      <div class="s-counter" id="s-counter"><b>Declarations</b> · 1 / 7</div>
+      <button class="s-btn" id="btn-next" onclick="nextStep()">Next →</button>
+      <button class="s-btn s-btn-primary" id="btn-play" onclick="togglePlay()">⏵ Auto-play</button>
+    </div>
+
+    <!-- 2-col panels -->
+    <div class="cols">
+
+      <!-- Code panel -->
+      <div class="panel panel-code" id="panel-code">
+        <div class="panel-head">
+          <div class="panel-dot" style="background:var(--a1)"></div>
+          <span class="panel-title" style="color:var(--a1)">Source Code</span>
+          <span class="panel-badge" id="code-phase-badge" style="color:var(--a1)">Declarations</span>
+        </div>
+        <div class="code-body" id="code-body">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Variable Inspector panel -->
+      <div class="panel panel-mem">
+        <div class="panel-head">
+          <div class="panel-dot" style="background:var(--a2)"></div>
+          <span class="panel-title" style="color:var(--a2)">Variable Inspector</span>
+          <span class="panel-badge" style="color:var(--a2)" id="inspector-badge">Global Scope</span>
+        </div>
+        <div class="mem-body" id="mem-body">
+          <span class="mem-phase" id="mem-phase">Declarations</span>
+          <div id="mem-table-wrap">
+            <div class="mem-empty" id="mem-empty">No variables declared yet...</div>
+            <table class="mem-table" id="mem-table" style="display:none">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Keyword</th>
+                  <th>Type</th>
+                  <th>Value</th>
+                  <th>Mutable?</th>
+                </tr>
+              </thead>
+              <tbody id="mem-rows"></tbody>
+            </table>
+          </div>
+          <div id="mem-error" style="display:none">
+            <div class="mem-error-box">
+              <div class="mem-error-label" id="error-label">TypeError</div>
+              <div class="mem-error-msg" id="error-msg">Assignment to constant variable.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- cols -->
+
+    <!-- What's Happening — full-width row -->
+    <div class="panel panel-explain">
+      <div class="panel-head">
+        <div class="panel-dot" style="background:var(--a3)"></div>
+        <span class="panel-title" style="color:var(--a3)">What's Happening</span>
+        <span class="panel-badge" id="ex-badge" style="color:var(--a3)">Step 1 of 7</span>
+      </div>
+      <div class="explain-body">
+        <div class="explain-main">
+          <div class="ex-num" id="ex-num">Step 1 of 7</div>
+          <div class="ex-title" id="ex-title">Three Declarations</div>
+          <div class="ex-desc" id="ex-desc">Loading...</div>
+        </div>
+        <div class="explain-aside">
+          <div class="ex-tip" id="ex-tip"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Console -->
+    <div class="console">
+      <div class="con-head"><div class="con-dot"></div>Console Output</div>
+      <div class="con-body" id="con-body">
+        <div class="con-empty" id="con-empty">No output yet</div>
+      </div>
+    </div>
+
+  </div><!-- main -->
+
+  <script>
+    // ── Theme data ──────────────────────────────────────────────────────────
+    const THEMES = {
+      dark: {
+        neon:    { label:'Terminal Neon', fg:'#c9d1d9', bg:'#161b22', s:['#0d1117','#06b6d4','#ec4899','#10b981'] },
+        obsidian:{ label:'Obsidian',      fg:'#e4e4e7', bg:'#111115', s:['#09090b','#22d3ee','#f59e0b','#4ade80'] },
+        synth:   { label:'Synthwave',     fg:'#e8d5ff', bg:'#180028', s:['#0d0015','#e879f9','#fbbf24','#67e8f9'] },
+      },
+      light: {
+        slate:   { label:'Slate Cool',   fg:'#0f172a', bg:'#f1f5f9', s:['#f8fafc','#0284c7','#7c3aed','#059669'] },
+        github:  { label:'GitHub Light', fg:'#1f2328', bg:'#f6f8fa', s:['#ffffff','#0969da','#cf222e','#1a7f37'] },
+        paper:   { label:'Paper Warm',   fg:'#2c2416', bg:'#f5f0e8', s:['#fdfbf7','#0891b2','#be185d','#047857'] },
+        lavender:{ label:'Lavender',     fg:'#1e1b4b', bg:'#ede9fe', s:['#f5f3ff','#6d28d9','#db2777','#0891b2'] },
+      },
+    };
+
+    let currentTheme = 'neon';
+
+    function buildThemePicker() {
+      ['dark','light'].forEach(mode => {
+        const el = document.getElementById(mode + '-themes');
+        Object.entries(THEMES[mode]).forEach(([key, t]) => {
+          const d = document.createElement('div');
+          d.className = 'theme-opt' + (key === currentTheme ? ' active' : '');
+          d.dataset.theme = key;
+          d.style.background = t.bg;
+          d.innerHTML = `
+            <div class="theme-swatches">${t.s.map(c=>`<div class="tswatch" style="background:${c}"></div>`).join('')}</div>
+            <div class="theme-opt-name" style="color:${t.fg}">${t.label}</div>`;
+          d.addEventListener('click', e => { e.stopPropagation(); setTheme(key); });
+          el.appendChild(d);
+        });
+      });
+    }
+
+    function setTheme(key) {
+      currentTheme = key;
+      document.documentElement.setAttribute('data-theme', key);
+      document.querySelectorAll('.theme-opt').forEach(o => {
+        o.classList.toggle('active', o.dataset.theme === key);
+      });
+    }
+
+    function toggleThemePanel() {
+      document.getElementById('theme-panel').classList.toggle('open');
+    }
+    document.addEventListener('click', e => {
+      if (!document.getElementById('theme-btn').contains(e.target)) {
+        document.getElementById('theme-panel').classList.remove('open');
+      }
+    });
+
+    // ── Code blocks per step ────────────────────────────────────────────────
+    // Each step defines its own code lines array so the code panel can change.
+    // Format: { ln, code (HTML), highlight: 'active'|'scan'|'hoisted'|'highlight-ok'|'highlight-err'|null }
+
+    const CODE_BLOCKS = [
+      // Step 1 — Three declarations
+      [
+        { ln:1,  code:`<span class="kw">var</span>   name  <span class="op">=</span> <span class="str">'Alice'</span>;   <span class="cm">// function-scoped</span>` },
+        { ln:2,  code:`<span class="kw">let</span>   age   <span class="op">=</span> <span class="num">30</span>;        <span class="cm">// block-scoped</span>` },
+        { ln:3,  code:`<span class="kw">const</span> PI    <span class="op">=</span> <span class="num">3.14159</span>;   <span class="cm">// block-scoped, no re-assign</span>` },
+        { ln:'sep' },
+        { ln:5,  code:`<span class="cm">// Re-assignment</span>` },
+        { ln:6,  code:`name  <span class="op">=</span> <span class="str">'Bob'</span>;       <span class="cm">// ✅ var can re-assign</span>` },
+        { ln:7,  code:`age   <span class="op">=</span> <span class="num">31</span>;          <span class="cm">// ✅ let can re-assign</span>` },
+        { ln:8,  code:`PI    <span class="op">=</span> <span class="num">3</span>;           <span class="cm">// ❌ TypeError — const!</span>` },
+        { ln:'sep' },
+        { ln:10, code:`<span class="cm">// Re-declaration</span>` },
+        { ln:11, code:`<span class="kw">var</span>   name  <span class="op">=</span> <span class="str">'Charlie'</span>; <span class="cm">// ✅ var can re-declare</span>` },
+        { ln:12, code:`<span class="kw">let</span>   age   <span class="op">=</span> <span class="num">99</span>;        <span class="cm">// ❌ SyntaxError — let!</span>` },
+      ],
+      // Step 2 — Primitive types
+      [
+        { ln:1,  code:`<span class="kw">const</span> str  <span class="op">=</span> <span class="str">'hello'</span>;          <span class="cm">// string</span>` },
+        { ln:2,  code:`<span class="kw">const</span> num  <span class="op">=</span> <span class="num">42</span>;               <span class="cm">// number</span>` },
+        { ln:3,  code:`<span class="kw">const</span> bool <span class="op">=</span> <span class="kw">true</span>;             <span class="cm">// boolean</span>` },
+        { ln:4,  code:`<span class="kw">const</span> nil  <span class="op">=</span> <span class="kw">null</span>;             <span class="cm">// null</span>` },
+        { ln:5,  code:`<span class="kw">let</span>   undef;                      <span class="cm">// undefined</span>` },
+        { ln:6,  code:`<span class="kw">const</span> sym  <span class="op">=</span> <span class="fn">Symbol</span>(<span class="str">'id'</span>);    <span class="cm">// symbol</span>` },
+        { ln:7,  code:`<span class="kw">const</span> big  <span class="op">=</span> <span class="num">9007199254740991n</span>; <span class="cm">// BigInt</span>` },
+        { ln:'sep' },
+        { ln:9,  code:`<span class="fn">console</span>.log(<span class="kw">typeof</span> str);  <span class="cm">// "string"</span>` },
+        { ln:10, code:`<span class="fn">console</span>.log(<span class="kw">typeof</span> num);  <span class="cm">// "number"</span>` },
+        { ln:11, code:`<span class="fn">console</span>.log(<span class="kw">typeof</span> nil);  <span class="cm">// "object" ⚠️</span>` },
+        { ln:12, code:`<span class="fn">console</span>.log(<span class="kw">typeof</span> sym);  <span class="cm">// "symbol"</span>` },
+        { ln:13, code:`<span class="fn">console</span>.log(<span class="kw">typeof</span> big);  <span class="cm">// "bigint"</span>` },
+      ],
+      // Step 3 — var scope
+      [
+        { ln:1,  code:`<span class="kw">function</span> <span class="fn">example</span>() {` },
+        { ln:2,  code:`  <span class="kw">var</span> x <span class="op">=</span> <span class="num">10</span>;` },
+        { ln:3,  code:`  <span class="kw">if</span> (<span class="kw">true</span>) {` },
+        { ln:4,  code:`    <span class="kw">var</span> x <span class="op">=</span> <span class="num">99</span>; <span class="cm">// same var — re-declared!</span>` },
+        { ln:5,  code:`    <span class="fn">console</span>.log(x); <span class="cm">// 99</span>` },
+        { ln:6,  code:`  }` },
+        { ln:7,  code:`  <span class="fn">console</span>.log(x); <span class="cm">// 99 — var leaks blocks!</span>` },
+        { ln:8,  code:`}` },
+        { ln:'sep' },
+        { ln:10, code:`<span class="cm">// var is HOISTED as undefined</span>` },
+        { ln:11, code:`<span class="fn">console</span>.log(hoisted); <span class="cm">// undefined (no error)</span>` },
+        { ln:12, code:`<span class="kw">var</span> hoisted <span class="op">=</span> <span class="str">'hi'</span>;` },
+        { ln:13, code:`<span class="fn">console</span>.log(hoisted); <span class="cm">// "hi"</span>` },
+      ],
+      // Step 4 — let scope
+      [
+        { ln:1,  code:`<span class="kw">function</span> <span class="fn">example</span>() {` },
+        { ln:2,  code:`  <span class="kw">let</span> x <span class="op">=</span> <span class="num">10</span>;` },
+        { ln:3,  code:`  <span class="kw">if</span> (<span class="kw">true</span>) {` },
+        { ln:4,  code:`    <span class="kw">let</span> x <span class="op">=</span> <span class="num">99</span>; <span class="cm">// different x — new block</span>` },
+        { ln:5,  code:`    <span class="fn">console</span>.log(x); <span class="cm">// 99 (inner block)</span>` },
+        { ln:6,  code:`  }` },
+        { ln:7,  code:`  <span class="fn">console</span>.log(x); <span class="cm">// 10 — outer x unchanged</span>` },
+        { ln:8,  code:`}` },
+        { ln:'sep' },
+        { ln:10, code:`<span class="cm">// let is in TDZ before declaration</span>` },
+        { ln:11, code:`<span class="fn">console</span>.log(tdz); <span class="cm">// ❌ ReferenceError: TDZ</span>` },
+        { ln:12, code:`<span class="kw">let</span> tdz <span class="op">=</span> <span class="str">'hi'</span>;` },
+        { ln:'sep' },
+        { ln:14, code:`<span class="cm">// Can't re-declare in same scope</span>` },
+        { ln:15, code:`<span class="kw">let</span> y <span class="op">=</span> <span class="num">1</span>; <span class="kw">let</span> y <span class="op">=</span> <span class="num">2</span>; <span class="cm">// ❌ SyntaxError</span>` },
+      ],
+      // Step 5 — const scope
+      [
+        { ln:1,  code:`<span class="kw">const</span> PI <span class="op">=</span> <span class="num">3.14159</span>;` },
+        { ln:2,  code:`PI <span class="op">=</span> <span class="num">3</span>; <span class="cm">// ❌ TypeError: Assignment to constant</span>` },
+        { ln:'sep' },
+        { ln:4,  code:`<span class="cm">// const must be initialized</span>` },
+        { ln:5,  code:`<span class="kw">const</span> x; <span class="cm">// ❌ SyntaxError: Missing initializer</span>` },
+        { ln:'sep' },
+        { ln:7,  code:`<span class="cm">// Object PROPERTIES can mutate</span>` },
+        { ln:8,  code:`<span class="kw">const</span> user <span class="op">=</span> { name: <span class="str">'Alice'</span> };` },
+        { ln:9,  code:`user.name <span class="op">=</span> <span class="str">'Bob'</span>;   <span class="cm">// ✅ property mutation OK</span>` },
+        { ln:10, code:`user <span class="op">=</span> {};           <span class="cm">// ❌ TypeError: re-assign</span>` },
+        { ln:'sep' },
+        { ln:12, code:`<span class="cm">// Arrays too</span>` },
+        { ln:13, code:`<span class="kw">const</span> arr <span class="op">=</span> [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>];` },
+        { ln:14, code:`arr.push(<span class="num">4</span>);          <span class="cm">// ✅ mutation OK</span>` },
+        { ln:15, code:`arr <span class="op">=</span> [];             <span class="cm">// ❌ TypeError: re-assign</span>` },
+      ],
+      // Step 6 — Type coercion
+      [
+        { ln:1,  code:`<span class="cm">// == vs === (equality)</span>` },
+        { ln:2,  code:`<span class="fn">console</span>.log(<span class="num">5</span>  <span class="op">==</span>  <span class="str">'5'</span>);   <span class="cm">// true  ⚠️ coercion</span>` },
+        { ln:3,  code:`<span class="fn">console</span>.log(<span class="num">5</span>  <span class="op">===</span> <span class="str">'5'</span>);   <span class="cm">// false ✅ strict</span>` },
+        { ln:'sep' },
+        { ln:5,  code:`<span class="cm">// + with strings concatenates</span>` },
+        { ln:6,  code:`<span class="fn">console</span>.log(<span class="str">'5'</span> <span class="op">+</span> <span class="num">1</span>);      <span class="cm">// "51" — string wins</span>` },
+        { ln:7,  code:`<span class="fn">console</span>.log(<span class="str">'5'</span> <span class="op">-</span> <span class="num">1</span>);      <span class="cm">// 4   — math coercion</span>` },
+        { ln:'sep' },
+        { ln:9,  code:`<span class="cm">// Truthy / Falsy</span>` },
+        { ln:10, code:`<span class="fn">Boolean</span>(<span class="num">0</span>)     <span class="cm">// false — falsy</span>` },
+        { ln:11, code:`<span class="fn">Boolean</span>(<span class="str">''</span>)    <span class="cm">// false — falsy</span>` },
+        { ln:12, code:`<span class="fn">Boolean</span>([])    <span class="cm">// true  ⚠️ empty array!</span>` },
+        { ln:13, code:`<span class="fn">Boolean</span>(<span class="str">'0'</span>)   <span class="cm">// true  ⚠️ non-empty string!</span>` },
+      ],
+      // Step 7 — When to use each
+      [
+        { ln:1,  code:`<span class="cm">// ✅ BEST: const by default</span>` },
+        { ln:2,  code:`<span class="kw">const</span> API_KEY <span class="op">=</span> <span class="str">'abc123'</span>;` },
+        { ln:3,  code:`<span class="kw">const</span> users   <span class="op">=</span> [<span class="str">'Alice'</span>, <span class="str">'Bob'</span>];` },
+        { ln:'sep' },
+        { ln:5,  code:`<span class="cm">// ✅ GOOD: let when value changes</span>` },
+        { ln:6,  code:`<span class="kw">let</span> count <span class="op">=</span> <span class="num">0</span>;` },
+        { ln:7,  code:`<span class="kw">for</span> (<span class="kw">let</span> i <span class="op">=</span> <span class="num">0</span>; i <span class="op">&lt;</span> <span class="num">10</span>; i<span class="op">++</span>) {` },
+        { ln:8,  code:`  count<span class="op">++</span>;` },
+        { ln:9,  code:`}` },
+        { ln:'sep' },
+        { ln:11, code:`<span class="cm">// ❌ AVOID: var — function-scoped, hoists oddly</span>` },
+        { ln:12, code:`<span class="kw">var</span> legacy <span class="op">=</span> <span class="str">'old style'</span>; <span class="cm">// avoid</span>` },
+        { ln:'sep' },
+        { ln:14, code:`<span class="cm">// ✅ Rule: const → let → (never var)</span>` },
+      ],
+    ];
+
+    // ── Step data ───────────────────────────────────────────────────────────
+    const STEPS = [
+      // ────────────────────────────── STEP 1: Three Declarations
+      {
+        phase: 'declare',
+        phaseLabel: 'Declarations',
+        phaseDesc: '— var, let, and const compared side by side',
+        codeBlock: 0,
+        activeLines: [1,2,3],
+        highlightMap: { 1:'active', 2:'active', 3:'active', 8:'highlight-err', 12:'highlight-err' },
+        inspectorBadge: 'Global Scope',
+        memPhase: 'Declarations',
+        memPhaseCls: '',
+        memory: [
+          { name:'name',  kw:'var',   type:'string',  value:"'Alice' → 'Bob'", cls:'mv-str',   mutable:'✅ Yes',  new:true },
+          { name:'age',   kw:'let',   type:'number',  value:"30 → 31",         cls:'mv-num',   mutable:'✅ Yes',  new:true },
+          { name:'PI',    kw:'const', type:'number',  value:'3.14159',         cls:'mv-num',   mutable:'❌ No',   new:true },
+        ],
+        showError: false,
+        console: [],
+        title: 'Three Declarations',
+        desc: 'JavaScript has three ways to declare a variable: <code>var</code>, <code>let</code>, and <code>const</code>.<br><br><strong>var</strong> — function-scoped, can re-assign, can re-declare. Legacy ES5.<br><strong>let</strong> — block-scoped, can re-assign, <em>cannot</em> re-declare in same scope.<br><strong>const</strong> — block-scoped, <em>cannot</em> re-assign, <em>cannot</em> re-declare. Must initialize.',
+        tip: '💡 Line 8: trying to re-assign a const throws a TypeError at runtime. Line 12: re-declaring a let throws a SyntaxError before the code even runs.',
+        tipCls: 'warn-tip',
+      },
+
+      // ────────────────────────────── STEP 2: Primitive Types
+      {
+        phase: 'types',
+        phaseLabel: 'Primitive Types',
+        phaseDesc: '— 7 primitives and the typeof operator',
+        codeBlock: 1,
+        activeLines: [9,10,11,12,13],
+        highlightMap: { 1:'scan', 2:'scan', 3:'scan', 4:'scan', 5:'scan', 6:'scan', 7:'scan', 9:'active', 10:'active', 11:'hoisted', 12:'active', 13:'active' },
+        inspectorBadge: 'typeof Results',
+        memPhase: 'Primitive Types',
+        memPhaseCls: 'scope',
+        memory: [
+          { name:'str',   kw:'const', type:'string',    value:"'hello'",              cls:'mv-str',  mutable:'❌ No',  new:true },
+          { name:'num',   kw:'const', type:'number',    value:'42',                   cls:'mv-num',  mutable:'❌ No',  new:true },
+          { name:'bool',  kw:'const', type:'boolean',   value:'true',                 cls:'mv-bool', mutable:'❌ No',  new:true },
+          { name:'nil',   kw:'const', type:'"object" ⚠️', value:'null',              cls:'mv-null', mutable:'❌ No',  new:true },
+          { name:'undef', kw:'let',   type:'undefined', value:'undefined',            cls:'mv-undef',mutable:'✅ Yes', new:true },
+          { name:'sym',   kw:'const', type:'symbol',    value:"Symbol('id')",         cls:'mv-sym',  mutable:'❌ No',  new:true },
+          { name:'big',   kw:'const', type:'bigint',    value:'9007199254740991n',    cls:'mv-big',  mutable:'❌ No',  new:true },
+        ],
+        showError: false,
+        console: [
+          { type:'info',  text:'typeof str   → "string"' },
+          { type:'info',  text:'typeof num   → "number"' },
+          { type:'warn',  text:'typeof nil   → "object"  ⚠️ (JS bug — null is not an object)' },
+          { type:'info',  text:'typeof sym   → "symbol"' },
+          { type:'info',  text:'typeof big   → "bigint"' },
+        ],
+        title: 'Seven Primitive Types',
+        desc: 'JavaScript has <strong>7 primitive types</strong>: string, number, boolean, null, undefined, symbol, and BigInt. Primitives are <strong>immutable</strong> — operations create new values, never mutate the original.<br><br>The <code>typeof</code> operator reveals the type. One famous quirk: <code>typeof null === "object"</code> — this is a 30-year-old JavaScript bug that cannot be fixed without breaking the web.',
+        tip: '⚠️ typeof null returns "object" — always check for null explicitly with value === null, not typeof.',
+        tipCls: 'warn-tip',
+      },
+
+      // ────────────────────────────── STEP 3: var scope
+      {
+        phase: 'scope',
+        phaseLabel: 'var Scope',
+        phaseDesc: '— function-scoped, hoisted to undefined, can re-declare',
+        codeBlock: 2,
+        activeLines: [4,7,11,13],
+        highlightMap: { 2:'scan', 4:'active', 7:'active', 10:'scan', 11:'active', 12:'hoisted', 13:'active' },
+        inspectorBadge: 'var Behaviour',
+        memPhase: 'var Scope',
+        memPhaseCls: '',
+        memory: [
+          { name:'x',       kw:'var', type:'number',    value:'99 (leaked from if block)', cls:'mv-num',   mutable:'✅ Yes', new:true },
+          { name:'hoisted', kw:'var', type:'undefined', value:'undefined → "hi"',          cls:'mv-undef', mutable:'✅ Yes', new:true },
+        ],
+        showError: false,
+        console: [
+          { type:'warn', text:'Inside if block: 99' },
+          { type:'warn', text:'After if block:  99  ← var leaks out of if!' },
+          { type:'muted',text:'Before var line: undefined  ← hoisted safely' },
+          { type:'ok',   text:'After var line:  "hi"' },
+        ],
+        title: 'var: Function-Scoped & Hoisted',
+        desc: '<code>var</code> ignores block boundaries like <code>if</code>, <code>for</code>, and <code>while</code>. It is scoped to the nearest <strong>function</strong> (or global). A <code>var</code> declared inside an <code>if</code> block is visible outside that block.<br><br>Additionally, <code>var</code> is <strong>hoisted</strong> to <code>undefined</code> during compilation — so you can read it before the line where it\'s written without a crash.',
+        tip: '⚠️ var leaking out of blocks is a common source of bugs. This is why let and const exist — they respect block boundaries.',
+        tipCls: 'warn-tip',
+      },
+
+      // ────────────────────────────── STEP 4: let scope
+      {
+        phase: 'scope',
+        phaseLabel: 'let Scope',
+        phaseDesc: '— block-scoped, TDZ, cannot re-declare',
+        codeBlock: 3,
+        activeLines: [5,7,11,15],
+        highlightMap: { 2:'scan', 4:'scan', 5:'active', 7:'active', 10:'scan', 11:'highlight-err', 12:'hoisted', 14:'scan', 15:'highlight-err' },
+        inspectorBadge: 'let Behaviour',
+        memPhase: 'let Scope',
+        memPhaseCls: 'exec',
+        memory: [
+          { name:'x (outer)', kw:'let', type:'number', value:'10 — unchanged by inner block', cls:'mv-num', mutable:'✅ Yes', new:true },
+          { name:'x (inner)', kw:'let', type:'number', value:'99 — scoped to if block only',  cls:'mv-num', mutable:'✅ Yes', new:true },
+          { name:'tdz',       kw:'let', type:'⛔ TDZ', value:'uninitialized before line 12', cls:'mv-tdz', mutable:'✅ Yes', new:true },
+        ],
+        showError: true,
+        errorLabel: 'ReferenceError',
+        errorMsg: "Cannot access 'tdz' before initialization\n(Temporal Dead Zone)",
+        console: [
+          { type:'ok',  text:'Inside if block: 99  ← inner x' },
+          { type:'ok',  text:'After if block:  10  ← outer x (unchanged!)' },
+          { type:'err', text:"ReferenceError: Cannot access 'tdz' before initialization" },
+        ],
+        title: 'let: Block-Scoped + TDZ',
+        desc: '<code>let</code> is <strong>block-scoped</strong> — a <code>let</code> inside an <code>if</code> block is a completely separate variable from any <code>let</code> with the same name in an outer scope. Blocks no longer leak.<br><br>Like <code>var</code>, <code>let</code> is also hoisted — but into the <strong>Temporal Dead Zone (TDZ)</strong>. The variable exists in memory but is uninitialized. Any read before the declaration line throws a <code>ReferenceError</code>.',
+        tip: '⚠️ TDZ is a safety mechanism. It prevents the "read before assign" silent bugs that var allows. The TDZ ends the moment the let declaration line is reached.',
+        tipCls: 'warn-tip',
+      },
+
+      // ────────────────────────────── STEP 5: const scope
+      {
+        phase: 'scope',
+        phaseLabel: 'const Scope',
+        phaseDesc: '— block-scoped, must initialize, no re-assign (but object properties can mutate)',
+        codeBlock: 4,
+        activeLines: [1,8,9,13,14],
+        highlightMap: { 1:'active', 2:'highlight-err', 5:'highlight-err', 8:'active', 9:'highlight-ok', 10:'highlight-err', 13:'active', 14:'highlight-ok', 15:'highlight-err' },
+        inspectorBadge: 'const Behaviour',
+        memPhase: 'const Scope',
+        memPhaseCls: 'scope',
+        memory: [
+          { name:'PI',   kw:'const', type:'number', value:'3.14159 (cannot change)',                   cls:'mv-num',  mutable:'❌ No',  new:true },
+          { name:'user', kw:'const', type:'object', value:'{ name: "Bob" }  ← property mutated OK',   cls:'mv-mut',  mutable:'⚠️ Obj', new:true },
+          { name:'arr',  kw:'const', type:'object', value:'[1,2,3,4]  ← .push() mutated OK',          cls:'mv-mut',  mutable:'⚠️ Obj', new:true },
+        ],
+        showError: true,
+        errorLabel: 'TypeError',
+        errorMsg: 'Assignment to constant variable.\n(cannot re-assign const binding)',
+        console: [
+          { type:'err',  text:'TypeError: Assignment to constant variable  (PI = 3)' },
+          { type:'ok',   text:'user.name = "Bob"  ← property mutation is fine' },
+          { type:'err',  text:'TypeError: Assignment to constant variable  (user = {})' },
+          { type:'ok',   text:'arr.push(4) → [1,2,3,4]  ← array mutation is fine' },
+          { type:'err',  text:'TypeError: Assignment to constant variable  (arr = [])' },
+        ],
+        title: 'const: Block-Scoped, No Re-Assign',
+        desc: '<code>const</code> is block-scoped like <code>let</code> and must be initialized at declaration time. The <strong>binding is read-only</strong> — you cannot point the variable name at a new value.<br><br>However, <code>const</code> does <em>not</em> make objects immutable. The <strong>contents</strong> of an object or array can still be mutated (adding properties, pushing items). Only the binding itself is frozen.',
+        tip: '💡 Think of const as "this name will always point to the same value/object". The object itself may still change internally. Use Object.freeze() if you need deep immutability.',
+        tipCls: 'scope-tip',
+      },
+
+      // ────────────────────────────── STEP 6: Type coercion
+      {
+        phase: 'coerce',
+        phaseLabel: 'Type Coercion',
+        phaseDesc: '— == vs ===, arithmetic coercion, truthy/falsy values',
+        codeBlock: 5,
+        activeLines: [2,3,6,7,10,11,12,13],
+        highlightMap: { 2:'hoisted', 3:'active', 6:'highlight-err', 7:'highlight-ok', 10:'highlight-err', 11:'highlight-err', 12:'highlight-ok', 13:'highlight-ok' },
+        inspectorBadge: 'Coercion Rules',
+        memPhase: 'Type Coercion',
+        memPhaseCls: 'exec',
+        memory: [
+          { name:'"5" == 5',   kw:'==',  type:'boolean', value:'true  — coerces before compare',    cls:'mv-bool', mutable:'—', new:true },
+          { name:'"5" === 5',  kw:'===', type:'boolean', value:'false — strict, no coercion',       cls:'mv-val',  mutable:'—', new:true },
+          { name:'"5" + 1',   kw:'expr', type:'string',  value:'"51"  — + prefers string concat',  cls:'mv-str',  mutable:'—', new:true },
+          { name:'"5" - 1',   kw:'expr', type:'number',  value:'4     — - forces numeric',         cls:'mv-num',  mutable:'—', new:true },
+          { name:'Boolean([])', kw:'fn', type:'boolean', value:'true  ⚠️ empty array is truthy!',  cls:'mv-bool', mutable:'—', new:true },
+          { name:"Boolean('0')",kw:'fn', type:'boolean', value:"true  ⚠️ non-empty string truthy", cls:'mv-bool', mutable:'—', new:true },
+        ],
+        showError: false,
+        console: [
+          { type:'warn', text:'5 == "5"    → true   ⚠️  (loose equality coerces)' },
+          { type:'ok',   text:'5 === "5"   → false  ✅  (strict equality — always use this)' },
+          { type:'err',  text:'"5" + 1     → "51"   ⚠️  (+ with string = concatenation)' },
+          { type:'ok',   text:'"5" - 1     → 4      ✅  (- always numeric)' },
+          { type:'warn', text:'Boolean([]) → true   ⚠️  (empty array is truthy!)' },
+          { type:'warn', text:"Boolean('0')→ true   ⚠️  (non-empty string is truthy!)" },
+          { type:'muted',text:'Falsy: false, 0, -0, 0n, "", null, undefined, NaN' },
+        ],
+        title: 'Type Coercion & Equality',
+        desc: 'JavaScript <strong>automatically converts types</strong> in mixed-type operations — called <strong>implicit coercion</strong>. This enables helpful shortcuts but also causes surprising bugs.<br><br>Key rules:<br>• <code>==</code> coerces before comparing — avoid it.<br>• <code>===</code> compares type <em>and</em> value — always prefer this.<br>• <code>+</code> with a string → string concatenation. <code>-</code>, <code>*</code>, <code>/</code> → numeric conversion.<br>• Only <strong>8 falsy values</strong>: <code>false</code>, <code>0</code>, <code>-0</code>, <code>0n</code>, <code>""</code>, <code>null</code>, <code>undefined</code>, <code>NaN</code>. Everything else is truthy.',
+        tip: '⚠️ Empty array [] and empty object {} are both TRUTHY. This surprises almost everyone. Always check .length or Object.keys().length instead of testing the container directly.',
+        tipCls: 'warn-tip',
+      },
+
+      // ────────────────────────────── STEP 7: When to use each
+      {
+        phase: 'best',
+        phaseLabel: 'Best Practices',
+        phaseDesc: '— prefer const → let → avoid var',
+        codeBlock: 6,
+        activeLines: [2,3,6,7,8,9],
+        highlightMap: { 1:'scan', 2:'highlight-ok', 3:'highlight-ok', 5:'scan', 6:'highlight-ok', 7:'highlight-ok', 8:'highlight-ok', 9:'highlight-ok', 11:'scan', 12:'hoisted', 14:'scan' },
+        inspectorBadge: 'Decision Guide',
+        memPhase: 'Best Practices',
+        memPhaseCls: 'scope',
+        memory: [
+          { name:'const', kw:'use when', type:'—', value:'Value never needs re-assignment',   cls:'mv-val',  mutable:'❌ No',  new:true },
+          { name:'let',   kw:'use when', type:'—', value:'Value will change (loops, counter)', cls:'mv-let',  mutable:'✅ Yes', new:true },
+          { name:'var',   kw:'avoid',    type:'—', value:'Legacy. Use only if required',      cls:'mv-err',  mutable:'⚠️',    new:true },
+        ],
+        showError: false,
+        console: [
+          { type:'ok',   text:'✅ const API_KEY = "abc123"  — immutable binding, clear intent' },
+          { type:'ok',   text:'✅ const users = [...]       — array contents can still mutate' },
+          { type:'ok',   text:'✅ let counter = 0           — explicitly signals "this changes"' },
+          { type:'ok',   text:'✅ for (let i = 0; ...)      — block-scoped loop variable' },
+          { type:'warn', text:'⚠️  var legacy = "..."       — avoid: leaks blocks, hoists oddly' },
+          { type:'muted',text:'Rule: const → let → (never var)' },
+        ],
+        title: 'When to Use Each',
+        desc: 'Modern JavaScript best practice follows a simple priority order:<br><br><strong>1. const first</strong> — use it for anything that won\'t be re-assigned. Most variables qualify. It signals immutable intent and prevents accidents.<br><strong>2. let when needed</strong> — use it only when the value must change: loop counters, accumulators, state flags.<br><strong>3. Never var</strong> — function-scoped and hoisted-to-undefined behavior creates subtle bugs. There is no modern use case that <code>let</code> or <code>const</code> doesn\'t cover better.',
+        tip: '💡 Even if you use const for an array or object, you can still mutate its contents. const just means "this binding never points to a different thing", not "this thing never changes".',
+        tipCls: 'ok-tip',
+      },
+    ];
+
+    // ── State ───────────────────────────────────────────────────────────────
+    let currentStep = 0;
+    let playing = false;
+    let playTimer = null;
+
+    // ── Build code panel for current step ──────────────────────────────────
+    function buildCodePanel(stepIdx) {
+      const s = STEPS[stepIdx];
+      const lines = CODE_BLOCKS[s.codeBlock];
+      const map   = s.highlightMap || {};
+      let html = '';
+      lines.forEach(l => {
+        if (l.ln === 'sep') {
+          html += `<div class="c-sep"></div>`;
+          return;
+        }
+        const cls = map[l.ln] || '';
+        html += `<div class="c-line ${cls}" data-line="${l.ln}">` +
+                `<span class="c-num">${l.ln}</span>` +
+                `<span class="c-code">${l.code}</span>` +
+                `</div>`;
+      });
+      document.getElementById('code-body').innerHTML = html;
+    }
+
+    // ── Render ──────────────────────────────────────────────────────────────
+    function render() {
+      const s = STEPS[currentStep];
+      const total = STEPS.length;
+
+      // Phase banner
+      const banner = document.getElementById('phase-banner');
+      let bannerCls = 'phase-banner';
+      if (s.phase === 'execute' || s.phase === 'coerce') bannerCls += ' exec';
+      else if (s.phase === 'scope' || s.phase === 'best') bannerCls += ' scope';
+      banner.className = bannerCls;
+      document.getElementById('phase-label').textContent = s.phaseLabel;
+      document.getElementById('phase-desc').textContent  = s.phaseDesc;
+      document.getElementById('phase-step').textContent  = `Step ${currentStep + 1} / ${total}`;
+
+      // Code panel
+      buildCodePanel(currentStep);
+      document.getElementById('code-phase-badge').textContent = s.phaseLabel;
+
+      // Panel error glow
+      document.getElementById('panel-code').classList.toggle('error-glow', !!s.showError);
+
+      // Inspector badge
+      document.getElementById('inspector-badge').textContent = s.inspectorBadge;
+
+      // Memory phase label
+      const mp = document.getElementById('mem-phase');
+      mp.textContent = s.memPhase;
+      mp.className = 'mem-phase' + (s.memPhaseCls ? ' ' + s.memPhaseCls : '');
+
+      // Memory rows
+      const empty = document.getElementById('mem-empty');
+      const table = document.getElementById('mem-table');
+      const rows  = document.getElementById('mem-rows');
+
+      if (!s.memory || s.memory.length === 0) {
+        empty.style.display = 'block';
+        table.style.display = 'none';
+      } else {
+        empty.style.display = 'none';
+        table.style.display = 'table';
+        rows.innerHTML = s.memory.map(m => {
+          const kwColor = m.kw === 'var' ? 'warn'
+                        : m.kw === 'let' ? 'a2'
+                        : m.kw === 'const' ? 'a1'
+                        : 'muted';
+          return `<tr class="${m.new ? 'row-new' : ''}">
+            <td class="${m.kw === 'var' ? 'mv-var' : m.kw === 'let' ? 'mv-let' : m.kw === 'const' ? 'mv-const' : 'mv-undef'}">${m.name}</td>
+            <td><span class="tag" style="font-size:9px;padding:1px 6px;color:var(--${kwColor});border-color:var(--${kwColor})">${m.kw}</span></td>
+            <td style="color:var(--muted);font-size:12px">${m.type}</td>
+            <td class="${m.cls}${m.updated ? ' row-new' : ''}" style="font-size:12px">${m.value}</td>
+            <td style="font-size:12px;color:var(--muted)">${m.mutable}</td>
+          </tr>`;
+        }).join('');
+      }
+
+      // Error box
+      const errBox = document.getElementById('mem-error');
+      errBox.style.display = s.showError ? 'block' : 'none';
+      if (s.showError) {
+        document.getElementById('error-label').textContent = s.errorLabel || 'Error';
+        document.getElementById('error-msg').textContent   = s.errorMsg   || '';
+      }
+
+      // Explanation
+      document.getElementById('ex-num').textContent    = `Step ${currentStep + 1} of ${total}`;
+      document.getElementById('ex-badge').textContent  = `Step ${currentStep + 1} of ${total} — ${s.title}`;
+      document.getElementById('ex-title').textContent  = s.title;
+      document.getElementById('ex-desc').innerHTML     = s.desc;
+      const tip = document.getElementById('ex-tip');
+      tip.textContent = s.tip;
+      tip.className   = 'ex-tip ' + (s.tipCls || '');
+
+      // Console
+      const conBody = document.getElementById('con-body');
+      if (!s.console || s.console.length === 0) {
+        conBody.innerHTML = '<div class="con-empty">No output yet</div>';
+      } else {
+        conBody.innerHTML = s.console.map(c => `
+          <div class="con-line">
+            <span class="con-prompt">${c.type === 'err' ? '✕' : '›'}</span>
+            <span class="co-${c.type}">${c.text}</span>
+          </div>`).join('');
+      }
+
+      // Dots
+      const dots = document.getElementById('s-dots');
+      dots.innerHTML = STEPS.map((_, i) => `
+        <div class="s-dot${i === currentStep ? ' on' : i < currentStep ? ' done' : ''}"
+             onclick="goToStep(${i})" title="Step ${i+1}"></div>`).join('');
+
+      // Counter
+      document.getElementById('s-counter').innerHTML =
+        `<b>${s.phaseLabel}</b> · ${currentStep + 1} / ${total}`;
+
+      // Buttons
+      document.getElementById('btn-prev').disabled = currentStep === 0;
+      document.getElementById('btn-next').disabled = currentStep === total - 1;
+    }
+
+    // ── Navigation ──────────────────────────────────────────────────────────
+    function prevStep() { if (currentStep > 0) { currentStep--; render(); } }
+    function nextStep() {
+      if (currentStep < STEPS.length - 1) { currentStep++; render(); }
+      else if (playing) stopPlay();
+    }
+    function goToStep(i) { currentStep = i; render(); }
+
+    function togglePlay() {
+      playing ? stopPlay() : startPlay();
+    }
+    function startPlay() {
+      playing = true;
+      document.getElementById('btn-play').textContent = '⏸ Pause';
+      document.getElementById('btn-play').classList.add('playing');
+      playTimer = setInterval(() => {
+        if (currentStep < STEPS.length - 1) { currentStep++; render(); }
+        else stopPlay();
+      }, 1800);
+    }
+    function stopPlay() {
+      playing = false;
+      clearInterval(playTimer);
+      document.getElementById('btn-play').textContent = '⏵ Auto-play';
+      document.getElementById('btn-play').classList.remove('playing');
+    }
+
+    // Keyboard nav
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextStep();
+      if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   prevStep();
+      if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+    });
+
+    // Init
+    buildThemePicker();
+    render();
+  </script>
+</body>
+</html>

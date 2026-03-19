@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="neon">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Callbacks | JavaScript Visualized</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ── Theme tokens ──────────────────────────────────────────────────────── */
+    [data-theme="neon"] {
+      --bg: #0d1117; --surface: #161b22; --card: #1c2128; --border: #30363d;
+      --text: #e6edf3; --muted: #8b949e; --subtle: #21262d;
+      --a1: #06b6d4; --a2: #ec4899; --a3: #a855f7;
+      --ok: #10b981; --warn: #f97316; --err: #ef4444;
+      --r: 8px; --code-bg: #0d1117; --btn-text: #000;
+      --sh: none;
+    }
+    [data-theme="obsidian"] {
+      --bg: #09090b; --surface: #111115; --card: #18181c; --border: #27272a;
+      --text: #fafafa; --muted: #71717a; --subtle: #1c1c1f;
+      --a1: #22d3ee; --a2: #f59e0b; --a3: #4ade80;
+      --ok: #22c55e; --warn: #f59e0b; --err: #f87171;
+      --r: 5px; --code-bg: #050507; --btn-text: #000;
+      --sh: none;
+    }
+    [data-theme="slate"] {
+      --bg: #f8fafc; --surface: #f1f5f9; --card: #e2e8f0; --border: #cbd5e1;
+      --text: #0f172a; --muted: #475569; --subtle: #e8edf4;
+      --a1: #0284c7; --a2: #7c3aed; --a3: #0891b2;
+      --ok: #059669; --warn: #d97706; --err: #dc2626;
+      --r: 6px; --code-bg: #f1f5f9; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="github"] {
+      --bg: #ffffff; --surface: #f6f8fa; --card: #f0f2f5; --border: #d0d7de;
+      --text: #1f2328; --muted: #656d76; --subtle: #eaeef2;
+      --a1: #0969da; --a2: #cf222e; --a3: #8250df;
+      --ok: #1a7f37; --warn: #9a6700; --err: #cf222e;
+      --r: 8px; --code-bg: #f6f8fa; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="paper"] {
+      --bg: #fdfbf7; --surface: #f5f0e8; --card: #ede8dd; --border: #d4c9b8;
+      --text: #2c2416; --muted: #7a6a54; --subtle: #ece7db;
+      --a1: #0891b2; --a2: #be185d; --a3: #7c3aed;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 10px; --code-bg: #f5f0e8; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.04);
+    }
+    [data-theme="lavender"] {
+      --bg: #f5f3ff; --surface: #ede9fe; --card: #ddd6fe; --border: #c4b5fd;
+      --text: #1e1b4b; --muted: #5b21b6; --subtle: #e8e4fc;
+      --a1: #6d28d9; --a2: #db2777; --a3: #0891b2;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 12px; --code-bg: #ede9fe; --btn-text: #fff;
+      --sh: 0 3px 10px rgba(109,40,217,0.12), 0 1px 4px rgba(109,40,217,0.06);
+    }
+    [data-theme="synth"] {
+      --bg: #0d0015; --surface: #180028; --card: #220040; --border: #400080;
+      --text: #f0e8ff; --muted: #8050b0; --subtle: #1e0035;
+      --a1: #e879f9; --a2: #fbbf24; --a3: #67e8f9;
+      --ok: #4ade80; --warn: #fbbf24; --err: #f87171;
+      --r: 4px; --code-bg: #0a000f; --btn-text: #000;
+      --sh: none;
+    }
+
+    /* ── Reset + Base ──────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      transition: background 0.25s, color 0.25s;
+      min-height: 100vh;
+    }
+    code, .mono {
+      font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ── Navbar ────────────────────────────────────────────────────────────── */
+    .nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--sh);
+    }
+    .nav-back { font-size: 12px; color: var(--muted); text-decoration: none; display: flex; align-items: center; gap: 4px; }
+    .nav-back:hover { color: var(--a1); }
+    .nav-sep  { color: var(--border); font-size: 16px; }
+    .nav-brand { font-size: 14px; font-weight: 700; color: var(--a1); letter-spacing: -0.01em; }
+    .nav-crumb { font-size: 12px; color: var(--muted); }
+    .nav-space { flex: 1; }
+    .nav-pill  {
+      font-size: 10px; font-weight: 600; padding: 3px 10px;
+      border-radius: 99px; border: 1px solid var(--a1); color: var(--a1); opacity: 0.7;
+    }
+    .nav-icon-btn {
+      width: 32px; height: 32px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--card);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 14px; transition: all 0.15s;
+      position: relative;
+    }
+    .nav-icon-btn:hover { border-color: var(--a1); color: var(--a1); }
+
+    /* Theme panel */
+    .theme-panel {
+      position: absolute; top: calc(100% + 8px); right: 0;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px;
+      width: 290px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 200;
+    }
+    .theme-panel.open { display: block; }
+    .theme-section-label {
+      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.12em; color: var(--muted); margin-bottom: 8px;
+    }
+    .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 12px; }
+    .theme-grid:last-child { margin-bottom: 0; }
+    .theme-opt {
+      padding: 7px 9px; border-radius: 6px; border: 2px solid transparent;
+      cursor: pointer; display: flex; align-items: center; gap: 7px;
+      transition: border-color 0.15s; overflow: hidden; min-width: 0;
+    }
+    .theme-opt:hover { border-color: rgba(128,128,200,0.3); }
+    .theme-opt.active { border-color: var(--a1); }
+    .theme-swatches { display: flex; gap: 2px; flex-shrink: 0; }
+    .tswatch { width: 11px; height: 11px; border-radius: 2px; }
+    .theme-opt-name { font-size: 10.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+    /* ── Page header ───────────────────────────────────────────────────────── */
+    .page-header {
+      padding: 28px 24px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-row { display: flex; align-items: flex-start; gap: 16px; }
+    .header-icon {
+      width: 52px; height: 52px; border-radius: var(--r);
+      background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; flex-shrink: 0; box-shadow: var(--sh);
+    }
+    .header-title { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+    .header-sub   { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .header-tags  { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+    .tag     { padding: 3px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); font-size: 10.5px; color: var(--muted); }
+    .tag-a1  { border-color: var(--a1); color: var(--a1); }
+    .tag-a2  { border-color: var(--a2); color: var(--a2); }
+    .tag-a3  { border-color: var(--a3); color: var(--a3); }
+
+    /* ── Phase banner ──────────────────────────────────────────────────────── */
+    .phase-banner {
+      margin: 0 24px;
+      margin-top: 20px;
+      padding: 10px 16px;
+      border-radius: var(--r);
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s;
+    }
+    .phase-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--a1); flex-shrink: 0;
+    }
+    .phase-banner.async .phase-dot { background: var(--a2); }
+    .phase-banner.danger .phase-dot { background: var(--err); }
+    .phase-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--a1); }
+    .phase-banner.async .phase-label { color: var(--a2); }
+    .phase-banner.danger .phase-label { color: var(--err); }
+    .phase-desc { font-size: 12px; color: var(--muted); margin-left: 4px; }
+    .phase-step { margin-left: auto; font-size: 11px; color: var(--muted); font-family: 'Fira Code', monospace; }
+
+    /* ── Layout ────────────────────────────────────────────────────────────── */
+    .main { padding: 20px 24px 40px; display: flex; flex-direction: column; gap: 18px; }
+    .cols {
+      display: grid;
+      grid-template-columns: 5fr 4fr;
+      gap: 18px;
+    }
+    @media (max-width: 860px) {
+      .cols { grid-template-columns: 1fr; }
+    }
+
+    /* ── Panel ─────────────────────────────────────────────────────────────── */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+      box-shadow: var(--sh);
+      transition: box-shadow 0.3s;
+    }
+    /* Dark mode glows */
+    [data-theme="neon"]    .panel-code     { box-shadow: 0 0 22px rgba(6,182,212,0.18); }
+    [data-theme="neon"]    .panel-timeline { box-shadow: 0 0 22px rgba(236,72,153,0.18); }
+    [data-theme="neon"]    .panel-explain  { box-shadow: 0 0 16px rgba(168,85,247,0.15); }
+    [data-theme="obsidian"].panel-code     { box-shadow: 0 0 18px rgba(34,211,238,0.15); }
+    [data-theme="obsidian"].panel-timeline { box-shadow: 0 0 18px rgba(245,158,11,0.15); }
+    [data-theme="synth"]   .panel-code     { box-shadow: 0 0 28px rgba(232,121,249,0.3); }
+    [data-theme="synth"]   .panel-timeline { box-shadow: 0 0 28px rgba(251,191,36,0.25); }
+    /* Error state glow */
+    .panel.error-glow { box-shadow: 0 0 28px rgba(239,68,68,0.35) !important; }
+
+    .panel-head {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .panel-dot   { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .panel-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; }
+    .panel-badge { margin-left: auto; font-size: 9.5px; padding: 2px 8px; border-radius: 99px; border: 1px solid currentColor; opacity: 0.65; }
+
+    /* ── Code panel ────────────────────────────────────────────────────────── */
+    .code-body {
+      padding: 12px 0;
+      font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 14px;
+      line-height: 1.8;
+      background: var(--code-bg);
+    }
+    .c-line { display: flex; align-items: baseline; padding: 0 14px; gap: 10px; transition: background 0.2s; }
+    .c-line.active {
+      background: color-mix(in srgb, var(--a1) 10%, transparent);
+      border-left: 2px solid var(--a1);
+      padding-left: 12px;
+    }
+    .c-line.active-warn {
+      background: color-mix(in srgb, var(--err) 10%, transparent);
+      border-left: 2px solid var(--err);
+      padding-left: 12px;
+    }
+    .c-line.highlight {
+      background: color-mix(in srgb, var(--a3) 8%, transparent);
+      border-left: 2px solid var(--a3);
+      padding-left: 12px;
+    }
+    .c-line.dim { opacity: 0.4; }
+    .c-num { min-width: 20px; text-align: right; font-size: 12px; color: var(--border); user-select: none; flex-shrink: 0; transition: color 0.2s; }
+    .c-line.active .c-num  { color: var(--a1); }
+    .c-line.active-warn .c-num { color: var(--err); }
+    .c-line.highlight .c-num { color: var(--a3); }
+    .c-code { flex: 1; color: var(--text); }
+    .c-sep { display: block; height: 6px; }
+
+    /* Syntax */
+    .kw  { color: var(--a2); }
+    .fn  { color: var(--a1); }
+    .str { color: var(--ok); }
+    .cm  { color: var(--muted); font-style: italic; font-size: 12px; }
+    .num { color: var(--warn); }
+    .pn  { color: var(--text); opacity: 0.7; }
+
+    /* ── Call Timeline panel ───────────────────────────────────────────────── */
+    .timeline-body {
+      padding: 12px 14px;
+      min-height: 200px;
+    }
+    .tl-label {
+      font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; padding: 3px 10px; border-radius: 99px;
+      display: inline-block; margin-bottom: 14px;
+      border: 1px solid var(--a1);
+      background: color-mix(in srgb, var(--a1) 10%, transparent);
+      color: var(--a1);
+      transition: all 0.2s;
+    }
+    .tl-label.async { border-color: var(--a2); background: color-mix(in srgb, var(--a2) 10%, transparent); color: var(--a2); }
+
+    .tl-track {
+      position: relative;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .tl-track::before {
+      content: '';
+      position: absolute;
+      left: 6px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: var(--border);
+      border-radius: 1px;
+    }
+    .tl-entry {
+      position: relative;
+      padding: 6px 0 6px 14px;
+      animation: tlSlideIn 0.35s ease;
+    }
+    @keyframes tlSlideIn {
+      from { opacity: 0; transform: translateX(-8px); }
+      to   { opacity: 1; transform: none; }
+    }
+    .tl-entry::before {
+      content: '';
+      position: absolute;
+      left: -12px;
+      top: 13px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--border);
+      border: 2px solid var(--surface);
+      transition: background 0.2s;
+    }
+    .tl-entry.sync::before  { background: var(--a1); }
+    .tl-entry.async::before { background: var(--a2); }
+    .tl-entry.waiting::before { background: var(--warn); }
+    .tl-entry.fired::before   { background: var(--ok); }
+    .tl-entry.error::before   { background: var(--err); }
+
+    .tl-row {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .tl-fn {
+      font-family: 'Fira Code', monospace;
+      font-size: 12.5px;
+      color: var(--text);
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tl-badge {
+      font-size: 9px; font-weight: 700; padding: 2px 7px;
+      border-radius: 99px; white-space: nowrap; flex-shrink: 0;
+    }
+    .tl-badge.sync    { background: color-mix(in srgb, var(--a1) 15%, transparent); color: var(--a1); border: 1px solid color-mix(in srgb, var(--a1) 40%, transparent); }
+    .tl-badge.async   { background: color-mix(in srgb, var(--a2) 15%, transparent); color: var(--a2); border: 1px solid color-mix(in srgb, var(--a2) 40%, transparent); }
+    .tl-badge.waiting { background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); }
+    .tl-badge.fired   { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok); border: 1px solid color-mix(in srgb, var(--ok) 40%, transparent); }
+    .tl-badge.error   { background: color-mix(in srgb, var(--err) 15%, transparent); color: var(--err); border: 1px solid color-mix(in srgb, var(--err) 40%, transparent); }
+    .tl-time {
+      font-family: 'Fira Code', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .tl-empty {
+      color: var(--muted); font-size: 13.5px; font-style: italic; padding: 8px 0;
+    }
+
+    /* ── Explain panel ─────────────────────────────────────────────────────── */
+    .explain-body { padding: 20px 24px; display: flex; gap: 32px; align-items: flex-start; }
+    .explain-main { flex: 1; min-width: 0; }
+    .explain-aside { width: 320px; flex-shrink: 0; }
+    .ex-num   { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 6px; }
+    .ex-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 10px; line-height: 1.3; }
+    .ex-desc  { font-size: 14px; color: var(--muted); line-height: 1.75; }
+    .ex-desc code { font-family: 'Fira Code', monospace; color: var(--a1); font-size: 13px; }
+    .ex-desc strong { color: var(--text); font-weight: 600; }
+    .ex-tip {
+      margin-top: 0; padding: 14px 16px;
+      background: color-mix(in srgb, var(--a1) 7%, transparent);
+      border-left: 3px solid var(--a1); border-radius: 0 6px 6px 0;
+      font-size: 13.5px; color: var(--a1); line-height: 1.65;
+    }
+    .ex-tip code { font-family: 'Fira Code', monospace; font-size: 12.5px; }
+    .ex-tip.warn-tip { background: color-mix(in srgb, var(--err) 7%, transparent); border-color: var(--err); color: var(--err); }
+    .ex-tip.ok-tip   { background: color-mix(in srgb, var(--ok) 7%, transparent); border-color: var(--ok); color: var(--ok); }
+    @media (max-width: 860px) {
+      .explain-body { flex-direction: column; }
+      .explain-aside { width: 100%; }
+    }
+
+    /* ── Step controls ─────────────────────────────────────────────────────── */
+    .steps {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--r);
+      padding: 14px 20px; display: flex; align-items: center; justify-content: center;
+      gap: 14px; flex-wrap: wrap; box-shadow: var(--sh);
+    }
+    .s-btn {
+      padding: 9px 20px; border-radius: calc(var(--r) - 2px);
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit;
+      white-space: nowrap; transition: all 0.15s; user-select: none;
+    }
+    .s-btn:hover:not(:disabled) { border-color: var(--a1); color: var(--a1); }
+    .s-btn:disabled { opacity: 0.35; cursor: default; }
+    .s-btn-primary {
+      background: var(--a1); border-color: var(--a1); color: var(--btn-text);
+      font-weight: 600; min-width: 96px;
+    }
+    .s-btn-primary:hover:not(:disabled) { opacity: 0.88; border-color: var(--a1); color: var(--btn-text); }
+    .s-btn-primary.playing { background: var(--a2); border-color: var(--a2); }
+
+    .s-dots { display: flex; gap: 5px; align-items: center; }
+    .s-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); transition: all 0.2s; cursor: pointer; }
+    .s-dot:hover { background: var(--muted); }
+    .s-dot.on { background: var(--a1); width: 20px; border-radius: 4px; }
+    .s-dot.done { background: color-mix(in srgb, var(--a1) 40%, var(--border)); }
+    .s-counter { font-size: 14px; color: var(--muted); min-width: 160px; text-align: center; font-family: 'Fira Code', monospace; }
+    .s-counter b { color: var(--text); }
+
+    /* ── Console ───────────────────────────────────────────────────────────── */
+    .console {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: var(--r); overflow: hidden; box-shadow: var(--sh);
+    }
+    .con-head {
+      padding: 8px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
+      font-size: 10.5px; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .con-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--a1); }
+    .con-body { padding: 10px 14px; font-family: 'Fira Code', monospace; font-size: 14px; min-height: 44px; }
+    .con-line { display: flex; gap: 8px; padding: 2px 0; animation: fadeIn 0.25s ease; }
+    .con-prompt { color: var(--border); user-select: none; }
+    .co-warn { color: var(--warn); }
+    .co-ok   { color: var(--ok); }
+    .co-err  { color: var(--err); }
+    .co-muted { color: var(--muted); }
+    .con-empty { color: var(--muted); font-style: italic; font-size: 13.5px; padding: 4px 0; }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="nav">
+    <a class="nav-back" href="../../index.html">← Back</a>
+    <span class="nav-sep">/</span>
+    <span class="nav-brand">JS Visualized</span>
+    <span class="nav-sep">/</span>
+    <span class="nav-crumb">01 Fundamentals</span>
+    <span class="nav-sep">/</span>
+    <span class="nav-crumb">Callbacks</span>
+    <span class="nav-space"></span>
+    <span class="nav-pill">Interactive</span>
+    <div class="nav-icon-btn" id="theme-btn" title="Change theme" onclick="toggleThemePanel()">🎨
+      <div class="theme-panel" id="theme-panel">
+        <div class="theme-section-label">Dark Themes</div>
+        <div class="theme-grid" id="dark-themes"></div>
+        <div class="theme-section-label">Light Themes</div>
+        <div class="theme-grid" id="light-themes"></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page header -->
+  <div class="page-header">
+    <div class="header-row">
+      <div class="header-icon">📞</div>
+      <div>
+        <div class="header-title">Callbacks</div>
+        <div class="header-sub">Passing functions as arguments — the foundation of async JavaScript</div>
+      </div>
+    </div>
+    <div class="header-tags">
+      <span class="tag tag-a1">Higher-Order</span>
+      <span class="tag tag-a2">Async</span>
+      <span class="tag tag-a3">setTimeout</span>
+      <span class="tag">Array Methods</span>
+    </div>
+  </div>
+
+  <!-- Phase banner -->
+  <div class="phase-banner" id="phase-banner">
+    <div class="phase-dot"></div>
+    <span class="phase-label" id="phase-label">Synchronous</span>
+    <span class="phase-desc" id="phase-desc">— function passed as argument, called immediately</span>
+    <span class="phase-step" id="phase-step">Step 1 / 7</span>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Step controls (top) -->
+    <div class="steps">
+      <button class="s-btn" id="btn-prev" onclick="prevStep()">← Prev</button>
+      <div class="s-dots" id="s-dots"></div>
+      <div class="s-counter" id="s-counter"><b>Callbacks</b> · 1 / 7</div>
+      <button class="s-btn" id="btn-next" onclick="nextStep()">Next →</button>
+      <button class="s-btn s-btn-primary" id="btn-play" onclick="togglePlay()">⏵ Auto-play</button>
+    </div>
+
+    <!-- 2-col panels -->
+    <div class="cols">
+
+      <!-- Code panel -->
+      <div class="panel panel-code" id="panel-code">
+        <div class="panel-head">
+          <div class="panel-dot" style="background:var(--a1)"></div>
+          <span class="panel-title" style="color:var(--a1)">Source Code</span>
+          <span class="panel-badge" id="code-phase-badge" style="color:var(--a1)">Step 1</span>
+        </div>
+        <div class="code-body" id="code-body">
+          <!-- populated by JS -->
+        </div>
+      </div>
+
+      <!-- Call Timeline panel -->
+      <div class="panel panel-timeline">
+        <div class="panel-head">
+          <div class="panel-dot" style="background:var(--a2)"></div>
+          <span class="panel-title" style="color:var(--a2)">Call Timeline</span>
+          <span class="panel-badge" id="tl-badge" style="color:var(--a2)">Sync / Async</span>
+        </div>
+        <div class="timeline-body" id="timeline-body">
+          <span class="tl-label" id="tl-label">Synchronous</span>
+          <div class="tl-track" id="tl-track">
+            <div class="tl-empty" id="tl-empty">Timeline will appear as steps progress...</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- cols -->
+
+    <!-- What's Happening — full-width row -->
+    <div class="panel panel-explain">
+      <div class="panel-head">
+        <div class="panel-dot" style="background:var(--a3)"></div>
+        <span class="panel-title" style="color:var(--a3)">What's Happening</span>
+        <span class="panel-badge" id="ex-badge" style="color:var(--a3)">Step 1 of 7</span>
+      </div>
+      <div class="explain-body">
+        <div class="explain-main">
+          <div class="ex-num" id="ex-num">Step 1 of 7</div>
+          <div class="ex-title" id="ex-title">What is a Callback?</div>
+          <div class="ex-desc" id="ex-desc">Loading...</div>
+        </div>
+        <div class="explain-aside">
+          <div class="ex-tip" id="ex-tip"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Console -->
+    <div class="console">
+      <div class="con-head"><div class="con-dot"></div>Console Output</div>
+      <div class="con-body" id="con-body">
+        <div class="con-empty" id="con-empty">No output yet — code hasn't run</div>
+      </div>
+    </div>
+
+  </div><!-- main -->
+
+  <script>
+    // ── Theme data ──────────────────────────────────────────────────────────
+    const THEMES = {
+      dark: {
+        neon:    { label:'Terminal Neon', fg:'#c9d1d9', bg:'#161b22', s:['#0d1117','#06b6d4','#ec4899','#10b981'] },
+        obsidian:{ label:'Obsidian',      fg:'#e4e4e7', bg:'#111115', s:['#09090b','#22d3ee','#f59e0b','#4ade80'] },
+        synth:   { label:'Synthwave',     fg:'#e8d5ff', bg:'#180028', s:['#0d0015','#e879f9','#fbbf24','#67e8f9'] },
+      },
+      light: {
+        slate:   { label:'Slate Cool',   fg:'#0f172a', bg:'#f1f5f9', s:['#f8fafc','#0284c7','#7c3aed','#059669'] },
+        github:  { label:'GitHub Light', fg:'#1f2328', bg:'#f6f8fa', s:['#ffffff','#0969da','#cf222e','#1a7f37'] },
+        paper:   { label:'Paper Warm',   fg:'#2c2416', bg:'#f5f0e8', s:['#fdfbf7','#0891b2','#be185d','#047857'] },
+        lavender:{ label:'Lavender',     fg:'#1e1b4b', bg:'#ede9fe', s:['#f5f3ff','#6d28d9','#db2777','#0891b2'] },
+      },
+    };
+
+    let currentTheme = 'neon';
+
+    function buildThemePicker() {
+      ['dark','light'].forEach(mode => {
+        const el = document.getElementById(mode + '-themes');
+        Object.entries(THEMES[mode]).forEach(([key, t]) => {
+          const d = document.createElement('div');
+          d.className = 'theme-opt' + (key === currentTheme ? ' active' : '');
+          d.dataset.theme = key;
+          d.style.background = t.bg;
+          d.innerHTML = `
+            <div class="theme-swatches">${t.s.map(c=>`<div class="tswatch" style="background:${c}"></div>`).join('')}</div>
+            <div class="theme-opt-name" style="color:${t.fg}">${t.label}</div>`;
+          d.addEventListener('click', e => { e.stopPropagation(); setTheme(key); });
+          el.appendChild(d);
+        });
+      });
+    }
+
+    function setTheme(key) {
+      currentTheme = key;
+      document.documentElement.setAttribute('data-theme', key);
+      document.querySelectorAll('.theme-opt').forEach(o => {
+        o.classList.toggle('active', o.dataset.theme === key);
+      });
+    }
+
+    function toggleThemePanel() {
+      document.getElementById('theme-panel').classList.toggle('open');
+    }
+    document.addEventListener('click', e => {
+      if (!document.getElementById('theme-btn').contains(e.target)) {
+        document.getElementById('theme-panel').classList.remove('open');
+      }
+    });
+
+    // ── Code snippets per step ───────────────────────────────────────────────
+    // Each snippet is an array of line objects:
+    //   { n: lineNum, html: rendered HTML, type: 'code'|'sep' }
+    // activeLines, highlightLines, dimLines, warnLines are sets of line numbers.
+
+    const CODE_SNIPPETS = [
+      // Step 1 — What is a callback
+      {
+        lines: [
+          { n:1,  html: `<span class="kw">function</span> <span class="fn">greet</span><span class="pn">(</span>name, callback<span class="pn">) {</span>` },
+          { n:2,  html: `&nbsp;&nbsp;<span class="fn">console</span>.log(<span class="str">'Hello, '</span> + name)<span class="pn">;</span>` },
+          { n:3,  html: `&nbsp;&nbsp;callback<span class="pn">();</span> <span class="cm">// call the callback function</span>` },
+          { n:4,  html: `<span class="pn">}</span>` },
+          { type:'sep' },
+          { n:6,  html: `<span class="kw">function</span> <span class="fn">sayGoodbye</span><span class="pn">() {</span>` },
+          { n:7,  html: `&nbsp;&nbsp;<span class="fn">console</span>.log(<span class="str">'Goodbye!'</span>)<span class="pn">;</span>` },
+          { n:8,  html: `<span class="pn">}</span>` },
+          { type:'sep' },
+          { n:10, html: `<span class="cm">// Pass sayGoodbye as a callback argument</span>` },
+          { n:11, html: `<span class="fn">greet</span><span class="pn">(</span><span class="str">'Alice'</span>, sayGoodbye<span class="pn">);</span>` },
+        ],
+        active: [11],
+        highlight: [],
+        warn: [],
+        dim: [],
+      },
+      // Step 2 — Synchronous callback
+      {
+        lines: [
+          { n:1,  html: `<span class="kw">const</span> nums = <span class="pn">[</span><span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span><span class="pn">];</span>` },
+          { type:'sep' },
+          { n:3,  html: `<span class="cm">// Arrow function passed directly as callback</span>` },
+          { n:4,  html: `nums.<span class="fn">forEach</span><span class="pn">(</span>n <span class="kw">=&gt;</span> <span class="fn">console</span>.log<span class="pn">(</span>n<span class="pn">));</span>` },
+          { type:'sep' },
+          { n:6,  html: `<span class="cm">// Callback runs IMMEDIATELY for each item</span>` },
+          { n:7,  html: `<span class="cm">// forEach calls it synchronously — 1, then 2, then 3</span>` },
+          { type:'sep' },
+          { n:9,  html: `<span class="fn">console</span>.log(<span class="str">'After forEach'</span>)<span class="pn">;</span>` },
+          { n:10, html: `<span class="cm">// Runs AFTER all 3 calls complete</span>` },
+        ],
+        active: [4],
+        highlight: [9],
+        warn: [],
+        dim: [],
+      },
+      // Step 3 — Array method callbacks (map + filter)
+      {
+        lines: [
+          { n:1,  html: `<span class="kw">const</span> numbers = <span class="pn">[</span><span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span><span class="pn">];</span>` },
+          { type:'sep' },
+          { n:3,  html: `<span class="cm">// map — transform every element</span>` },
+          { n:4,  html: `<span class="kw">const</span> doubled = numbers.<span class="fn">map</span><span class="pn">(</span>n <span class="kw">=&gt;</span> n * <span class="num">2</span><span class="pn">);</span>` },
+          { n:5,  html: `<span class="fn">console</span>.log<span class="pn">(</span>doubled<span class="pn">);</span> <span class="cm">// [2,4,6,8,10]</span>` },
+          { type:'sep' },
+          { n:7,  html: `<span class="cm">// filter — keep elements that pass the test</span>` },
+          { n:8,  html: `<span class="kw">const</span> evens = numbers.<span class="fn">filter</span><span class="pn">(</span>n <span class="kw">=&gt;</span> n % <span class="num">2</span> === <span class="num">0</span><span class="pn">);</span>` },
+          { n:9,  html: `<span class="fn">console</span>.log<span class="pn">(</span>evens<span class="pn">);</span> <span class="cm">// [2,4]</span>` },
+          { type:'sep' },
+          { n:11, html: `<span class="cm">// Callback receives (element, index, array)</span>` },
+          { n:12, html: `<span class="cm">// Runs synchronously — no waiting</span>` },
+        ],
+        active: [4, 8],
+        highlight: [5, 9],
+        warn: [],
+        dim: [],
+      },
+      // Step 4 — Asynchronous callback
+      {
+        lines: [
+          { n:1,  html: `<span class="fn">console</span>.log<span class="pn">(</span><span class="str">'Start'</span><span class="pn">);</span>` },
+          { type:'sep' },
+          { n:3,  html: `<span class="cm">// setTimeout — callback fires LATER</span>` },
+          { n:4,  html: `<span class="fn">setTimeout</span><span class="pn">(()</span> <span class="kw">=&gt;</span> <span class="pn">{</span>` },
+          { n:5,  html: `&nbsp;&nbsp;<span class="fn">console</span>.log<span class="pn">(</span><span class="str">'done — fired after 1000ms'</span><span class="pn">);</span>` },
+          { n:6,  html: `<span class="pn">},</span> <span class="num">1000</span><span class="pn">);</span> <span class="cm">// 1 second delay</span>` },
+          { type:'sep' },
+          { n:8,  html: `<span class="fn">console</span>.log<span class="pn">(</span><span class="str">'End'</span><span class="pn">);</span>` },
+          { type:'sep' },
+          { n:10, html: `<span class="cm">// Output order:</span>` },
+          { n:11, html: `<span class="cm">// 'Start'  ← immediate</span>` },
+          { n:12, html: `<span class="cm">// 'End'    ← immediate</span>` },
+          { n:13, html: `<span class="cm">// 'done'   ← after 1000ms</span>` },
+        ],
+        active: [4, 5, 6],
+        highlight: [1, 8],
+        warn: [],
+        dim: [],
+      },
+      // Step 5 — Error-first pattern
+      {
+        lines: [
+          { n:1,  html: `<span class="cm">// Node.js error-first convention</span>` },
+          { n:2,  html: `<span class="kw">function</span> <span class="fn">readFile</span><span class="pn">(</span>path, callback<span class="pn">) {</span>` },
+          { n:3,  html: `&nbsp;&nbsp;<span class="cm">// First param is ALWAYS error (null = success)</span>` },
+          { n:4,  html: `&nbsp;&nbsp;callback<span class="pn">(</span><span class="kw">null</span>, <span class="str">'file content here'</span><span class="pn">);</span>` },
+          { n:5,  html: `<span class="pn">}</span>` },
+          { type:'sep' },
+          { n:7,  html: `<span class="fn">readFile</span><span class="pn">(</span><span class="str">'data.json'</span>, <span class="kw">function</span><span class="pn">(</span>err, data<span class="pn">) {</span>` },
+          { n:8,  html: `&nbsp;&nbsp;<span class="kw">if</span> <span class="pn">(</span>err<span class="pn">) {</span>` },
+          { n:9,  html: `&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">console</span>.error<span class="pn">(</span><span class="str">'Error:'</span>, err<span class="pn">);</span>` },
+          { n:10, html: `&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span><span class="pn">;</span> <span class="cm">// stop early</span>` },
+          { n:11, html: `&nbsp;&nbsp;<span class="pn">}</span>` },
+          { n:12, html: `&nbsp;&nbsp;<span class="fn">console</span>.log<span class="pn">(</span><span class="str">'Data:'</span>, data<span class="pn">);</span>` },
+          { n:13, html: `<span class="pn">});</span>` },
+        ],
+        active: [7, 8],
+        highlight: [12],
+        warn: [9, 10],
+        dim: [],
+      },
+      // Step 6 — Callback hell
+      {
+        lines: [
+          { n:1,  html: `<span class="cm">// Callback Hell — deeply nested "pyramid of doom"</span>` },
+          { n:2,  html: `<span class="fn">readFile</span><span class="pn">(</span>path, <span class="kw">function</span><span class="pn">(</span>err, data<span class="pn">) {</span>` },
+          { n:3,  html: `&nbsp;&nbsp;<span class="fn">parseJSON</span><span class="pn">(</span>data, <span class="kw">function</span><span class="pn">(</span>err, json<span class="pn">) {</span>` },
+          { n:4,  html: `&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">saveToDB</span><span class="pn">(</span>json, <span class="kw">function</span><span class="pn">(</span>err, id<span class="pn">) {</span>` },
+          { n:5,  html: `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">notifyUser</span><span class="pn">(</span>id, <span class="kw">function</span><span class="pn">(</span>err<span class="pn">) {</span>` },
+          { n:6,  html: `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">// 4 levels deep... 😱</span>` },
+          { n:7,  html: `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">console</span>.log<span class="pn">(</span><span class="str">'Done!'</span><span class="pn">);</span>` },
+          { n:8,  html: `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="pn">});</span>` },
+          { n:9,  html: `&nbsp;&nbsp;&nbsp;&nbsp;<span class="pn">});</span>` },
+          { n:10, html: `&nbsp;&nbsp;<span class="pn">});</span>` },
+          { n:11, html: `<span class="pn">});</span>` },
+        ],
+        active: [],
+        highlight: [2],
+        warn: [3, 4, 5, 6, 7, 8, 9, 10, 11],
+        dim: [],
+      },
+      // Step 7 — Async/await solution
+      {
+        lines: [
+          { n:1,  html: `<span class="cm">// Async/await — flat, readable, no nesting</span>` },
+          { n:2,  html: `<span class="kw">async function</span> <span class="fn">processFile</span><span class="pn">(</span>path<span class="pn">) {</span>` },
+          { n:3,  html: `&nbsp;&nbsp;<span class="kw">try</span> <span class="pn">{</span>` },
+          { n:4,  html: `&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">const</span> data = <span class="kw">await</span> <span class="fn">readFile</span><span class="pn">(</span>path<span class="pn">);</span>` },
+          { n:5,  html: `&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">const</span> json = <span class="kw">await</span> <span class="fn">parseJSON</span><span class="pn">(</span>data<span class="pn">);</span>` },
+          { n:6,  html: `&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">const</span> id   = <span class="kw">await</span> <span class="fn">saveToDB</span><span class="pn">(</span>json<span class="pn">);</span>` },
+          { n:7,  html: `&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> <span class="fn">notifyUser</span><span class="pn">(</span>id<span class="pn">);</span>` },
+          { n:8,  html: `&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">console</span>.log<span class="pn">(</span><span class="str">'Done!'</span><span class="pn">);</span>` },
+          { n:9,  html: `&nbsp;&nbsp;<span class="pn">}</span> <span class="kw">catch</span> <span class="pn">(</span>err<span class="pn">) {</span>` },
+          { n:10, html: `&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">console</span>.error<span class="pn">(</span>err<span class="pn">);</span> <span class="cm">// one handler</span>` },
+          { n:11, html: `&nbsp;&nbsp;<span class="pn">}</span>` },
+          { n:12, html: `<span class="pn">}</span>` },
+        ],
+        active: [4, 5, 6, 7],
+        highlight: [8],
+        warn: [],
+        dim: [],
+      },
+    ];
+
+    // ── Step data ────────────────────────────────────────────────────────────
+    const STEPS = [
+      // ── 1. What is a callback ────────────────────────────────────────────
+      {
+        phaseClass: '',
+        phaseLabel: 'Synchronous',
+        phaseDesc: '— function passed as argument, called back by the host function',
+        codeIndex: 0,
+        badgeText: 'Basic Callback',
+        timeline: [
+          { fn: 'greet("Alice", sayGoodbye)', type: 'sync',  badge: 'sync',  time: 'called at line 11' },
+          { fn: '  → console.log("Hello, Alice")', type: 'sync',  badge: 'sync',  time: 'inside greet()' },
+          { fn: '  → sayGoodbye()',           type: 'sync',  badge: 'sync',  time: 'callback invoked' },
+          { fn: '    → console.log("Goodbye!")', type: 'sync',  badge: 'sync',  time: 'inside sayGoodbye()' },
+        ],
+        tlLabel: 'Synchronous',
+        tlLabelClass: '',
+        console: [
+          { type: 'ok',   text: 'Hello, Alice', label: '' },
+          { type: 'ok',   text: 'Goodbye!',     label: '' },
+        ],
+        title: 'What is a Callback?',
+        desc: 'A <strong>callback</strong> is a function passed as an argument to another function, so that function can call it back later.<br><br>Here, <code>sayGoodbye</code> is passed as the second argument to <code>greet()</code>. Inside <code>greet()</code>, <code>callback()</code> invokes it.<br><br>This is the most fundamental pattern in JavaScript — it lets functions be <strong>flexible and composable</strong>.',
+        tip: '💡 The name "callback" just means the function will be called back by the receiver. The caller says: "here\'s what to do next."',
+        tipClass: '',
+      },
+      // ── 2. Synchronous callback ─────────────────────────────────────────
+      {
+        phaseClass: '',
+        phaseLabel: 'Synchronous',
+        phaseDesc: '— forEach calls the callback immediately for every item',
+        codeIndex: 1,
+        badgeText: 'forEach',
+        timeline: [
+          { fn: 'forEach starts',              type: 'sync',  badge: 'sync',  time: 'call stack' },
+          { fn: '  callback(1)',               type: 'sync',  badge: 'sync',  time: 'item 0' },
+          { fn: '  callback(2)',               type: 'sync',  badge: 'sync',  time: 'item 1' },
+          { fn: '  callback(3)',               type: 'sync',  badge: 'sync',  time: 'item 2' },
+          { fn: 'console.log("After forEach")', type: 'sync', badge: 'sync',  time: 'runs last' },
+        ],
+        tlLabel: 'Synchronous',
+        tlLabelClass: '',
+        console: [
+          { type: 'ok',    text: '1', label: '[forEach cb]' },
+          { type: 'ok',    text: '2', label: '[forEach cb]' },
+          { type: 'ok',    text: '3', label: '[forEach cb]' },
+          { type: 'muted', text: 'After forEach', label: '' },
+        ],
+        title: 'Synchronous Callback',
+        desc: '<code>forEach</code> is a <strong>higher-order function</strong> — it accepts a callback and calls it for each element.<br><br>The callback <code>n => console.log(n)</code> runs <strong>immediately and synchronously</strong> — one call per item, in order, before the next line of code runs.<br><br>Notice: <code>"After forEach"</code> only prints after all 3 callback calls complete.',
+        tip: '💡 Synchronous callbacks block execution until they finish — the call stack must resolve them before moving to the next line.',
+        tipClass: '',
+      },
+      // ── 3. Array method callbacks ────────────────────────────────────────
+      {
+        phaseClass: '',
+        phaseLabel: 'Synchronous',
+        phaseDesc: '— map and filter transform arrays using callback return values',
+        codeIndex: 2,
+        badgeText: 'map · filter',
+        timeline: [
+          { fn: 'map(n => n * 2)',             type: 'sync',  badge: 'sync',  time: 'transforms each element' },
+          { fn: '  cb(1) → 2',                 type: 'sync',  badge: 'sync',  time: 'return value used' },
+          { fn: '  cb(2) → 4, cb(3) → 6 …',   type: 'sync',  badge: 'sync',  time: 'all 5 items' },
+          { fn: 'filter(n => n % 2 === 0)',    type: 'sync',  badge: 'sync',  time: 'keeps truthy results' },
+          { fn: '  cb(1) → false, cb(2) → true …', type: 'sync', badge: 'sync', time: 'predicate check' },
+        ],
+        tlLabel: 'Synchronous',
+        tlLabelClass: '',
+        console: [
+          { type: 'ok',    text: '[2, 4, 6, 8, 10]', label: '[map]' },
+          { type: 'ok',    text: '[2, 4]',            label: '[filter]' },
+        ],
+        title: 'Array Method Callbacks',
+        desc: '<code>map</code> and <code>filter</code> are <strong>higher-order array methods</strong> that accept a callback to define the transformation or test.<br><br><code>map</code> calls the callback for every element and builds a new array from the <strong>return values</strong>.<br><code>filter</code> calls the callback for every element and keeps only the ones where it returns <strong>truthy</strong>.<br><br>Both run synchronously — they process all items before returning.',
+        tip: '💡 The callback\'s return value is what matters: map collects it, filter uses it as a boolean. If you forget to return, you\'ll get <code>undefined</code> or an empty array.',
+        tipClass: '',
+      },
+      // ── 4. Asynchronous callback ─────────────────────────────────────────
+      {
+        phaseClass: 'async',
+        phaseLabel: 'Asynchronous',
+        phaseDesc: '— setTimeout queues the callback for later, code keeps running',
+        codeIndex: 3,
+        badgeText: 'setTimeout',
+        timeline: [
+          { fn: 'console.log("Start")',         type: 'sync',    badge: 'sync',    time: 't=0ms' },
+          { fn: 'setTimeout(cb, 1000)',         type: 'async',   badge: 'async',   time: 't=0ms — registered' },
+          { fn: '  → callback queued…',         type: 'waiting', badge: 'waiting', time: 'waiting 1000ms' },
+          { fn: 'console.log("End")',           type: 'sync',    badge: 'sync',    time: 't=0ms' },
+          { fn: '  → callback() FIRES',         type: 'fired',   badge: 'fired',   time: 't=1000ms' },
+        ],
+        tlLabel: 'Asynchronous',
+        tlLabelClass: 'async',
+        console: [
+          { type: 'ok',    text: 'Start', label: '[t=0ms]' },
+          { type: 'ok',    text: 'End',   label: '[t=0ms]' },
+          { type: 'ok',    text: 'done — fired after 1000ms', label: '[t=1000ms]' },
+        ],
+        title: 'Asynchronous Callback',
+        desc: '<code>setTimeout</code> registers the callback with the browser\'s timer mechanism, then <strong>immediately returns</strong>. The callback is queued and not run right away.<br><br>JavaScript\'s call stack is free to continue — so <code>"End"</code> prints before the callback fires. After ~1000ms the Event Loop picks up the callback from the task queue and executes it.<br><br>This is the key difference: <strong>async callbacks run later</strong>, not inline.',
+        tip: '⏱ The callback goes into the Task Queue. The Event Loop only runs it when the call stack is empty. Even <code>setTimeout(fn, 0)</code> defers execution until after the current synchronous code finishes.',
+        tipClass: '',
+      },
+      // ── 5. Error-first pattern ───────────────────────────────────────────
+      {
+        phaseClass: 'async',
+        phaseLabel: 'Error-First',
+        phaseDesc: '— Node.js convention: callback(err, data) — always check err first',
+        codeIndex: 4,
+        badgeText: 'Node.js pattern',
+        timeline: [
+          { fn: 'readFile("data.json", cb)',   type: 'async',   badge: 'async',   time: 'registered' },
+          { fn: '  → I/O queued…',             type: 'waiting', badge: 'waiting', time: 'waiting for disk' },
+          { fn: '  → callback(null, data)',    type: 'fired',   badge: 'fired',   time: 'success path' },
+          { fn: '  if (err) → skipped',        type: 'sync',    badge: 'sync',    time: 'no error' },
+          { fn: '  console.log(data)',         type: 'sync',    badge: 'sync',    time: 'data processed' },
+        ],
+        tlLabel: 'Asynchronous',
+        tlLabelClass: 'async',
+        console: [
+          { type: 'ok',    text: 'Data: file content here', label: '[readFile cb]' },
+        ],
+        title: 'Error-First Callback Pattern',
+        desc: 'Node.js established a <strong>convention</strong>: callbacks always take <code>(err, data)</code> as parameters — error first, result second.<br><br>If the operation succeeds, <code>err</code> is <code>null</code> and <code>data</code> has the result. If it fails, <code>err</code> is an Error object and <code>data</code> is <code>null</code>.<br><br>The handler <strong>always checks <code>err</code> first</strong> and returns early if something went wrong — preventing code from running with invalid data.',
+        tip: '⚠️ Never skip the error check! If <code>err</code> is non-null and you proceed to use <code>data</code>, you\'ll likely get a crash or silent corruption. The early <code>return</code> is essential.',
+        tipClass: 'warn-tip',
+      },
+      // ── 6. Callback hell ─────────────────────────────────────────────────
+      {
+        phaseClass: 'danger',
+        phaseLabel: 'Callback Hell',
+        phaseDesc: '— deep nesting makes code hard to read, maintain, and debug',
+        codeIndex: 5,
+        badgeText: 'Anti-pattern',
+        timeline: [
+          { fn: 'readFile(path, cb1)',          type: 'async',   badge: 'async',   time: 'level 1' },
+          { fn: '  parseJSON(data, cb2)',        type: 'async',   badge: 'async',   time: 'level 2 — nested' },
+          { fn: '    saveToDB(json, cb3)',       type: 'async',   badge: 'async',   time: 'level 3 — deeper' },
+          { fn: '      notifyUser(id, cb4)',     type: 'async',   badge: 'async',   time: 'level 4 — pyramid' },
+          { fn: '        console.log("Done!")', type: 'error',   badge: 'error',   time: 'unreachable-looking' },
+        ],
+        tlLabel: 'Pyramid of Doom',
+        tlLabelClass: 'async',
+        console: [
+          { type: 'err',   text: '// Hard to read — error handling repeated at every level', label: '' },
+          { type: 'warn',  text: '// Adding one more async step = another level of nesting', label: '' },
+          { type: 'warn',  text: '// Debugging is a nightmare — where did it fail?', label: '' },
+        ],
+        title: 'Callback Hell — Pyramid of Doom',
+        desc: 'When you chain multiple async operations using callbacks, each one must be nested inside the previous one\'s callback. This creates a <strong>rightward drift</strong> known as "callback hell" or the "pyramid of doom".<br><br>The problems: code is hard to read, error handling is duplicated at every level, adding features requires editing deeply nested code, and the logical flow is impossible to follow at a glance.',
+        tip: '⚠️ This is a real-world anti-pattern. Even with just 4 async operations the code is unreadable. Imagine 8. Promises and async/await were invented specifically to solve this.',
+        tipClass: 'warn-tip',
+      },
+      // ── 7. async/await solution ──────────────────────────────────────────
+      {
+        phaseClass: '',
+        phaseLabel: 'Modern Solution',
+        phaseDesc: '— async/await flattens callbacks into readable, linear code',
+        codeIndex: 6,
+        badgeText: 'async/await',
+        timeline: [
+          { fn: 'processFile(path)',            type: 'sync',    badge: 'sync',    time: 'starts async fn' },
+          { fn: '  await readFile(path)',        type: 'waiting', badge: 'waiting', time: 'pauses fn, resumes later' },
+          { fn: '  await parseJSON(data)',       type: 'waiting', badge: 'waiting', time: 'pauses again' },
+          { fn: '  await saveToDB(json)',        type: 'waiting', badge: 'waiting', time: 'and again…' },
+          { fn: '  await notifyUser(id)',        type: 'fired',   badge: 'fired',   time: 'done!' },
+        ],
+        tlLabel: 'Async/Await',
+        tlLabelClass: '',
+        console: [
+          { type: 'ok',    text: 'Done!', label: '[async fn]' },
+          { type: 'muted', text: '// Same 4 async ops — but linear, readable, one catch', label: '' },
+        ],
+        title: 'Why Promises / async-await?',
+        desc: '<code>async/await</code> lets you write asynchronous code that <strong>reads like synchronous code</strong>. Each <code>await</code> expression pauses the <em>async function</em> (not the call stack) until the Promise resolves, then resumes from that line.<br><br>All four operations run in sequence — but the code is flat, readable, and has a <strong>single <code>try/catch</code></strong> for error handling instead of duplicated checks at every level.<br><br>Callbacks are still the underlying mechanism — Promises and async/await are just a better API on top.',
+        tip: '💡 async/await doesn\'t eliminate callbacks — it builds on Promises which wrap them. Understanding callbacks is essential to understanding why modern async patterns exist and how they work under the hood.',
+        tipClass: 'ok-tip',
+      },
+    ];
+
+    // ── State ────────────────────────────────────────────────────────────────
+    let currentStep = 0;
+    let playing = false;
+    let playTimer = null;
+
+    // ── Render code panel ────────────────────────────────────────────────────
+    function renderCode(stepIndex) {
+      const s = STEPS[stepIndex];
+      const snippet = CODE_SNIPPETS[s.codeIndex];
+      const activeSet    = new Set(snippet.active);
+      const highlightSet = new Set(snippet.highlight);
+      const warnSet      = new Set(snippet.warn);
+      const dimSet       = new Set(snippet.dim);
+
+      let html = '';
+      snippet.lines.forEach(line => {
+        if (line.type === 'sep') {
+          html += '<div class="c-sep"></div>';
+          return;
+        }
+        let cls = 'c-line';
+        if (activeSet.has(line.n))    cls += ' active';
+        else if (warnSet.has(line.n)) cls += ' active-warn';
+        else if (highlightSet.has(line.n)) cls += ' highlight';
+        else if (dimSet.has(line.n))  cls += ' dim';
+
+        html += `<div class="${cls}" data-line="${line.n}">`;
+        html += `<span class="c-num">${line.n}</span>`;
+        html += `<span class="c-code">${line.html}</span>`;
+        html += `</div>`;
+      });
+
+      document.getElementById('code-body').innerHTML = html;
+      document.getElementById('code-phase-badge').textContent = s.badgeText;
+    }
+
+    // ── Render timeline panel ────────────────────────────────────────────────
+    function renderTimeline(stepIndex) {
+      const s = STEPS[stepIndex];
+      const label = document.getElementById('tl-label');
+      label.textContent = s.tlLabel;
+      label.className = 'tl-label' + (s.tlLabelClass ? ' ' + s.tlLabelClass : '');
+
+      const track = document.getElementById('tl-track');
+      if (!s.timeline || s.timeline.length === 0) {
+        track.innerHTML = '<div class="tl-empty" id="tl-empty">Timeline will appear as steps progress...</div>';
+        return;
+      }
+
+      track.innerHTML = s.timeline.map(entry => `
+        <div class="tl-entry ${entry.type}">
+          <div class="tl-row">
+            <span class="tl-fn">${entry.fn}</span>
+            <span class="tl-badge ${entry.badge}">${entry.badge}</span>
+          </div>
+          <div class="tl-time">${entry.time}</div>
+        </div>
+      `).join('');
+    }
+
+    // ── Render full step ─────────────────────────────────────────────────────
+    function render() {
+      const s = STEPS[currentStep];
+      const total = STEPS.length;
+
+      // Phase banner
+      const banner = document.getElementById('phase-banner');
+      banner.className = 'phase-banner' + (s.phaseClass ? ' ' + s.phaseClass : '');
+      document.getElementById('phase-label').textContent = s.phaseLabel;
+      document.getElementById('phase-desc').textContent = s.phaseDesc;
+      document.getElementById('phase-step').textContent = `Step ${currentStep + 1} / ${total}`;
+
+      // Panel error glow for callback hell step
+      document.getElementById('panel-code').classList.toggle('error-glow', s.phaseClass === 'danger');
+
+      // Code
+      renderCode(currentStep);
+
+      // Timeline
+      renderTimeline(currentStep);
+      document.getElementById('tl-badge').textContent = s.tlLabel;
+
+      // Explanation
+      document.getElementById('ex-num').textContent = `Step ${currentStep + 1} of ${total}`;
+      document.getElementById('ex-badge').textContent = `Step ${currentStep + 1} of ${total} — ${s.title}`;
+      document.getElementById('ex-title').textContent = s.title;
+      document.getElementById('ex-desc').innerHTML = s.desc;
+      const tip = document.getElementById('ex-tip');
+      tip.innerHTML = s.tip;
+      tip.className = 'ex-tip' + (s.tipClass ? ' ' + s.tipClass : '');
+
+      // Console
+      const conBody = document.getElementById('con-body');
+      if (!s.console || s.console.length === 0) {
+        conBody.innerHTML = '<div class="con-empty">No output yet — code hasn\'t run</div>';
+      } else {
+        conBody.innerHTML = s.console.map(c => {
+          const label = c.label ? `<span class="co-muted" style="font-size:11px;margin-left:4px;opacity:0.6">${c.label}</span>` : '';
+          return `<div class="con-line">
+            <span class="con-prompt">${c.type === 'err' ? '✕' : '›'}</span>
+            <span class="co-${c.type}">${c.text}</span>${label}
+          </div>`;
+        }).join('');
+      }
+
+      // Dots
+      const dots = document.getElementById('s-dots');
+      dots.innerHTML = STEPS.map((_, i) => `
+        <div class="s-dot${i === currentStep ? ' on' : i < currentStep ? ' done' : ''}"
+             onclick="goToStep(${i})" title="Step ${i+1}"></div>`).join('');
+
+      // Counter
+      document.getElementById('s-counter').innerHTML =
+        `<b>${s.phaseLabel}</b> · ${currentStep + 1} / ${total}`;
+
+      // Buttons
+      document.getElementById('btn-prev').disabled = currentStep === 0;
+      document.getElementById('btn-next').disabled = currentStep === total - 1;
+    }
+
+    // ── Navigation ───────────────────────────────────────────────────────────
+    function prevStep() { if (currentStep > 0) { currentStep--; render(); } }
+    function nextStep() {
+      if (currentStep < STEPS.length - 1) { currentStep++; render(); }
+      else if (playing) stopPlay();
+    }
+    function goToStep(i) { currentStep = i; render(); }
+
+    function togglePlay() {
+      playing ? stopPlay() : startPlay();
+    }
+    function startPlay() {
+      playing = true;
+      document.getElementById('btn-play').textContent = '⏸ Pause';
+      document.getElementById('btn-play').classList.add('playing');
+      playTimer = setInterval(() => {
+        if (currentStep < STEPS.length - 1) { currentStep++; render(); }
+        else stopPlay();
+      }, 1800);
+    }
+    function stopPlay() {
+      playing = false;
+      clearInterval(playTimer);
+      document.getElementById('btn-play').textContent = '⏵ Auto-play';
+      document.getElementById('btn-play').classList.remove('playing');
+    }
+
+    // Keyboard nav
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextStep();
+      if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   prevStep();
+      if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+    });
+
+    // Init
+    buildThemePicker();
+    render();
+  </script>
+</body>
+</html>

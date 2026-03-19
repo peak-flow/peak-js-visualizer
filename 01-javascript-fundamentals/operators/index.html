@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="neon">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operators &amp; Expressions | JavaScript Visualized</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ── Theme tokens ──────────────────────────────────────────────────────── */
+    [data-theme="neon"] {
+      --bg: #0d1117; --surface: #161b22; --card: #1c2128; --border: #30363d;
+      --text: #e6edf3; --muted: #8b949e; --subtle: #21262d;
+      --a1: #06b6d4; --a2: #ec4899; --a3: #a855f7;
+      --ok: #10b981; --warn: #f97316; --err: #ef4444;
+      --r: 8px; --code-bg: #0d1117; --btn-text: #000;
+      --sh: none;
+    }
+    [data-theme="obsidian"] {
+      --bg: #09090b; --surface: #111115; --card: #18181c; --border: #27272a;
+      --text: #fafafa; --muted: #71717a; --subtle: #1c1c1f;
+      --a1: #22d3ee; --a2: #f59e0b; --a3: #4ade80;
+      --ok: #22c55e; --warn: #f59e0b; --err: #f87171;
+      --r: 5px; --code-bg: #050507; --btn-text: #000;
+      --sh: none;
+    }
+    [data-theme="slate"] {
+      --bg: #f8fafc; --surface: #f1f5f9; --card: #e2e8f0; --border: #cbd5e1;
+      --text: #0f172a; --muted: #475569; --subtle: #e8edf4;
+      --a1: #0284c7; --a2: #7c3aed; --a3: #0891b2;
+      --ok: #059669; --warn: #d97706; --err: #dc2626;
+      --r: 6px; --code-bg: #f1f5f9; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="github"] {
+      --bg: #ffffff; --surface: #f6f8fa; --card: #f0f2f5; --border: #d0d7de;
+      --text: #1f2328; --muted: #656d76; --subtle: #eaeef2;
+      --a1: #0969da; --a2: #cf222e; --a3: #8250df;
+      --ok: #1a7f37; --warn: #9a6700; --err: #cf222e;
+      --r: 8px; --code-bg: #f6f8fa; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="paper"] {
+      --bg: #fdfbf7; --surface: #f5f0e8; --card: #ede8dd; --border: #d4c9b8;
+      --text: #2c2416; --muted: #7a6a54; --subtle: #ece7db;
+      --a1: #0891b2; --a2: #be185d; --a3: #7c3aed;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 10px; --code-bg: #f5f0e8; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.04);
+    }
+    [data-theme="lavender"] {
+      --bg: #f5f3ff; --surface: #ede9fe; --card: #ddd6fe; --border: #c4b5fd;
+      --text: #1e1b4b; --muted: #5b21b6; --subtle: #e8e4fc;
+      --a1: #6d28d9; --a2: #db2777; --a3: #0891b2;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 12px; --code-bg: #ede9fe; --btn-text: #fff;
+      --sh: 0 3px 10px rgba(109,40,217,0.12), 0 1px 4px rgba(109,40,217,0.06);
+    }
+    [data-theme="synth"] {
+      --bg: #0d0015; --surface: #180028; --card: #220040; --border: #400080;
+      --text: #f0e8ff; --muted: #8050b0; --subtle: #1e0035;
+      --a1: #e879f9; --a2: #fbbf24; --a3: #67e8f9;
+      --ok: #4ade80; --warn: #fbbf24; --err: #f87171;
+      --r: 4px; --code-bg: #0a000f; --btn-text: #000;
+      --sh: none;
+    }
+
+    /* ── Reset + Base ──────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      transition: background 0.25s, color 0.25s;
+      min-height: 100vh;
+    }
+    code, .mono {
+      font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ── Navbar ────────────────────────────────────────────────────────────── */
+    .nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--sh);
+    }
+    .nav-back { font-size: 12px; color: var(--muted); text-decoration: none; display: flex; align-items: center; gap: 4px; }
+    .nav-back:hover { color: var(--a1); }
+    .nav-sep  { color: var(--border); font-size: 16px; }
+    .nav-brand { font-size: 14px; font-weight: 700; color: var(--a1); letter-spacing: -0.01em; }
+    .nav-crumb { font-size: 12px; color: var(--muted); }
+    .nav-space { flex: 1; }
+    .nav-pill  {
+      font-size: 10px; font-weight: 600; padding: 3px 10px;
+      border-radius: 99px; border: 1px solid var(--a1); color: var(--a1); opacity: 0.7;
+    }
+    .nav-icon-btn {
+      width: 32px; height: 32px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--card);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 14px; transition: all 0.15s;
+      position: relative;
+    }
+    .nav-icon-btn:hover { border-color: var(--a1); color: var(--a1); }
+
+    /* Theme panel */
+    .theme-panel {
+      position: absolute; top: calc(100% + 8px); right: 0;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px;
+      width: 290px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 200;
+    }
+    .theme-panel.open { display: block; }
+    .theme-section-label {
+      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.12em; color: var(--muted); margin-bottom: 8px;
+    }
+    .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 12px; }
+    .theme-grid:last-child { margin-bottom: 0; }
+    .theme-opt {
+      padding: 7px 9px; border-radius: 6px; border: 2px solid transparent;
+      cursor: pointer; display: flex; align-items: center; gap: 7px;
+      transition: border-color 0.15s; overflow: hidden; min-width: 0;
+    }
+    .theme-opt:hover { border-color: rgba(128,128,200,0.3); }
+    .theme-opt.active { border-color: var(--a1); }
+    .theme-swatches { display: flex; gap: 2px; flex-shrink: 0; }
+    .tswatch { width: 11px; height: 11px; border-radius: 2px; }
+    .theme-opt-name { font-size: 10.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+    /* ── Page header ───────────────────────────────────────────────────────── */
+    .page-header {
+      padding: 28px 24px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-row { display: flex; align-items: flex-start; gap: 16px; }
+    .header-icon {
+      width: 52px; height: 52px; border-radius: var(--r);
+      background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; flex-shrink: 0; box-shadow: var(--sh);
+    }
+    .header-title { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+    .header-sub   { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .header-tags  { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+    .tag     { padding: 3px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); font-size: 10.5px; color: var(--muted); }
+    .tag-a1  { border-color: var(--a1); color: var(--a1); }
+    .tag-a2  { border-color: var(--a2); color: var(--a2); }
+    .tag-a3  { border-color: var(--a3); color: var(--a3); }
+
+    /* ── Phase banner ──────────────────────────────────────────────────────── */
+    .phase-banner {
+      margin: 0 24px;
+      margin-top: 20px;
+      padding: 10px 16px;
+      border-radius: var(--r);
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s;
+    }
+    .phase-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--a1); flex-shrink: 0;
+    }
+    .phase-banner.warn .phase-dot  { background: var(--warn); }
+    .phase-banner.ok   .phase-dot  { background: var(--ok); }
+    .phase-banner.err  .phase-dot  { background: var(--err); }
+    .phase-banner.a2   .phase-dot  { background: var(--a2); }
+    .phase-banner.a3   .phase-dot  { background: var(--a3); }
+    .phase-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--a1); }
+    .phase-banner.warn .phase-label { color: var(--warn); }
+    .phase-banner.ok   .phase-label { color: var(--ok); }
+    .phase-banner.err  .phase-label { color: var(--err); }
+    .phase-banner.a2   .phase-label { color: var(--a2); }
+    .phase-banner.a3   .phase-label { color: var(--a3); }
+    .phase-desc { font-size: 12px; color: var(--muted); margin-left: 4px; }
+    .phase-step { margin-left: auto; font-size: 11px; color: var(--muted); font-family: 'Fira Code', monospace; }
+
+    /* ── Layout ────────────────────────────────────────────────────────────── */
+    .main { padding: 20px 24px 40px; display: flex; flex-direction: column; gap: 18px; }
+    .cols {
+      display: grid;
+      grid-template-columns: 5fr 4fr;
+      gap: 18px;
+    }
+    @media (max-width: 860px) {
+      .cols { grid-template-columns: 1fr; }
+    }
+
+    /* ── Panel ─────────────────────────────────────────────────────────────── */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+      box-shadow: var(--sh);
+      transition: box-shadow 0.3s;
+    }
+    /* Dark mode glows */
+    [data-theme="neon"]    .panel-code    { box-shadow: 0 0 22px rgba(6,182,212,0.18); }
+    [data-theme="neon"]    .panel-eval    { box-shadow: 0 0 22px rgba(236,72,153,0.18); }
+    [data-theme="neon"]    .panel-explain { box-shadow: 0 0 16px rgba(168,85,247,0.15); }
+    [data-theme="obsidian"].panel-code    { box-shadow: 0 0 18px rgba(34,211,238,0.15); }
+    [data-theme="obsidian"].panel-eval    { box-shadow: 0 0 18px rgba(245,158,11,0.15); }
+    [data-theme="synth"]   .panel-code    { box-shadow: 0 0 28px rgba(232,121,249,0.3); }
+    [data-theme="synth"]   .panel-eval    { box-shadow: 0 0 28px rgba(251,191,36,0.25); }
+    /* Warn glow */
+    .panel.warn-glow { box-shadow: 0 0 28px rgba(249,115,22,0.35) !important; }
+    /* Error state glow */
+    .panel.error-glow { box-shadow: 0 0 28px rgba(239,68,68,0.35) !important; }
+    /* OK glow */
+    .panel.ok-glow { box-shadow: 0 0 28px rgba(16,185,129,0.3) !important; }
+
+    .panel-head {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .panel-dot   { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .panel-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; }
+    .panel-badge { margin-left: auto; font-size: 9.5px; padding: 2px 8px; border-radius: 99px; border: 1px solid currentColor; opacity: 0.65; }
+
+    /* ── Code panel ────────────────────────────────────────────────────────── */
+    .code-body {
+      padding: 12px 0;
+      font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 15px;
+      line-height: 1.8;
+      background: var(--code-bg);
+    }
+    .c-line { display: flex; align-items: baseline; padding: 0 14px; gap: 10px; transition: background 0.2s; }
+    .c-line.active {
+      background: color-mix(in srgb, var(--a1) 10%, transparent);
+      border-left: 2px solid var(--a1);
+      padding-left: 12px;
+    }
+    .c-line.scan {
+      background: color-mix(in srgb, var(--a3) 6%, transparent);
+    }
+    .c-line.highlight-warn {
+      background: color-mix(in srgb, var(--warn) 8%, transparent);
+      border-left: 2px solid var(--warn);
+      padding-left: 12px;
+    }
+    .c-line.highlight-ok {
+      background: color-mix(in srgb, var(--ok) 8%, transparent);
+      border-left: 2px solid var(--ok);
+      padding-left: 12px;
+    }
+    .c-line.highlight-err {
+      background: color-mix(in srgb, var(--err) 8%, transparent);
+      border-left: 2px solid var(--err);
+      padding-left: 12px;
+    }
+    .c-num { min-width: 20px; text-align: right; font-size: 13px; color: var(--border); user-select: none; flex-shrink: 0; transition: color 0.2s; }
+    .c-line.active .c-num          { color: var(--a1); }
+    .c-line.highlight-warn .c-num  { color: var(--warn); }
+    .c-line.highlight-ok .c-num    { color: var(--ok); }
+    .c-line.highlight-err .c-num   { color: var(--err); }
+    .c-code { flex: 1; color: var(--text); }
+
+    /* Syntax */
+    .kw  { color: var(--a2); }
+    .fn  { color: var(--a1); }
+    .str { color: var(--ok); }
+    .num { color: var(--warn); }
+    .op  { color: var(--a3); }
+    .cm  { color: var(--muted); font-style: italic; font-size: 13px; }
+    .c-sep { display: block; height: 6px; }
+
+    /* ── Expression Evaluator panel ─────────────────────────────────────────── */
+    .eval-body {
+      padding: 16px 14px;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Expression display row */
+    .eval-expr-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 10px 8px;
+      background: var(--code-bg);
+      border-radius: calc(var(--r) - 2px);
+      border: 1px solid var(--border);
+      font-family: 'Fira Code', monospace;
+      font-size: 17px;
+      min-height: 52px;
+    }
+    .eval-operand {
+      padding: 3px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--a1);
+      background: color-mix(in srgb, var(--a1) 10%, transparent);
+      color: var(--a1);
+      font-weight: 600;
+      transition: all 0.25s;
+    }
+    .eval-operand.right {
+      border-color: var(--a2);
+      background: color-mix(in srgb, var(--a2) 10%, transparent);
+      color: var(--a2);
+    }
+    .eval-operator {
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: color-mix(in srgb, var(--a3) 12%, transparent);
+      color: var(--a3);
+      font-weight: 700;
+      font-size: 19px;
+    }
+    .eval-arrow {
+      color: var(--muted);
+      font-size: 14px;
+      padding: 0 2px;
+    }
+    .eval-result {
+      padding: 3px 10px;
+      border-radius: 4px;
+      border: 2px solid var(--ok);
+      background: color-mix(in srgb, var(--ok) 12%, transparent);
+      color: var(--ok);
+      font-weight: 700;
+      animation: resultPop 0.35s ease;
+    }
+    .eval-result.result-warn {
+      border-color: var(--warn);
+      background: color-mix(in srgb, var(--warn) 12%, transparent);
+      color: var(--warn);
+    }
+    .eval-result.result-err {
+      border-color: var(--err);
+      background: color-mix(in srgb, var(--err) 12%, transparent);
+      color: var(--err);
+    }
+    @keyframes resultPop {
+      from { transform: scale(0.8); opacity: 0; }
+      to   { transform: scale(1);   opacity: 1; }
+    }
+
+    /* Steps list inside evaluator */
+    .eval-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .eval-step-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Fira Code', monospace;
+      font-size: 12.5px;
+      padding: 5px 10px;
+      border-radius: 5px;
+      background: color-mix(in srgb, var(--border) 20%, transparent);
+      border-left: 2px solid var(--border);
+      transition: all 0.2s;
+      animation: fadeIn 0.3s ease;
+    }
+    .eval-step-row.active {
+      border-left-color: var(--a1);
+      background: color-mix(in srgb, var(--a1) 8%, transparent);
+    }
+    .eval-step-row.done {
+      border-left-color: var(--ok);
+      background: color-mix(in srgb, var(--ok) 6%, transparent);
+    }
+    .eval-step-row.skipped {
+      border-left-color: var(--muted);
+      opacity: 0.5;
+    }
+    .eval-step-label {
+      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--muted); min-width: 54px;
+    }
+    .eval-step-expr  { color: var(--text); flex: 1; }
+    .eval-step-result { color: var(--ok); font-weight: 600; }
+    .eval-step-skip   { color: var(--muted); font-style: italic; }
+
+    /* Coercion warning pill */
+    .coerce-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px; border-radius: 99px;
+      border: 1px solid var(--warn);
+      background: color-mix(in srgb, var(--warn) 10%, transparent);
+      color: var(--warn);
+      font-size: 11px; font-weight: 600;
+      font-family: 'Fira Code', monospace;
+    }
+    .eval-label {
+      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--muted); margin-bottom: 3px;
+    }
+
+    /* ── Explain panel ─────────────────────────────────────────────────────── */
+    .explain-body { padding: 20px 24px; display: flex; gap: 32px; align-items: flex-start; }
+    .explain-main { flex: 1; min-width: 0; }
+    .explain-aside { width: 320px; flex-shrink: 0; }
+    .ex-num   { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 6px; }
+    .ex-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 10px; line-height: 1.3; }
+    .ex-desc  { font-size: 14px; color: var(--muted); line-height: 1.75; }
+    .ex-desc code { font-family: 'Fira Code', monospace; color: var(--a1); font-size: 13px; }
+    .ex-desc strong { color: var(--text); font-weight: 600; }
+    .ex-tip {
+      margin-top: 0; padding: 14px 16px;
+      background: color-mix(in srgb, var(--a1) 7%, transparent);
+      border-left: 3px solid var(--a1); border-radius: 0 6px 6px 0;
+      font-size: 13.5px; color: var(--a1); line-height: 1.65;
+    }
+    .ex-tip code { font-family: 'Fira Code', monospace; font-size: 12.5px; }
+    .ex-tip.warn-tip { background: color-mix(in srgb, var(--err) 7%, transparent); border-color: var(--err); color: var(--err); }
+    @media (max-width: 860px) {
+      .explain-body { flex-direction: column; }
+      .explain-aside { width: 100%; }
+    }
+
+    /* ── Step controls ─────────────────────────────────────────────────────── */
+    .steps {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--r);
+      padding: 14px 20px; display: flex; align-items: center; justify-content: center;
+      gap: 14px; flex-wrap: wrap; box-shadow: var(--sh);
+    }
+    .s-btn {
+      padding: 9px 20px; border-radius: calc(var(--r) - 2px);
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit;
+      white-space: nowrap; transition: all 0.15s; user-select: none;
+    }
+    .s-btn:hover:not(:disabled) { border-color: var(--a1); color: var(--a1); }
+    .s-btn:disabled { opacity: 0.35; cursor: default; }
+    .s-btn-primary {
+      background: var(--a1); border-color: var(--a1); color: var(--btn-text);
+      font-weight: 600; min-width: 96px;
+    }
+    .s-btn-primary:hover:not(:disabled) { opacity: 0.88; border-color: var(--a1); color: var(--btn-text); }
+    .s-btn-primary.playing { background: var(--a2); border-color: var(--a2); }
+
+    .s-dots { display: flex; gap: 5px; align-items: center; }
+    .s-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); transition: all 0.2s; cursor: pointer; }
+    .s-dot:hover { background: var(--muted); }
+    .s-dot.on { background: var(--a1); width: 20px; border-radius: 4px; }
+    .s-dot.done { background: color-mix(in srgb, var(--a1) 40%, var(--border)); }
+    .s-counter { font-size: 14px; color: var(--muted); min-width: 160px; text-align: center; font-family: 'Fira Code', monospace; }
+    .s-counter b { color: var(--text); }
+
+    /* ── Console ───────────────────────────────────────────────────────────── */
+    .console {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: var(--r); overflow: hidden; box-shadow: var(--sh);
+    }
+    .con-head {
+      padding: 8px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
+      font-size: 10.5px; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .con-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--a1); }
+    .con-body { padding: 10px 14px; font-family: 'Fira Code', monospace; font-size: 14px; min-height: 44px; }
+    .con-line { display: flex; gap: 8px; padding: 2px 0; animation: fadeIn 0.25s ease; }
+    .con-prompt { color: var(--border); user-select: none; }
+    .co-warn { color: var(--warn); }
+    .co-ok   { color: var(--ok); }
+    .co-err  { color: var(--err); }
+    .co-info { color: var(--a1); }
+    .co-muted{ color: var(--muted); }
+    .con-empty { color: var(--muted); font-style: italic; font-size: 13.5px; padding: 4px 0; }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="nav">
+    <a class="nav-back" href="../../index.html">← Back</a>
+    <span class="nav-sep">/</span>
+    <span class="nav-brand">JS Visualized</span>
+    <span class="nav-sep">/</span>
+    <span class="nav-crumb">01 Fundamentals</span>
+    <span class="nav-sep">/</span>
+    <span class="nav-crumb">Operators &amp; Expressions</span>
+    <span class="nav-space"></span>
+    <span class="nav-pill">Interactive</span>
+    <div class="nav-icon-btn" id="theme-btn" title="Change theme" onclick="toggleThemePanel()">🎨
+      <div class="theme-panel" id="theme-panel">
+        <div class="theme-section-label">Dark Themes</div>
+        <div class="theme-grid" id="dark-themes"></div>
+        <div class="theme-section-label">Light Themes</div>
+        <div class="theme-grid" id="light-themes"></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page header -->
+  <div class="page-header">
+    <div class="header-row">
+      <div class="header-icon">⚡</div>
+      <div>
+        <div class="header-title">Operators &amp; Expressions</div>
+        <div class="header-sub">How JavaScript evaluates arithmetic, comparison, logical, and nullish operators</div>
+      </div>
+    </div>
+    <div class="header-tags">
+      <span class="tag tag-a1">Arithmetic</span>
+      <span class="tag tag-a2">Comparison</span>
+      <span class="tag tag-a3">Logical</span>
+      <span class="tag">Nullish</span>
+      <span class="tag">Ternary</span>
+    </div>
+  </div>
+
+  <!-- Phase banner -->
+  <div class="phase-banner" id="phase-banner">
+    <div class="phase-dot"></div>
+    <span class="phase-label" id="phase-label">Arithmetic Operators</span>
+    <span class="phase-desc" id="phase-desc">— basic math operations and the string + surprise</span>
+    <span class="phase-step" id="phase-step">Step 1 / 7</span>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Step controls (top) -->
+    <div class="steps">
+      <button class="s-btn" id="btn-prev" onclick="prevStep()">← Prev</button>
+      <div class="s-dots" id="s-dots"></div>
+      <div class="s-counter" id="s-counter"><b>Arithmetic</b> · 1 / 7</div>
+      <button class="s-btn" id="btn-next" onclick="nextStep()">Next →</button>
+      <button class="s-btn s-btn-primary" id="btn-play" onclick="togglePlay()">⏵ Auto-play</button>
+    </div>
+
+    <!-- 2-col panels -->
+    <div class="cols">
+
+      <!-- Code panel -->
+      <div class="panel panel-code" id="panel-code">
+        <div class="panel-head">
+          <div class="panel-dot" style="background:var(--a1)"></div>
+          <span class="panel-title" style="color:var(--a1)">Source Code</span>
+          <span class="panel-badge" id="code-phase-badge" style="color:var(--a1)">Arithmetic</span>
+        </div>
+        <div class="code-body" id="code-body">
+          <!-- Lines populated by JS -->
+        </div>
+      </div>
+
+      <!-- Expression Evaluator panel -->
+      <div class="panel panel-eval" id="panel-eval">
+        <div class="panel-head">
+          <div class="panel-dot" style="background:var(--a2)"></div>
+          <span class="panel-title" style="color:var(--a2)">Expression Evaluator</span>
+          <span class="panel-badge" id="eval-badge" style="color:var(--a2)">Live Evaluation</span>
+        </div>
+        <div class="eval-body" id="eval-body">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+    </div><!-- cols -->
+
+    <!-- What's Happening — full-width row -->
+    <div class="panel panel-explain">
+      <div class="panel-head">
+        <div class="panel-dot" style="background:var(--a3)"></div>
+        <span class="panel-title" style="color:var(--a3)">What's Happening</span>
+        <span class="panel-badge" id="ex-badge" style="color:var(--a3)">Step 1 of 7</span>
+      </div>
+      <div class="explain-body">
+        <div class="explain-main">
+          <div class="ex-num" id="ex-num">Step 1 of 7</div>
+          <div class="ex-title" id="ex-title">Arithmetic Operators</div>
+          <div class="ex-desc" id="ex-desc">Loading...</div>
+        </div>
+        <div class="explain-aside">
+          <div class="ex-tip" id="ex-tip"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Console -->
+    <div class="console">
+      <div class="con-head"><div class="con-dot"></div>Console Output</div>
+      <div class="con-body" id="con-body">
+        <div class="con-empty">No output yet</div>
+      </div>
+    </div>
+
+  </div><!-- main -->
+
+  <script>
+    // ── Theme data ──────────────────────────────────────────────────────────
+    const THEMES = {
+      dark: {
+        neon:    { label:'Terminal Neon', fg:'#c9d1d9', bg:'#161b22', s:['#0d1117','#06b6d4','#ec4899','#10b981'] },
+        obsidian:{ label:'Obsidian',      fg:'#e4e4e7', bg:'#111115', s:['#09090b','#22d3ee','#f59e0b','#4ade80'] },
+        synth:   { label:'Synthwave',     fg:'#e8d5ff', bg:'#180028', s:['#0d0015','#e879f9','#fbbf24','#67e8f9'] },
+      },
+      light: {
+        slate:   { label:'Slate Cool',   fg:'#0f172a', bg:'#f1f5f9', s:['#f8fafc','#0284c7','#7c3aed','#059669'] },
+        github:  { label:'GitHub Light', fg:'#1f2328', bg:'#f6f8fa', s:['#ffffff','#0969da','#cf222e','#1a7f37'] },
+        paper:   { label:'Paper Warm',   fg:'#2c2416', bg:'#f5f0e8', s:['#fdfbf7','#0891b2','#be185d','#047857'] },
+        lavender:{ label:'Lavender',     fg:'#1e1b4b', bg:'#ede9fe', s:['#f5f3ff','#6d28d9','#db2777','#0891b2'] },
+      },
+    };
+
+    let currentTheme = 'neon';
+
+    function buildThemePicker() {
+      ['dark','light'].forEach(mode => {
+        const el = document.getElementById(mode + '-themes');
+        Object.entries(THEMES[mode]).forEach(([key, t]) => {
+          const d = document.createElement('div');
+          d.className = 'theme-opt' + (key === currentTheme ? ' active' : '');
+          d.dataset.theme = key;
+          d.style.background = t.bg;
+          d.innerHTML = `
+            <div class="theme-swatches">${t.s.map(c=>`<div class="tswatch" style="background:${c}"></div>`).join('')}</div>
+            <div class="theme-opt-name" style="color:${t.fg}">${t.label}</div>`;
+          d.addEventListener('click', e => { e.stopPropagation(); setTheme(key); });
+          el.appendChild(d);
+        });
+      });
+    }
+
+    function setTheme(key) {
+      currentTheme = key;
+      document.documentElement.setAttribute('data-theme', key);
+      document.querySelectorAll('.theme-opt').forEach(o => {
+        o.classList.toggle('active', o.dataset.theme === key);
+      });
+    }
+
+    function toggleThemePanel() {
+      document.getElementById('theme-panel').classList.toggle('open');
+    }
+    document.addEventListener('click', e => {
+      if (!document.getElementById('theme-btn').contains(e.target)) {
+        document.getElementById('theme-panel').classList.remove('open');
+      }
+    });
+
+    // ── Step data ───────────────────────────────────────────────────────────
+    // Each step has:
+    //   phase / phaseLabel / phaseDesc / phaseMod (css modifier class)
+    //   lines: array of { n, html, cls? }   — cls: 'active'|'highlight-warn'|'highlight-ok'|'highlight-err'
+    //   evalRows: displayed in left eval-expr-row
+    //   evalSteps: intermediate evaluation steps shown below
+    //   evalGlow: '' | 'warn-glow' | 'error-glow' | 'ok-glow'
+    //   console: array of { type, text }
+    //   title / desc / tip / tipWarn
+
+    const STEPS = [
+      // ── STEP 1: Arithmetic Operators ──────────────────────────────────────
+      {
+        phase: 'Arithmetic Operators',
+        phaseDesc: '— basic math operations and the string + surprise',
+        phaseMod: '',
+        codeBadge: 'Arithmetic',
+        evalBadge: 'Number Arithmetic',
+        evalGlow: '',
+        lines: [
+          { n:1,  html: `<span class="fn">console</span>.log(<span class="num">10</span> <span class="op">+</span> <span class="num">5</span>);   <span class="cm">// 15 — addition</span>`, cls: 'active' },
+          { n:2,  html: `<span class="fn">console</span>.log(<span class="num">10</span> <span class="op">-</span> <span class="num">5</span>);   <span class="cm">// 5  — subtraction</span>` },
+          { n:3,  html: `<span class="fn">console</span>.log(<span class="num">10</span> <span class="op">*</span> <span class="num">5</span>);   <span class="cm">// 50 — multiplication</span>` },
+          { n:4,  html: `<span class="fn">console</span>.log(<span class="num">10</span> <span class="op">/</span> <span class="num">5</span>);   <span class="cm">// 2  — division</span>` },
+          { n:5,  html: `<span class="fn">console</span>.log(<span class="num">10</span> <span class="op">%</span> <span class="num">3</span>);   <span class="cm">// 1  — remainder</span>` },
+          { n:6,  html: `<span class="fn">console</span>.log(<span class="num">2</span>  <span class="op">**</span> <span class="num">3</span>);   <span class="cm">// 8  — exponentiation</span>` },
+          { n:'sep' },
+          { n:8,  html: `<span class="cm">// ⚠️ String + surprise:</span>` },
+          { n:9,  html: `<span class="fn">console</span>.log(<span class="str">'5'</span> <span class="op">+</span> <span class="num">3</span>);   <span class="cm">// "53" — concatenation!</span>` },
+          { n:10, html: `<span class="fn">console</span>.log(<span class="str">'5'</span> <span class="op">-</span> <span class="num">3</span>);   <span class="cm">// 2   — coerces to number</span>` },
+        ],
+        evalExpr: { left: '10', op: '+', right: '5', result: '15', resultCls: '' },
+        evalSteps: [
+          { label: 'Operands', expr: '10  +  5',    result: 'both numbers', cls: 'done' },
+          { label: 'Evaluate', expr: '10 + 5',      result: '→ 15',         cls: 'active' },
+        ],
+        console: [
+          { type:'ok',   text:'15' },
+          { type:'ok',   text:'5' },
+          { type:'ok',   text:'50' },
+          { type:'ok',   text:'2' },
+          { type:'ok',   text:'1' },
+          { type:'ok',   text:'8' },
+          { type:'warn', text:'"53"  ← \'5\' + 3  (string concat!)' },
+          { type:'ok',   text:'2    ← \'5\' - 3  (coerced to number)' },
+        ],
+        title: 'Arithmetic Operators',
+        desc: 'JavaScript has six arithmetic operators: <code>+</code> <code>-</code> <code>*</code> <code>/</code> <code>%</code> <code>**</code>.<br><br>They mostly work as expected on numbers. The <strong>big surprise</strong> is <code>+</code> with a string — instead of adding, JS <em>concatenates</em>. Every other operator (<code>-</code> <code>*</code> <code>/</code>) coerces the string to a number first.',
+        tip: '💡 Rule of thumb: if either operand of + is a string, the result is a string. Use Number() or the unary + to convert first.',
+        tipWarn: false,
+      },
+
+      // ── STEP 2: Comparison Operators — == vs === ──────────────────────────
+      {
+        phase: 'Comparison Operators',
+        phaseDesc: '— == coerces types, === never does',
+        phaseMod: 'warn',
+        codeBadge: 'Comparison',
+        evalBadge: 'Type Coercion',
+        evalGlow: 'warn-glow',
+        lines: [
+          { n:1,  html: `<span class="cm">// Loose equality (==) — type coercion happens</span>` },
+          { n:2,  html: `<span class="fn">console</span>.log(<span class="num">5</span>  <span class="op">==</span>  <span class="str">'5'</span>);  <span class="cm">// true  ⚠️</span>`, cls: 'highlight-warn' },
+          { n:3,  html: `<span class="fn">console</span>.log(<span class="kw">true</span> <span class="op">==</span>  <span class="num">1</span>);   <span class="cm">// true  ⚠️</span>`, cls: 'highlight-warn' },
+          { n:4,  html: `<span class="fn">console</span>.log(<span class="kw">null</span> <span class="op">==</span>  <span class="kw">undefined</span>); <span class="cm">// true  ⚠️</span>`, cls: 'highlight-warn' },
+          { n:'sep' },
+          { n:6,  html: `<span class="cm">// Strict equality (===) — no coercion</span>` },
+          { n:7,  html: `<span class="fn">console</span>.log(<span class="num">5</span>  <span class="op">===</span> <span class="str">'5'</span>);  <span class="cm">// false ✅</span>`, cls: 'highlight-ok' },
+          { n:8,  html: `<span class="fn">console</span>.log(<span class="kw">true</span> <span class="op">===</span> <span class="num">1</span>);   <span class="cm">// false ✅</span>`, cls: 'highlight-ok' },
+          { n:9,  html: `<span class="fn">console</span>.log(<span class="kw">null</span> <span class="op">===</span> <span class="kw">undefined</span>); <span class="cm">// false ✅</span>`, cls: 'highlight-ok' },
+          { n:'sep' },
+          { n:11, html: `<span class="cm">// Always use === in your code!</span>` },
+        ],
+        evalExpr: { left: "5", op: '==', right: "'5'", result: 'true ⚠️', resultCls: 'result-warn' },
+        evalSteps: [
+          { label: 'Input',    expr: "5  ==  '5'",       result: 'different types', cls: 'done' },
+          { label: 'Coerce',   expr: "'5' → 5",          result: 'Number(\'5\')',    cls: 'active' },
+          { label: 'Compare',  expr: '5 == 5',           result: '→ true ⚠️',       cls: 'active' },
+          { label: 'Strict?',  expr: "5  === '5'",       result: '→ false ✅',      cls: 'done' },
+        ],
+        console: [
+          { type:'warn', text:"true    ← 5 == '5'    (type coercion!)" },
+          { type:'warn', text:'true    ← true == 1   (type coercion!)' },
+          { type:'warn', text:'true    ← null == undefined (special rule)' },
+          { type:'ok',   text:"false   ← 5 === '5'   (strict, no coercion)" },
+          { type:'ok',   text:'false   ← true === 1  (strict, no coercion)' },
+          { type:'ok',   text:'false   ← null === undefined (strict)' },
+        ],
+        title: 'Loose (==) vs Strict (===) Equality',
+        desc: '<code>==</code> performs <strong>type coercion</strong> before comparing — it converts operands to the same type first. This creates surprising results like <code>5 == \'5\'</code> being <code>true</code>.<br><br><code>===</code> is <strong>strict equality</strong> — it never converts types. Both value AND type must match. <strong>Always prefer <code>===</code></strong> and <code>!==</code>.',
+        tip: '⚠️ The == coercion rules are complex and counterintuitive. Memorizing them wastes time — just use === and move on.',
+        tipWarn: true,
+      },
+
+      // ── STEP 3: Logical Operators — Short-circuit ─────────────────────────
+      {
+        phase: 'Logical Operators',
+        phaseDesc: '— short-circuit evaluation skips unnecessary work',
+        phaseMod: 'a3',
+        codeBadge: 'Logical',
+        evalBadge: 'Short-Circuit',
+        evalGlow: '',
+        lines: [
+          { n:1,  html: `<span class="cm">// && short-circuits on first FALSY value</span>` },
+          { n:2,  html: `<span class="fn">console</span>.log(<span class="kw">false</span> <span class="op">&&</span> expensive()); <span class="cm">// false — never calls expensive()</span>`, cls: 'active' },
+          { n:3,  html: `<span class="fn">console</span>.log(<span class="kw">true</span>  <span class="op">&&</span> <span class="str">'hello'</span>);    <span class="cm">// "hello" — both evaluated</span>`, cls: 'active' },
+          { n:'sep' },
+          { n:5,  html: `<span class="cm">// || short-circuits on first TRUTHY value</span>` },
+          { n:6,  html: `<span class="fn">console</span>.log(<span class="kw">true</span>  <span class="op">||</span> expensive()); <span class="cm">// true — never calls expensive()</span>`, cls: 'active' },
+          { n:7,  html: `<span class="fn">console</span>.log(<span class="kw">false</span> <span class="op">||</span> <span class="str">'hello'</span>);    <span class="cm">// "hello" — both evaluated</span>`, cls: 'active' },
+          { n:'sep' },
+          { n:9,  html: `<span class="cm">// Practical: safe navigation pattern</span>` },
+          { n:10, html: `<span class="kw">const</span> user <span class="op">=</span> <span class="kw">null</span>;` },
+          { n:11, html: `<span class="kw">const</span> name <span class="op">=</span> user <span class="op">&&</span> user.name; <span class="cm">// null — no error</span>`, cls: 'highlight-ok' },
+        ],
+        evalExpr: { left: 'false', op: '&&', right: 'expensive()', result: 'false', resultCls: '' },
+        evalSteps: [
+          { label: 'Left',     expr: 'false',              result: 'is falsy',   cls: 'done' },
+          { label: 'Short-⚡', expr: '→ return false',     result: 'skip right', cls: 'active' },
+          { label: 'Right',    expr: 'expensive() ✕',      result: 'never runs', cls: 'skipped' },
+        ],
+        console: [
+          { type:'ok',   text:'false    ← false && expensive()  [expensive() skipped]' },
+          { type:'ok',   text:'"hello"  ← true && "hello"       [both evaluated]' },
+          { type:'ok',   text:'true     ← true || expensive()   [expensive() skipped]' },
+          { type:'ok',   text:'"hello"  ← false || "hello"      [both evaluated]' },
+          { type:'ok',   text:'null     ← null && null.name      [safe, no TypeError]' },
+        ],
+        title: 'Short-Circuit Evaluation',
+        desc: '<code>&&</code> stops at the first <strong>falsy</strong> value and returns it — never evaluating the right side.<br><code>||</code> stops at the first <strong>truthy</strong> value and returns it.<br><br>This is called <strong>short-circuit evaluation</strong>. It\'s not just an optimization — it\'s a programming pattern used to guard expensive calls and prevent errors like <code>null.property</code>.',
+        tip: '💡 && and || don\'t just return true/false — they return one of their operands. This enables patterns like: <code>user && user.name</code> and <code>value || \'default\'</code>',
+        tipWarn: false,
+      },
+
+      // ── STEP 4: Nullish Coalescing (??) ───────────────────────────────────
+      {
+        phase: 'Nullish Coalescing ??',
+        phaseDesc: '— only null/undefined trigger the fallback, 0 and "" do not',
+        phaseMod: 'ok',
+        codeBadge: 'Nullish',
+        evalBadge: 'null / undefined',
+        evalGlow: 'ok-glow',
+        lines: [
+          { n:1,  html: `<span class="cm">// ?? only triggers on null / undefined</span>` },
+          { n:2,  html: `<span class="fn">console</span>.log(<span class="kw">null</span>      <span class="op">??</span> <span class="str">'default'</span>); <span class="cm">// "default"</span>`, cls: 'highlight-ok' },
+          { n:3,  html: `<span class="fn">console</span>.log(<span class="kw">undefined</span> <span class="op">??</span> <span class="str">'default'</span>); <span class="cm">// "default"</span>`, cls: 'highlight-ok' },
+          { n:'sep' },
+          { n:5,  html: `<span class="cm">// Falsy values are KEPT by ??</span>` },
+          { n:6,  html: `<span class="fn">console</span>.log(<span class="num">0</span>         <span class="op">??</span> <span class="str">'default'</span>); <span class="cm">// 0     ✅</span>`, cls: 'highlight-ok' },
+          { n:7,  html: `<span class="fn">console</span>.log(<span class="str">''</span>        <span class="op">??</span> <span class="str">'default'</span>); <span class="cm">// ""    ✅</span>`, cls: 'highlight-ok' },
+          { n:8,  html: `<span class="fn">console</span>.log(<span class="kw">false</span>     <span class="op">??</span> <span class="str">'default'</span>); <span class="cm">// false ✅</span>`, cls: 'highlight-ok' },
+          { n:'sep' },
+          { n:10, html: `<span class="cm">// Compare: || treats ALL falsy as "use fallback"</span>` },
+          { n:11, html: `<span class="fn">console</span>.log(<span class="num">0</span>         <span class="op">||</span> <span class="str">'default'</span>); <span class="cm">// "default" ⚠️</span>`, cls: 'highlight-warn' },
+          { n:12, html: `<span class="fn">console</span>.log(<span class="str">''</span>        <span class="op">||</span> <span class="str">'default'</span>); <span class="cm">// "default" ⚠️</span>`, cls: 'highlight-warn' },
+        ],
+        evalExpr: { left: '0', op: '??', right: "'default'", result: '0', resultCls: '' },
+        evalSteps: [
+          { label: 'Left',    expr: '0',                result: 'is falsy but NOT null/undefined', cls: 'done' },
+          { label: 'Check',   expr: '0 === null?',      result: 'no',                              cls: 'active' },
+          { label: 'Check',   expr: '0 === undefined?', result: 'no',                              cls: 'active' },
+          { label: 'Result',  expr: '→ keep left',      result: '0 ✅',                            cls: 'done' },
+          { label: 'vs ||',   expr: '0 || "default"',   result: '"default" ⚠️',                    cls: 'skipped' },
+        ],
+        console: [
+          { type:'ok',   text:'"default"   ← null ?? "default"' },
+          { type:'ok',   text:'"default"   ← undefined ?? "default"' },
+          { type:'ok',   text:'0           ← 0 ?? "default"      ✅ kept!' },
+          { type:'ok',   text:'""          ← "" ?? "default"      ✅ kept!' },
+          { type:'ok',   text:'false       ← false ?? "default"   ✅ kept!' },
+          { type:'warn', text:'"default"   ← 0 || "default"       ⚠️ lost 0!' },
+          { type:'warn', text:'"default"   ← "" || "default"      ⚠️ lost ""!' },
+        ],
+        title: 'Nullish Coalescing (??)',
+        desc: '<code>??</code> returns the right side <strong>only when the left side is <code>null</code> or <code>undefined</code></strong>.<br><br>This is the key difference from <code>||</code>: <code>||</code> treats <em>all falsy values</em> (including <code>0</code>, <code>""</code>, <code>false</code>) as "use fallback". <code>??</code> only treats the two <em>nullish</em> values as "use fallback".',
+        tip: '💡 Use ?? when 0, "", or false are valid values you want to keep. Use || when any falsy value should fall back. This is one of the most practical ES2020 features.',
+        tipWarn: false,
+      },
+
+      // ── STEP 5: Optional Chaining (?.) ────────────────────────────────────
+      {
+        phase: 'Optional Chaining (?. )',
+        phaseDesc: '— safely traverse nested properties without throwing',
+        phaseMod: 'a2',
+        codeBadge: 'Optional Chaining',
+        evalBadge: 'Safe Access',
+        evalGlow: '',
+        lines: [
+          { n:1,  html: `<span class="kw">const</span> user <span class="op">=</span> { name: <span class="str">'Alice'</span>, address: { city: <span class="str">'NY'</span> } };` },
+          { n:2,  html: `<span class="kw">const</span> ghost <span class="op">=</span> <span class="kw">null</span>;` },
+          { n:'sep' },
+          { n:4,  html: `<span class="cm">// ✅ Optional chaining — stops if null/undefined</span>` },
+          { n:5,  html: `user<span class="op">?.</span>address<span class="op">?.</span>city;          <span class="cm">// "NY"</span>`, cls: 'highlight-ok' },
+          { n:6,  html: `user<span class="op">?.</span>contact<span class="op">?.</span>phone;        <span class="cm">// undefined (no error)</span>`, cls: 'highlight-ok' },
+          { n:7,  html: `ghost<span class="op">?.</span>address<span class="op">?.</span>city;         <span class="cm">// undefined (no error)</span>`, cls: 'highlight-ok' },
+          { n:'sep' },
+          { n:9,  html: `<span class="cm">// ❌ Without ?. — throws TypeError</span>` },
+          { n:10, html: `ghost.address.city;              <span class="cm">// TypeError: Cannot read</span>`, cls: 'highlight-err' },
+          { n:'sep' },
+          { n:12, html: `<span class="cm">// Combine with ?? for defaults</span>` },
+          { n:13, html: `<span class="kw">const</span> theme <span class="op">=</span> user<span class="op">?.</span>settings<span class="op">?.</span>theme <span class="op">??</span> <span class="str">'light'</span>; <span class="cm">// "light"</span>`, cls: 'highlight-ok' },
+        ],
+        evalExpr: { left: 'ghost', op: '?.', right: 'address', result: 'undefined', resultCls: '' },
+        evalSteps: [
+          { label: 'Left',   expr: 'ghost',             result: 'is null',    cls: 'done' },
+          { label: 'Check',  expr: 'null ?',            result: 'yes → stop', cls: 'active' },
+          { label: 'Result', expr: '→ undefined',       result: 'no throw ✅', cls: 'done' },
+          { label: 'vs .',   expr: 'ghost.address',     result: 'TypeError!', cls: 'skipped' },
+        ],
+        console: [
+          { type:'ok',   text:'"NY"        ← user?.address?.city' },
+          { type:'ok',   text:'undefined   ← user?.contact?.phone  (no error)' },
+          { type:'ok',   text:'undefined   ← ghost?.address?.city  (no error)' },
+          { type:'err',  text:'TypeError: Cannot read properties of null (ghost.address)' },
+          { type:'ok',   text:'"light"     ← user?.settings?.theme ?? "light"' },
+        ],
+        title: 'Optional Chaining (?.)',
+        desc: '<code>?.</code> is the <strong>optional chaining operator</strong>. When the value before <code>?.</code> is <code>null</code> or <code>undefined</code>, it short-circuits and returns <code>undefined</code> instead of throwing a TypeError.<br><br>Without it, accessing <code>null.address</code> crashes your program. With it, you get a safe <code>undefined</code> that you can handle — or combine with <code>??</code> to supply a default.',
+        tip: '💡 ?. works for property access (obj?.prop), bracket access (arr?.[0]), and method calls (obj.method?.()). It\'s read-only — you can\'t assign through optional chaining.',
+        tipWarn: false,
+      },
+
+      // ── STEP 6: Ternary Operator ───────────────────────────────────────────
+      {
+        phase: 'Ternary Operator',
+        phaseDesc: '— condition ? valueIfTrue : valueIfFalse',
+        phaseMod: '',
+        codeBadge: 'Ternary',
+        evalBadge: 'Conditional',
+        evalGlow: '',
+        lines: [
+          { n:1,  html: `<span class="cm">// Ternary: expression form of if/else</span>` },
+          { n:2,  html: `<span class="kw">const</span> age <span class="op">=</span> <span class="num">20</span>;` },
+          { n:3,  html: `<span class="kw">const</span> status <span class="op">=</span> age <span class="op">>=</span> <span class="num">18</span> <span class="op">?</span> <span class="str">'adult'</span> <span class="op">:</span> <span class="str">'minor'</span>;`, cls: 'active' },
+          { n:4,  html: `<span class="fn">console</span>.log(status); <span class="cm">// "adult"</span>` },
+          { n:'sep' },
+          { n:6,  html: `<span class="cm">// Equivalent if/else:</span>` },
+          { n:7,  html: `<span class="kw">let</span> result;` },
+          { n:8,  html: `<span class="kw">if</span> (age <span class="op">>=</span> <span class="num">18</span>) {` },
+          { n:9,  html: `  result <span class="op">=</span> <span class="str">'adult'</span>;` },
+          { n:10, html: `} <span class="kw">else</span> {` },
+          { n:11, html: `  result <span class="op">=</span> <span class="str">'minor'</span>;` },
+          { n:12, html: `}` },
+          { n:'sep' },
+          { n:14, html: `<span class="cm">// Inline in JSX / template literals</span>` },
+          { n:15, html: `<span class="kw">const</span> label <span class="op">=</span> <span class="str">\`User is \${age >= 18 ? 'adult' : 'minor'}\`</span>;`, cls: 'highlight-ok' },
+        ],
+        evalExpr: { left: 'age >= 18', op: '?', right: "'adult' : 'minor'", result: "'adult'", resultCls: '' },
+        evalSteps: [
+          { label: 'Condition', expr: 'age >= 18',      result: '20 >= 18 → true', cls: 'done' },
+          { label: 'True?',     expr: 'true ?',         result: 'take left branch', cls: 'active' },
+          { label: 'Result',    expr: "'adult'",        result: '→ "adult" ✅',    cls: 'done' },
+          { label: 'Skipped',   expr: "'minor'",        result: 'never evaluated',  cls: 'skipped' },
+        ],
+        console: [
+          { type:'ok',   text:'"adult"          ← status  (age=20, 20 >= 18 is true)' },
+          { type:'ok',   text:'"User is adult"  ← label' },
+          { type:'muted',text:'// Equivalent if/else produces the same result' },
+        ],
+        title: 'Ternary (Conditional) Operator',
+        desc: 'The ternary operator is the only JavaScript operator with <strong>three operands</strong>: <code>condition ? valueIfTrue : valueIfFalse</code>.<br><br>It\'s an <em>expression</em> (returns a value), unlike an <code>if</code> statement (a control structure). This makes it ideal inside template literals, JSX, and assignments — anywhere you need a value inline.',
+        tip: '💡 Keep ternaries simple. One level deep is readable. Nested ternaries (a ? b ? c : d : e) are hard to follow — use if/else instead.',
+        tipWarn: false,
+      },
+
+      // ── STEP 7: Operator Precedence ───────────────────────────────────────
+      {
+        phase: 'Operator Precedence',
+        phaseDesc: '— PEMDAS/BODMAS: multiplication before addition, comparisons before &&',
+        phaseMod: 'a3',
+        codeBadge: 'Precedence',
+        evalBadge: 'Evaluation Order',
+        evalGlow: '',
+        lines: [
+          { n:1,  html: `<span class="cm">// Multiplication before addition</span>` },
+          { n:2,  html: `<span class="fn">console</span>.log(<span class="num">2</span> <span class="op">+</span> <span class="num">3</span> <span class="op">*</span> <span class="num">4</span>);     <span class="cm">// 14 — not 20!</span>`, cls: 'active' },
+          { n:3,  html: `<span class="fn">console</span>.log((<span class="num">2</span> <span class="op">+</span> <span class="num">3</span>) <span class="op">*</span> <span class="num">4</span>); <span class="cm">// 20 — parens override</span>`, cls: 'highlight-ok' },
+          { n:'sep' },
+          { n:5,  html: `<span class="cm">// Comparisons before logical operators</span>` },
+          { n:6,  html: `<span class="fn">console</span>.log(<span class="num">5</span> <span class="op">></span> <span class="num">3</span> <span class="op">&&</span> <span class="num">10</span> <span class="op">></span> <span class="num">8</span>); <span class="cm">// true</span>`, cls: 'active' },
+          { n:'sep' },
+          { n:8,  html: `<span class="cm">// && before || (common gotcha)</span>` },
+          { n:9,  html: `<span class="fn">console</span>.log(<span class="kw">true</span> <span class="op">||</span> <span class="kw">false</span> <span class="op">&&</span> <span class="kw">false</span>); <span class="cm">// true ← (false && false) first</span>`, cls: 'highlight-warn' },
+          { n:'sep' },
+          { n:11, html: `<span class="cm">// Use parentheses for clarity!</span>` },
+          { n:12, html: `<span class="fn">console</span>.log(<span class="kw">true</span> <span class="op">||</span> (<span class="kw">false</span> <span class="op">&&</span> <span class="kw">false</span>)); <span class="cm">// true — explicit</span>`, cls: 'highlight-ok' },
+        ],
+        evalExpr: { left: '2 + 3', op: '*', right: '4', result: '14', resultCls: '' },
+        evalSteps: [
+          { label: 'Parse',    expr: '2 + 3 * 4',       result: '* has higher precedence', cls: 'done' },
+          { label: 'Step 1',   expr: '3 * 4',           result: '→ 12',                    cls: 'active' },
+          { label: 'Step 2',   expr: '2 + 12',          result: '→ 14 ✅',                 cls: 'done' },
+          { label: 'Parens',   expr: '(2 + 3) * 4',     result: '→ 20 (parens win)',        cls: 'done' },
+        ],
+        console: [
+          { type:'warn', text:'14   ← 2 + 3 * 4         (3*4 first, then +2)' },
+          { type:'ok',   text:'20   ← (2 + 3) * 4       (parens override)' },
+          { type:'ok',   text:'true ← 5 > 3 && 10 > 8   (comparisons then &&)' },
+          { type:'warn', text:'true ← true || false && false  (&& before ||, gotcha!)' },
+          { type:'ok',   text:'true ← true || (false && false) (explicit parens, clear)' },
+        ],
+        title: 'Operator Precedence (PEMDAS)',
+        desc: 'JavaScript evaluates operators in a defined <strong>precedence order</strong>. Like math, multiplication (<code>*</code>) happens before addition (<code>+</code>). Comparisons (<code>&gt;</code> <code>&lt;</code> <code>===</code>) happen before logical operators (<code>&&</code> <code>||</code>). And <code>&&</code> has higher precedence than <code>||</code>.<br><br>The rule: <strong>use parentheses whenever the order is not obvious</strong>. They cost nothing and save bugs.',
+        tip: '💡 Highest to lowest (abbreviated): () → ** → * / % → + - → < > <= >= → === !== → && → || → ?? → ?: → =',
+        tipWarn: false,
+      },
+    ];
+
+    // ── State ───────────────────────────────────────────────────────────────
+    let currentStep = 0;
+    let playing = false;
+    let playTimer = null;
+
+    // ── Render helpers ──────────────────────────────────────────────────────
+    function buildCodeLines(lines) {
+      return lines.map(l => {
+        if (l.n === 'sep') return `<div class="c-sep"></div>`;
+        const cls = l.cls ? ` ${l.cls}` : '';
+        return `<div class="c-line${cls}" data-line="${l.n}">
+          <span class="c-num">${l.n}</span>
+          <span class="c-code">${l.html}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function buildEvalBody(s) {
+      const e = s.evalExpr;
+      const resultCls = e.resultCls ? ` ${e.resultCls}` : '';
+
+      // Main expression display
+      let html = `
+        <div>
+          <div class="eval-label">Current Expression</div>
+          <div class="eval-expr-row">
+            <span class="eval-operand">${e.left}</span>
+            <span class="eval-operator">${e.op}</span>
+            <span class="eval-operand right">${e.right}</span>
+            <span class="eval-arrow">→</span>
+            <span class="eval-result${resultCls}">${e.result}</span>
+          </div>
+        </div>`;
+
+      // Intermediate steps
+      if (s.evalSteps && s.evalSteps.length) {
+        html += `<div>
+          <div class="eval-label">Evaluation Steps</div>
+          <div class="eval-steps">
+            ${s.evalSteps.map(st => `
+              <div class="eval-step-row ${st.cls || ''}">
+                <span class="eval-step-label">${st.label}</span>
+                <span class="eval-step-expr">${st.expr}</span>
+                <span class="${st.cls === 'skipped' ? 'eval-step-skip' : 'eval-step-result'}">${st.result}</span>
+              </div>`).join('')}
+          </div>
+        </div>`;
+      }
+
+      return html;
+    }
+
+    // ── Render ──────────────────────────────────────────────────────────────
+    function render() {
+      const s = STEPS[currentStep];
+      const total = STEPS.length;
+
+      // Phase banner
+      const banner = document.getElementById('phase-banner');
+      banner.className = 'phase-banner' + (s.phaseMod ? ' ' + s.phaseMod : '');
+      document.getElementById('phase-label').textContent = s.phase;
+      document.getElementById('phase-desc').textContent = s.phaseDesc;
+      document.getElementById('phase-step').textContent = `Step ${currentStep + 1} / ${total}`;
+
+      // Code panel
+      document.getElementById('code-body').innerHTML = buildCodeLines(s.lines);
+      document.getElementById('code-phase-badge').textContent = s.codeBadge;
+
+      // Panel glows
+      const codePanel = document.getElementById('panel-code');
+      const evalPanel = document.getElementById('panel-eval');
+      codePanel.classList.remove('warn-glow', 'error-glow', 'ok-glow');
+      evalPanel.classList.remove('warn-glow', 'error-glow', 'ok-glow');
+      if (s.evalGlow) {
+        evalPanel.classList.add(s.evalGlow);
+      }
+      // If any line has highlight-err, give code panel error glow
+      if (s.lines.some(l => l.cls === 'highlight-err')) {
+        codePanel.classList.add('error-glow');
+      }
+
+      // Eval panel badge
+      document.getElementById('eval-badge').textContent = s.evalBadge;
+      document.getElementById('eval-body').innerHTML = buildEvalBody(s);
+
+      // Explanation
+      document.getElementById('ex-num').textContent = `Step ${currentStep + 1} of ${total}`;
+      document.getElementById('ex-badge').textContent = `Step ${currentStep + 1} of ${total} — ${s.title}`;
+      document.getElementById('ex-title').textContent = s.title;
+      document.getElementById('ex-desc').innerHTML = s.desc;
+      const tip = document.getElementById('ex-tip');
+      tip.innerHTML = s.tip;
+      tip.className = 'ex-tip' + (s.tipWarn ? ' warn-tip' : '');
+
+      // Console
+      const conBody = document.getElementById('con-body');
+      if (s.console.length === 0) {
+        conBody.innerHTML = '<div class="con-empty">No output yet</div>';
+      } else {
+        conBody.innerHTML = s.console.map(c => `
+          <div class="con-line">
+            <span class="con-prompt">${c.type === 'err' ? '✕' : '›'}</span>
+            <span class="co-${c.type}">${c.text}</span>
+          </div>`).join('');
+      }
+
+      // Dots
+      const dots = document.getElementById('s-dots');
+      dots.innerHTML = STEPS.map((_, i) => `
+        <div class="s-dot${i === currentStep ? ' on' : i < currentStep ? ' done' : ''}"
+             onclick="goToStep(${i})" title="Step ${i+1}"></div>`).join('');
+
+      // Counter
+      document.getElementById('s-counter').innerHTML =
+        `<b>${s.phase.split(' ')[0]}</b> · ${currentStep + 1} / ${total}`;
+
+      // Buttons
+      document.getElementById('btn-prev').disabled = currentStep === 0;
+      document.getElementById('btn-next').disabled = currentStep === total - 1;
+    }
+
+    // ── Navigation ──────────────────────────────────────────────────────────
+    function prevStep() { if (currentStep > 0) { currentStep--; render(); } }
+    function nextStep() {
+      if (currentStep < STEPS.length - 1) { currentStep++; render(); }
+      else if (playing) stopPlay();
+    }
+    function goToStep(i) { currentStep = i; render(); }
+
+    function togglePlay() {
+      playing ? stopPlay() : startPlay();
+    }
+    function startPlay() {
+      playing = true;
+      document.getElementById('btn-play').textContent = '⏸ Pause';
+      document.getElementById('btn-play').classList.add('playing');
+      playTimer = setInterval(() => {
+        if (currentStep < STEPS.length - 1) { currentStep++; render(); }
+        else stopPlay();
+      }, 1800);
+    }
+    function stopPlay() {
+      playing = false;
+      clearInterval(playTimer);
+      document.getElementById('btn-play').textContent = '⏵ Auto-play';
+      document.getElementById('btn-play').classList.remove('playing');
+    }
+
+    // Keyboard nav
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextStep();
+      if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   prevStep();
+      if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+    });
+
+    // Init
+    buildThemePicker();
+    render();
+  </script>
+</body>
+</html>

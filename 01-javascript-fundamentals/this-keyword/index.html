@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="neon">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>This Keyword | JavaScript Visualized</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ── Theme tokens ──────────────────────────────────────────────────────── */
+    [data-theme="neon"] {
+      --bg: #0d1117; --surface: #161b22; --card: #1c2128; --border: #30363d;
+      --text: #e6edf3; --muted: #8b949e; --subtle: #21262d;
+      --a1: #06b6d4; --a2: #ec4899; --a3: #a855f7;
+      --ok: #10b981; --warn: #f97316; --err: #ef4444;
+      --r: 8px; --code-bg: #0d1117; --btn-text: #000;
+      --sh: none;
+    }
+    [data-theme="obsidian"] {
+      --bg: #09090b; --surface: #111115; --card: #18181c; --border: #27272a;
+      --text: #fafafa; --muted: #71717a; --subtle: #1c1c1f;
+      --a1: #22d3ee; --a2: #f59e0b; --a3: #4ade80;
+      --ok: #22c55e; --warn: #f59e0b; --err: #f87171;
+      --r: 5px; --code-bg: #050507; --btn-text: #000;
+      --sh: none;
+    }
+    [data-theme="slate"] {
+      --bg: #f8fafc; --surface: #f1f5f9; --card: #e2e8f0; --border: #cbd5e1;
+      --text: #0f172a; --muted: #475569; --subtle: #e8edf4;
+      --a1: #0284c7; --a2: #7c3aed; --a3: #0891b2;
+      --ok: #059669; --warn: #d97706; --err: #dc2626;
+      --r: 6px; --code-bg: #f1f5f9; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="github"] {
+      --bg: #ffffff; --surface: #f6f8fa; --card: #f0f2f5; --border: #d0d7de;
+      --text: #1f2328; --muted: #656d76; --subtle: #eaeef2;
+      --a1: #0969da; --a2: #cf222e; --a3: #8250df;
+      --ok: #1a7f37; --warn: #9a6700; --err: #cf222e;
+      --r: 8px; --code-bg: #f6f8fa; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="paper"] {
+      --bg: #fdfbf7; --surface: #f5f0e8; --card: #ede8dd; --border: #d4c9b8;
+      --text: #2c2416; --muted: #7a6a54; --subtle: #ece7db;
+      --a1: #0891b2; --a2: #be185d; --a3: #7c3aed;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 10px; --code-bg: #f5f0e8; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.04);
+    }
+    [data-theme="lavender"] {
+      --bg: #f5f3ff; --surface: #ede9fe; --card: #ddd6fe; --border: #c4b5fd;
+      --text: #1e1b4b; --muted: #5b21b6; --subtle: #e8e4fc;
+      --a1: #6d28d9; --a2: #db2777; --a3: #0891b2;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 12px; --code-bg: #ede9fe; --btn-text: #fff;
+      --sh: 0 3px 10px rgba(109,40,217,0.12), 0 1px 4px rgba(109,40,217,0.06);
+    }
+    [data-theme="synth"] {
+      --bg: #0d0015; --surface: #180028; --card: #220040; --border: #400080;
+      --text: #f0e8ff; --muted: #8050b0; --subtle: #1e0035;
+      --a1: #e879f9; --a2: #fbbf24; --a3: #67e8f9;
+      --ok: #4ade80; --warn: #fbbf24; --err: #f87171;
+      --r: 4px; --code-bg: #0a000f; --btn-text: #000;
+      --sh: none;
+    }
+
+    /* ── Reset + Base ──────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      transition: background 0.25s, color 0.25s;
+      min-height: 100vh;
+    }
+    code, .mono {
+      font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ── Navbar ────────────────────────────────────────────────────────────── */
+    .nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--sh);
+    }
+    .nav-back { font-size: 12px; color: var(--muted); text-decoration: none; display: flex; align-items: center; gap: 4px; }
+    .nav-back:hover { color: var(--a1); }
+    .nav-sep  { color: var(--border); font-size: 16px; }
+    .nav-brand { font-size: 14px; font-weight: 700; color: var(--a1); letter-spacing: -0.01em; }
+    .nav-crumb { font-size: 12px; color: var(--muted); }
+    .nav-space { flex: 1; }
+    .nav-pill  {
+      font-size: 10px; font-weight: 600; padding: 3px 10px;
+      border-radius: 99px; border: 1px solid var(--a1); color: var(--a1); opacity: 0.7;
+    }
+    .nav-icon-btn {
+      width: 32px; height: 32px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--card);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 14px; transition: all 0.15s;
+      position: relative;
+    }
+    .nav-icon-btn:hover { border-color: var(--a1); color: var(--a1); }
+
+    /* Theme panel */
+    .theme-panel {
+      position: absolute; top: calc(100% + 8px); right: 0;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px;
+      width: 290px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 200;
+    }
+    .theme-panel.open { display: block; }
+    .theme-section-label {
+      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.12em; color: var(--muted); margin-bottom: 8px;
+    }
+    .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 12px; }
+    .theme-grid:last-child { margin-bottom: 0; }
+    .theme-opt {
+      padding: 7px 9px; border-radius: 6px; border: 2px solid transparent;
+      cursor: pointer; display: flex; align-items: center; gap: 7px;
+      transition: border-color 0.15s; overflow: hidden; min-width: 0;
+    }
+    .theme-opt:hover { border-color: rgba(128,128,200,0.3); }
+    .theme-opt.active { border-color: var(--a1); }
+    .theme-swatches { display: flex; gap: 2px; flex-shrink: 0; }
+    .tswatch { width: 11px; height: 11px; border-radius: 2px; }
+    .theme-opt-name { font-size: 10.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+    /* ── Page header ───────────────────────────────────────────────────────── */
+    .page-header {
+      padding: 28px 24px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-row { display: flex; align-items: flex-start; gap: 16px; }
+    .header-icon {
+      width: 52px; height: 52px; border-radius: var(--r);
+      background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; flex-shrink: 0; box-shadow: var(--sh);
+    }
+    .header-title { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+    .header-sub   { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .header-tags  { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+    .tag     { padding: 3px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); font-size: 10.5px; color: var(--muted); }
+    .tag-a1  { border-color: var(--a1); color: var(--a1); }
+    .tag-a2  { border-color: var(--a2); color: var(--a2); }
+    .tag-a3  { border-color: var(--a3); color: var(--a3); }
+
+    /* ── Phase banner ──────────────────────────────────────────────────────── */
+    .phase-banner {
+      margin: 0 24px;
+      margin-top: 20px;
+      padding: 10px 16px;
+      border-radius: var(--r);
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s;
+    }
+    .phase-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--a1); flex-shrink: 0;
+    }
+    .phase-banner.exec .phase-dot { background: var(--a2); }
+    .phase-banner.warn .phase-dot { background: var(--warn); }
+    .phase-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--a1); }
+    .phase-banner.exec .phase-label { color: var(--a2); }
+    .phase-banner.warn .phase-label { color: var(--warn); }
+    .phase-desc { font-size: 12px; color: var(--muted); margin-left: 4px; }
+    .phase-step { margin-left: auto; font-size: 11px; color: var(--muted); font-family: 'Fira Code', monospace; }
+
+    /* ── Layout ────────────────────────────────────────────────────────────── */
+    .main { padding: 20px 24px 40px; display: flex; flex-direction: column; gap: 18px; }
+    .cols {
+      display: grid;
+      grid-template-columns: 5fr 4fr;
+      gap: 18px;
+    }
+    @media (max-width: 860px) {
+      .cols { grid-template-columns: 1fr; }
+    }
+
+    /* ── Panel ─────────────────────────────────────────────────────────────── */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+      box-shadow: var(--sh);
+      transition: box-shadow 0.3s;
+    }
+    /* Dark mode glows */
+    [data-theme="neon"]    .panel-code    { box-shadow: 0 0 22px rgba(6,182,212,0.18); }
+    [data-theme="neon"]    .panel-mem     { box-shadow: 0 0 22px rgba(236,72,153,0.18); }
+    [data-theme="neon"]    .panel-explain { box-shadow: 0 0 16px rgba(168,85,247,0.15); }
+    [data-theme="obsidian"].panel-code    { box-shadow: 0 0 18px rgba(34,211,238,0.15); }
+    [data-theme="obsidian"].panel-mem     { box-shadow: 0 0 18px rgba(245,158,11,0.15); }
+    [data-theme="synth"]   .panel-code    { box-shadow: 0 0 28px rgba(232,121,249,0.3); }
+    [data-theme="synth"]   .panel-mem     { box-shadow: 0 0 28px rgba(251,191,36,0.25); }
+    /* Error state glow */
+    .panel.error-glow { box-shadow: 0 0 28px rgba(239,68,68,0.35) !important; }
+    /* Warn state glow */
+    .panel.warn-glow  { box-shadow: 0 0 24px rgba(249,115,22,0.3) !important; }
+
+    .panel-head {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .panel-dot   { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .panel-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; }
+    .panel-badge { margin-left: auto; font-size: 9.5px; padding: 2px 8px; border-radius: 99px; border: 1px solid currentColor; opacity: 0.65; }
+
+    /* ── Code panel ────────────────────────────────────────────────────────── */
+    .code-body {
+      padding: 12px 0;
+      font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 14px;
+      line-height: 1.8;
+      background: var(--code-bg);
+    }
+    .c-line { display: flex; align-items: baseline; padding: 0 14px; gap: 10px; transition: background 0.2s; }
+    .c-line.active {
+      background: color-mix(in srgb, var(--a1) 10%, transparent);
+      border-left: 2px solid var(--a1);
+      padding-left: 12px;
+    }
+    .c-line.scan {
+      background: color-mix(in srgb, var(--a3) 6%, transparent);
+    }
+    .c-line.warn-line {
+      background: color-mix(in srgb, var(--warn) 8%, transparent);
+      border-left: 2px solid var(--warn);
+      padding-left: 12px;
+    }
+    .c-line.error-line {
+      background: color-mix(in srgb, var(--err) 10%, transparent);
+      border-left: 2px solid var(--err);
+      padding-left: 12px;
+    }
+    .c-num { min-width: 20px; text-align: right; font-size: 13px; color: var(--border); user-select: none; flex-shrink: 0; transition: color 0.2s; }
+    .c-line.active .c-num    { color: var(--a1); }
+    .c-line.warn-line .c-num { color: var(--warn); }
+    .c-line.error-line .c-num { color: var(--err); }
+    .c-code { flex: 1; color: var(--text); }
+    .c-sep { display: block; height: 8px; }
+
+    /* Syntax */
+    .kw  { color: var(--a2); }
+    .fn  { color: var(--a1); }
+    .str { color: var(--ok); }
+    .cm  { color: var(--muted); font-style: italic; font-size: 12px; }
+    .num { color: var(--warn); }
+    .cls { color: #f0a500; }
+    .prop{ color: var(--a3); }
+
+    /* ── This-value panel ─────────────────────────────────────────────────── */
+    .this-body {
+      padding: 16px 16px 14px;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Binding type badge — prominent */
+    .binding-badge-row { display: flex; align-items: center; gap: 8px; }
+    .binding-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 14px; border-radius: 99px;
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em;
+      border: 2px solid; transition: all 0.25s;
+    }
+    .binding-badge.implicit { border-color: var(--a1); color: var(--a1); background: color-mix(in srgb, var(--a1) 10%, transparent); }
+    .binding-badge.explicit { border-color: var(--ok); color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); }
+    .binding-badge.lexical  { border-color: var(--a3); color: var(--a3); background: color-mix(in srgb, var(--a3) 10%, transparent); }
+    .binding-badge.lost     { border-color: var(--err); color: var(--err); background: color-mix(in srgb, var(--err) 10%, transparent); }
+    .binding-badge.default  { border-color: var(--muted); color: var(--muted); background: color-mix(in srgb, var(--muted) 8%, transparent); }
+    .binding-badge.new-bind { border-color: var(--warn); color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent); }
+
+    /* Large this-value display */
+    .this-value-display {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: calc(var(--r) - 2px);
+      padding: 14px 16px;
+      transition: all 0.3s;
+    }
+    .this-value-label {
+      font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--muted); margin-bottom: 8px;
+    }
+    .this-value-main {
+      font-family: 'Fira Code', monospace;
+      font-size: 22px; font-weight: 600;
+      line-height: 1.2;
+      transition: color 0.25s;
+    }
+    .this-val-window   { color: var(--a1); }
+    .this-val-obj      { color: var(--ok); }
+    .this-val-undef    { color: var(--err); }
+    .this-val-instance { color: var(--warn); }
+
+    /* Object properties list */
+    .this-props {
+      margin-top: 10px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .this-prop-row {
+      display: flex; gap: 6px; align-items: baseline;
+      font-family: 'Fira Code', monospace; font-size: 13px;
+      padding: 3px 0;
+      border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+      animation: rowFadeIn 0.35s ease;
+    }
+    .this-prop-row:last-child { border-bottom: none; }
+    .this-prop-key  { color: var(--a3); flex-shrink: 0; }
+    .this-prop-sep  { color: var(--muted); flex-shrink: 0; }
+    .this-prop-val  { color: var(--ok); }
+    .this-prop-val.fn-val { color: var(--a1); }
+
+    @keyframes rowFadeIn { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+    @keyframes fadeIn    { from { opacity: 0; }                             to { opacity: 1; }              }
+
+    .mem-empty { color: var(--muted); font-size: 14px; font-style: italic; padding: 4px 0; }
+
+    .this-error-box {
+      margin-top: 4px; padding: 10px 12px; border-radius: calc(var(--r) - 2px);
+      background: color-mix(in srgb, var(--err) 8%, transparent);
+      border: 1px solid color-mix(in srgb, var(--err) 30%, transparent);
+      animation: fadeIn 0.3s ease;
+    }
+    .this-error-label { font-size: 9.5px; font-weight: 700; color: var(--err); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+    .this-error-msg   { font-family: 'Fira Code', monospace; font-size: 13px; color: var(--err); opacity: 0.85; line-height: 1.5; }
+
+    /* ── Explain panel ─────────────────────────────────────────────────────── */
+    .explain-body { padding: 20px 24px; display: flex; gap: 32px; align-items: flex-start; }
+    .explain-main { flex: 1; min-width: 0; }
+    .explain-aside { width: 320px; flex-shrink: 0; }
+    .ex-num   { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 6px; }
+    .ex-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 10px; line-height: 1.3; }
+    .ex-desc  { font-size: 14px; color: var(--muted); line-height: 1.75; }
+    .ex-desc code { font-family: 'Fira Code', monospace; color: var(--a1); font-size: 13px; }
+    .ex-desc strong { color: var(--text); font-weight: 600; }
+    .ex-tip {
+      margin-top: 0; padding: 14px 16px;
+      background: color-mix(in srgb, var(--a1) 7%, transparent);
+      border-left: 3px solid var(--a1); border-radius: 0 6px 6px 0;
+      font-size: 13.5px; color: var(--a1); line-height: 1.65;
+    }
+    .ex-tip code { font-family: 'Fira Code', monospace; font-size: 12.5px; }
+    .ex-tip.warn-tip  { background: color-mix(in srgb, var(--err) 7%, transparent); border-color: var(--err); color: var(--err); }
+    .ex-tip.ok-tip    { background: color-mix(in srgb, var(--ok) 7%, transparent); border-color: var(--ok); color: var(--ok); }
+    .ex-tip.a3-tip    { background: color-mix(in srgb, var(--a3) 7%, transparent); border-color: var(--a3); color: var(--a3); }
+    .ex-tip.new-tip   { background: color-mix(in srgb, var(--warn) 7%, transparent); border-color: var(--warn); color: var(--warn); }
+    @media (max-width: 860px) {
+      .explain-body { flex-direction: column; }
+      .explain-aside { width: 100%; }
+    }
+
+    /* ── Step controls ─────────────────────────────────────────────────────── */
+    .steps {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--r);
+      padding: 14px 20px; display: flex; align-items: center; justify-content: center;
+      gap: 14px; flex-wrap: wrap; box-shadow: var(--sh);
+    }
+    .s-btn {
+      padding: 9px 20px; border-radius: calc(var(--r) - 2px);
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit;
+      white-space: nowrap; transition: all 0.15s; user-select: none;
+    }
+    .s-btn:hover:not(:disabled) { border-color: var(--a1); color: var(--a1); }
+    .s-btn:disabled { opacity: 0.35; cursor: default; }
+    .s-btn-primary {
+      background: var(--a1); border-color: var(--a1); color: var(--btn-text);
+      font-weight: 600; min-width: 96px;
+    }
+    .s-btn-primary:hover:not(:disabled) { opacity: 0.88; border-color: var(--a1); color: var(--btn-text); }
+    .s-btn-primary.playing { background: var(--a2); border-color: var(--a2); }
+
+    .s-dots { display: flex; gap: 5px; align-items: center; }
+    .s-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); transition: all 0.2s; cursor: pointer; }
+    .s-dot:hover { background: var(--muted); }
+    .s-dot.on { background: var(--a1); width: 20px; border-radius: 4px; }
+    .s-dot.done { background: color-mix(in srgb, var(--a1) 40%, var(--border)); }
+    .s-counter { font-size: 14px; color: var(--muted); min-width: 160px; text-align: center; font-family: 'Fira Code', monospace; }
+    .s-counter b { color: var(--text); }
+
+    /* ── Console ───────────────────────────────────────────────────────────── */
+    .console {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: var(--r); overflow: hidden; box-shadow: var(--sh);
+    }
+    .con-head {
+      padding: 8px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
+      font-size: 10.5px; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .con-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--a1); }
+    .con-body { padding: 10px 14px; font-family: 'Fira Code', monospace; font-size: 14px; min-height: 44px; }
+    .con-line { display: flex; gap: 8px; padding: 2px 0; animation: fadeIn 0.25s ease; }
+    .con-prompt { color: var(--border); user-select: none; }
+    .co-warn { color: var(--warn); }
+    .co-ok   { color: var(--ok); }
+    .co-err  { color: var(--err); }
+    .co-info { color: var(--a1); }
+    .con-empty { color: var(--muted); font-style: italic; font-size: 13.5px; padding: 4px 0; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="nav">
+    <a class="nav-back" href="../../index.html">← Back</a>
+    <span class="nav-sep">/</span>
+    <span class="nav-brand">JS Visualized</span>
+    <span class="nav-sep">/</span>
+    <span class="nav-crumb">01 Fundamentals</span>
+    <span class="nav-sep">/</span>
+    <span class="nav-crumb">This Keyword</span>
+    <span class="nav-space"></span>
+    <span class="nav-pill">Interactive</span>
+    <div class="nav-icon-btn" id="theme-btn" title="Change theme" onclick="toggleThemePanel()">🎨
+      <div class="theme-panel" id="theme-panel">
+        <div class="theme-section-label">Dark Themes</div>
+        <div class="theme-grid" id="dark-themes"></div>
+        <div class="theme-section-label">Light Themes</div>
+        <div class="theme-grid" id="light-themes"></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page header -->
+  <div class="page-header">
+    <div class="header-row">
+      <div class="header-icon">👆</div>
+      <div>
+        <div class="header-title">This Keyword</div>
+        <div class="header-sub">Dynamic context binding — <code>this</code> is determined by how a function is called</div>
+      </div>
+    </div>
+    <div class="header-tags">
+      <span class="tag tag-a1">Context</span>
+      <span class="tag tag-a2">bind</span>
+      <span class="tag tag-a3">call</span>
+      <span class="tag">apply</span>
+      <span class="tag">Arrow Functions</span>
+    </div>
+  </div>
+
+  <!-- Phase banner -->
+  <div class="phase-banner" id="phase-banner">
+    <div class="phase-dot"></div>
+    <span class="phase-label" id="phase-label">Global Context</span>
+    <span class="phase-desc" id="phase-desc">— this in global scope = window (browser) / global (Node) / undefined (strict)</span>
+    <span class="phase-step" id="phase-step">Step 1 / 7</span>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Step controls (top) -->
+    <div class="steps">
+      <button class="s-btn" id="btn-prev" onclick="prevStep()">← Prev</button>
+      <div class="s-dots" id="s-dots"></div>
+      <div class="s-counter" id="s-counter"><b>Global</b> · 1 / 7</div>
+      <button class="s-btn" id="btn-next" onclick="nextStep()">Next →</button>
+      <button class="s-btn s-btn-primary" id="btn-play" onclick="togglePlay()">⏵ Auto-play</button>
+    </div>
+
+    <!-- 2-col panels -->
+    <div class="cols">
+
+      <!-- Code panel -->
+      <div class="panel panel-code" id="panel-code">
+        <div class="panel-head">
+          <div class="panel-dot" style="background:var(--a1)"></div>
+          <span class="panel-title" style="color:var(--a1)">Source Code</span>
+          <span class="panel-badge" id="code-phase-badge" style="color:var(--a1)">Global Context</span>
+        </div>
+        <div class="code-body" id="code-body">
+          <!-- injected by JS -->
+        </div>
+      </div>
+
+      <!-- This Value panel -->
+      <div class="panel panel-mem" id="panel-this">
+        <div class="panel-head">
+          <div class="panel-dot" style="background:var(--a2)"></div>
+          <span class="panel-title" style="color:var(--a2)">this Value</span>
+          <span class="panel-badge" id="this-scope-badge" style="color:var(--a2)">Global Scope</span>
+        </div>
+        <div class="this-body" id="this-body">
+          <div class="binding-badge-row">
+            <span class="binding-badge default" id="binding-badge">Default Binding</span>
+          </div>
+          <div class="this-value-display" id="this-value-display">
+            <div class="this-value-label">this resolves to</div>
+            <div class="this-value-main this-val-window" id="this-value-main">Window</div>
+            <div class="this-props" id="this-props"></div>
+          </div>
+          <div id="this-error" style="display:none">
+            <div class="this-error-box">
+              <div class="this-error-label">Context Lost</div>
+              <div class="this-error-msg" id="this-error-msg"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- cols -->
+
+    <!-- What's Happening — full-width row -->
+    <div class="panel panel-explain">
+      <div class="panel-head">
+        <div class="panel-dot" style="background:var(--a3)"></div>
+        <span class="panel-title" style="color:var(--a3)">What's Happening</span>
+        <span class="panel-badge" id="ex-badge" style="color:var(--a3)">Step 1 of 7</span>
+      </div>
+      <div class="explain-body">
+        <div class="explain-main">
+          <div class="ex-num" id="ex-num">Step 1 of 7</div>
+          <div class="ex-title" id="ex-title">Global Context</div>
+          <div class="ex-desc" id="ex-desc">Loading...</div>
+        </div>
+        <div class="explain-aside">
+          <div class="ex-tip" id="ex-tip"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Console -->
+    <div class="console">
+      <div class="con-head"><div class="con-dot"></div>Console Output</div>
+      <div class="con-body" id="con-body">
+        <div class="con-empty" id="con-empty">No output yet</div>
+      </div>
+    </div>
+
+  </div><!-- main -->
+
+  <script>
+    // ── Theme data ──────────────────────────────────────────────────────────
+    const THEMES = {
+      dark: {
+        neon:    { label:'Terminal Neon', fg:'#c9d1d9', bg:'#161b22', s:['#0d1117','#06b6d4','#ec4899','#10b981'] },
+        obsidian:{ label:'Obsidian',      fg:'#e4e4e7', bg:'#111115', s:['#09090b','#22d3ee','#f59e0b','#4ade80'] },
+        synth:   { label:'Synthwave',     fg:'#e8d5ff', bg:'#180028', s:['#0d0015','#e879f9','#fbbf24','#67e8f9'] },
+      },
+      light: {
+        slate:   { label:'Slate Cool',   fg:'#0f172a', bg:'#f1f5f9', s:['#f8fafc','#0284c7','#7c3aed','#059669'] },
+        github:  { label:'GitHub Light', fg:'#1f2328', bg:'#f6f8fa', s:['#ffffff','#0969da','#cf222e','#1a7f37'] },
+        paper:   { label:'Paper Warm',   fg:'#2c2416', bg:'#f5f0e8', s:['#fdfbf7','#0891b2','#be185d','#047857'] },
+        lavender:{ label:'Lavender',     fg:'#1e1b4b', bg:'#ede9fe', s:['#f5f3ff','#6d28d9','#db2777','#0891b2'] },
+      },
+    };
+
+    let currentTheme = 'neon';
+
+    function buildThemePicker() {
+      ['dark','light'].forEach(mode => {
+        const el = document.getElementById(mode + '-themes');
+        Object.entries(THEMES[mode]).forEach(([key, t]) => {
+          const d = document.createElement('div');
+          d.className = 'theme-opt' + (key === currentTheme ? ' active' : '');
+          d.dataset.theme = key;
+          d.style.background = t.bg;
+          d.innerHTML = `
+            <div class="theme-swatches">${t.s.map(c=>`<div class="tswatch" style="background:${c}"></div>`).join('')}</div>
+            <div class="theme-opt-name" style="color:${t.fg}">${t.label}</div>`;
+          d.addEventListener('click', e => { e.stopPropagation(); setTheme(key); });
+          el.appendChild(d);
+        });
+      });
+    }
+
+    function setTheme(key) {
+      currentTheme = key;
+      document.documentElement.setAttribute('data-theme', key);
+      document.querySelectorAll('.theme-opt').forEach(o => {
+        o.classList.toggle('active', o.dataset.theme === key);
+      });
+    }
+
+    function toggleThemePanel() {
+      document.getElementById('theme-panel').classList.toggle('open');
+    }
+    document.addEventListener('click', e => {
+      if (!document.getElementById('theme-btn').contains(e.target)) {
+        document.getElementById('theme-panel').classList.remove('open');
+      }
+    });
+
+    // ── Code snippets per step ───────────────────────────────────────────────
+    const CODE_BLOCKS = [
+      // Step 1: Global context
+      [
+        { n:1,  code:`<span class="cm">// Step 1: this in global scope</span>` },
+        { n:2,  code:`` },
+        { n:3,  code:`<span class="fn">console</span>.log(<span class="kw">this</span>);  <span class="cm">// Window (browser)</span>`, active:true },
+        { n:4,  code:`` },
+        { n:5,  code:`<span class="cm">// In strict mode:</span>` },
+        { n:6,  code:`<span class="str">'use strict'</span>;` },
+        { n:7,  code:`<span class="fn">console</span>.log(<span class="kw">this</span>);  <span class="cm">// undefined</span>` },
+        { n:8,  code:`` },
+        { n:9,  code:`<span class="cm">// In Node.js at top level:</span>` },
+        { n:10, code:`<span class="fn">console</span>.log(<span class="kw">this</span>);  <span class="cm">// global</span>` },
+      ],
+      // Step 2: Object method
+      [
+        { n:1,  code:`<span class="cm">// Step 2: this as object method</span>` },
+        { n:2,  code:`` },
+        { n:3,  code:`<span class="kw">const</span> obj = {` },
+        { n:4,  code:`  <span class="prop">name</span>: <span class="str">'Alice'</span>,` },
+        { n:5,  code:`  <span class="fn">greet</span>() {` },
+        { n:6,  code:`    <span class="kw">return</span> <span class="kw">this</span>.<span class="prop">name</span>; <span class="cm">// this = obj</span>`, active:true },
+        { n:7,  code:`  }` },
+        { n:8,  code:`};` },
+        { n:9,  code:`` },
+        { n:10, code:`obj.<span class="fn">greet</span>(); <span class="cm">// "Alice"</span>`, active:true },
+      ],
+      // Step 3: Lost context
+      [
+        { n:1,  code:`<span class="cm">// Step 3: lost context (detached method)</span>` },
+        { n:2,  code:`` },
+        { n:3,  code:`<span class="kw">const</span> obj = {` },
+        { n:4,  code:`  <span class="prop">name</span>: <span class="str">'Alice'</span>,` },
+        { n:5,  code:`  <span class="fn">greet</span>() { <span class="kw">return</span> <span class="kw">this</span>.<span class="prop">name</span>; }` },
+        { n:6,  code:`};` },
+        { n:7,  code:`` },
+        { n:8,  code:`<span class="cm">// Detach the method:</span>` },
+        { n:9,  code:`<span class="kw">const</span> fn = obj.<span class="prop">greet</span>; <span class="cm">// reference only</span>`, warn:true },
+        { n:10, code:`fn(); <span class="cm">// ❌ this = undefined/window!</span>`, error:true },
+      ],
+      // Step 4: bind()
+      [
+        { n:1,  code:`<span class="cm">// Step 4: bind() — permanent binding</span>` },
+        { n:2,  code:`` },
+        { n:3,  code:`<span class="kw">const</span> obj = {` },
+        { n:4,  code:`  <span class="prop">name</span>: <span class="str">'Alice'</span>,` },
+        { n:5,  code:`  <span class="fn">greet</span>() { <span class="kw">return</span> <span class="kw">this</span>.<span class="prop">name</span>; }` },
+        { n:6,  code:`};` },
+        { n:7,  code:`` },
+        { n:8,  code:`<span class="cm">// Permanently bind this to obj:</span>` },
+        { n:9,  code:`<span class="kw">const</span> bound = obj.<span class="fn">greet</span>.<span class="fn">bind</span>(obj);`, active:true },
+        { n:10, code:`bound(); <span class="cm">// ✅ "Alice" — always obj</span>`, active:true },
+        { n:11, code:`bound.<span class="fn">call</span>({<span class="prop">name</span>:<span class="str">'Bob'</span>}); <span class="cm">// still "Alice"!</span>` },
+      ],
+      // Step 5: call() and apply()
+      [
+        { n:1,  code:`<span class="cm">// Step 5: call() and apply() — temporary binding</span>` },
+        { n:2,  code:`` },
+        { n:3,  code:`<span class="kw">function</span> <span class="fn">greet</span>(greeting) {` },
+        { n:4,  code:`  <span class="kw">return</span> greeting + <span class="str">', '</span> + <span class="kw">this</span>.<span class="prop">name</span>;` },
+        { n:5,  code:`}` },
+        { n:6,  code:`` },
+        { n:7,  code:`<span class="kw">const</span> alice = { <span class="prop">name</span>: <span class="str">'Alice'</span> };` },
+        { n:8,  code:`<span class="kw">const</span> bob   = { <span class="prop">name</span>: <span class="str">'Bob'</span> };` },
+        { n:9,  code:`` },
+        { n:10, code:`<span class="fn">greet</span>.<span class="fn">call</span>(alice, <span class="str">'Hello'</span>);    <span class="cm">// "Hello, Alice"</span>`, active:true },
+        { n:11, code:`<span class="fn">greet</span>.<span class="fn">apply</span>(bob, [<span class="str">'Hi'</span>]);  <span class="cm">// "Hi, Bob"</span>`, active:true },
+      ],
+      // Step 6: Arrow function this
+      [
+        { n:1,  code:`<span class="cm">// Step 6: arrow function — lexical this</span>` },
+        { n:2,  code:`` },
+        { n:3,  code:`<span class="kw">const</span> obj = {` },
+        { n:4,  code:`  <span class="prop">name</span>: <span class="str">'Alice'</span>,` },
+        { n:5,  code:`  <span class="fn">regular</span>() {` },
+        { n:6,  code:`    <span class="kw">return</span> <span class="kw">this</span>.<span class="prop">name</span>; <span class="cm">// this = obj ✅</span>`, active:true },
+        { n:7,  code:`  },` },
+        { n:8,  code:`  <span class="fn">arrow</span>: () => {` },
+        { n:9,  code:`    <span class="kw">return</span> <span class="kw">this</span>.<span class="prop">name</span>; <span class="cm">// this = outer scope ⚠️</span>`, warn:true },
+        { n:10, code:`  }` },
+        { n:11, code:`};` },
+        { n:12, code:`` },
+        { n:13, code:`obj.<span class="fn">regular</span>(); <span class="cm">// "Alice"</span>` },
+        { n:14, code:`obj.<span class="fn">arrow</span>();   <span class="cm">// undefined (global this)</span>` },
+      ],
+      // Step 7: Class context
+      [
+        { n:1,  code:`<span class="cm">// Step 7: this in class methods</span>` },
+        { n:2,  code:`` },
+        { n:3,  code:`<span class="kw">class</span> <span class="cls">Person</span> {` },
+        { n:4,  code:`  <span class="fn">constructor</span>(<span class="prop">name</span>) {` },
+        { n:5,  code:`    <span class="kw">this</span>.<span class="prop">name</span> = <span class="prop">name</span>; <span class="cm">// this = new instance</span>`, active:true },
+        { n:6,  code:`  }` },
+        { n:7,  code:`  <span class="fn">greet</span>() {` },
+        { n:8,  code:`    <span class="kw">return</span> <span class="str">\`Hi, I'm \${<span class="kw">this</span>.<span class="prop">name</span>}\`</span>;`, active:true },
+        { n:9,  code:`  }` },
+        { n:10, code:`  <span class="cm">// Arrow as class field — always bound:</span>` },
+        { n:11, code:`  <span class="fn">greetArrow</span> = () => <span class="str">\`Hi, \${<span class="kw">this</span>.<span class="prop">name</span>}\`</span>;` },
+        { n:12, code:`}` },
+        { n:13, code:`` },
+        { n:14, code:`<span class="kw">const</span> alice = <span class="kw">new</span> <span class="cls">Person</span>(<span class="str">'Alice'</span>);`, active:true },
+        { n:15, code:`alice.<span class="fn">greet</span>(); <span class="cm">// "Hi, I'm Alice"</span>` },
+      ],
+    ];
+
+    // ── Step data ───────────────────────────────────────────────────────────
+    const STEPS = [
+      // ── Step 1: Global context
+      {
+        phaseClass: '',
+        phaseLabel: 'Global Context',
+        phaseDesc: '— this in global scope = window (browser) / global (Node) / undefined (strict)',
+        codeBlock: 0,
+        scopeBadge: 'Global Scope',
+        bindingType: 'default',
+        bindingLabel: 'Default Binding',
+        thisValue: 'Window',
+        thisValueClass: 'this-val-window',
+        thisProps: [],
+        showError: false,
+        console: [
+          { type: 'info', text: 'Window { ... }  // browser global object' },
+          { type: 'warn', text: "undefined       // strict mode: 'use strict'" },
+          { type: 'info', text: 'global { ... }  // Node.js top-level' },
+        ],
+        title: 'Global Context',
+        desc: 'At the <strong>top level</strong> of a script, <code>this</code> refers to the global object.<br><br>In browsers that is <code>window</code>. In Node.js it is <code>global</code>. In <strong>strict mode</strong> (<code>\'use strict\'</code>) the same standalone call gives <code>undefined</code> instead — a safety feature that prevents accidental globals.',
+        tip: '💡 The "default binding" rule applies when a function is called without any explicit context. The global object is the fallback.',
+        tipClass: '',
+      },
+      // ── Step 2: Object method
+      {
+        phaseClass: 'exec',
+        phaseLabel: 'Implicit Binding',
+        phaseDesc: '— the object before the dot becomes this',
+        codeBlock: 1,
+        scopeBadge: 'Method Call',
+        bindingType: 'implicit',
+        bindingLabel: 'Implicit Binding',
+        thisValue: '{ obj }',
+        thisValueClass: 'this-val-obj',
+        thisProps: [
+          { key: 'name', val: "'Alice'" },
+          { key: 'greet', val: 'ƒ greet()', fn: true },
+        ],
+        showError: false,
+        console: [
+          { type: 'ok', text: '"Alice"   // obj.greet()' },
+        ],
+        title: 'Object Method — Implicit Binding',
+        desc: 'When a function is called <strong>as a method of an object</strong> (using dot notation), <code>this</code> is automatically set to that object.<br><br><code>obj.greet()</code> — the object before the dot (<code>obj</code>) becomes <code>this</code> inside <code>greet</code>. This is called <strong>implicit binding</strong>.',
+        tip: '💡 The rule is simple: the object immediately before the dot is this. obj.greet() → this = obj.',
+        tipClass: '',
+      },
+      // ── Step 3: Lost context
+      {
+        phaseClass: 'warn',
+        phaseLabel: 'Lost Context',
+        phaseDesc: '— detaching a method strips its this binding',
+        codeBlock: 2,
+        scopeBadge: 'Detached Method',
+        bindingType: 'lost',
+        bindingLabel: 'Lost Binding',
+        thisValue: 'undefined',
+        thisValueClass: 'this-val-undef',
+        thisProps: [],
+        showError: true,
+        errorMsg: 'Cannot read property \'name\' of undefined\n(implicit binding was lost)',
+        errorGlow: true,
+        console: [
+          { type: 'err', text: "TypeError: Cannot read property 'name' of undefined" },
+        ],
+        title: '💥 Lost Context — The Detached Method Problem',
+        desc: 'When you <strong>copy a method to a variable</strong> (<code>const fn = obj.greet</code>), you get a plain function reference — the connection to the object is severed.<br><br>Calling <code>fn()</code> is now a standalone function call, so the implicit binding rule <em>does not apply</em>. <code>this</code> falls back to <code>undefined</code> (strict) or <code>window</code> (non-strict). This is the <strong>most common this bug</strong>.',
+        tip: '⚠️ The same problem happens when you pass a method as a callback: setTimeout(obj.greet, 0) — the method is detached from its object.',
+        tipClass: 'warn-tip',
+      },
+      // ── Step 4: bind()
+      {
+        phaseClass: 'exec',
+        phaseLabel: 'Explicit Binding — bind()',
+        phaseDesc: '— permanently attaches this to a specific object',
+        codeBlock: 3,
+        scopeBadge: 'bind()',
+        bindingType: 'explicit',
+        bindingLabel: 'Explicit Binding',
+        thisValue: '{ obj } (bound)',
+        thisValueClass: 'this-val-obj',
+        thisProps: [
+          { key: 'name', val: "'Alice'" },
+          { key: 'greet', val: 'ƒ greet()', fn: true },
+        ],
+        showError: false,
+        console: [
+          { type: 'ok',   text: '"Alice"   // bound()' },
+          { type: 'ok',   text: '"Alice"   // bound.call({name:"Bob"}) — bind wins!' },
+        ],
+        title: 'bind() — Permanent Explicit Binding',
+        desc: '<code>Function.prototype.bind(thisArg)</code> creates a <strong>new function</strong> with <code>this</code> permanently locked to <code>thisArg</code>.<br><br>The bound function ignores any future attempt to change <code>this</code> via <code>call</code>, <code>apply</code>, or another <code>bind</code>. This makes it perfect for callbacks and event handlers where you need to guarantee context.',
+        tip: '💡 bind() returns a new function — the original is unchanged. Use it: const safe = obj.method.bind(obj); then pass safe as a callback.',
+        tipClass: 'ok-tip',
+      },
+      // ── Step 5: call() and apply()
+      {
+        phaseClass: 'exec',
+        phaseLabel: 'Explicit Binding — call() / apply()',
+        phaseDesc: '— invoke function immediately with a chosen this',
+        codeBlock: 4,
+        scopeBadge: 'call / apply',
+        bindingType: 'explicit',
+        bindingLabel: 'Explicit Binding',
+        thisValue: '{ alice } / { bob }',
+        thisValueClass: 'this-val-obj',
+        thisProps: [
+          { key: 'call  → this', val: "{ name: 'Alice' }" },
+          { key: 'apply → this', val: "{ name: 'Bob' }" },
+        ],
+        showError: false,
+        console: [
+          { type: 'ok', text: '"Hello, Alice"   // greet.call(alice, "Hello")' },
+          { type: 'ok', text: '"Hi, Bob"        // greet.apply(bob, ["Hi"])' },
+        ],
+        title: 'call() and apply() — Temporary Explicit Binding',
+        desc: 'Both <code>call()</code> and <code>apply()</code> invoke the function <strong>immediately</strong> with a specified <code>this</code>.<br><br>The only difference: <code>call()</code> takes arguments individually, <code>apply()</code> takes them as an array.<br><br>The binding only lasts for <em>that one call</em> — unlike <code>bind()</code> which is permanent.',
+        tip: '💡 Memory trick: call() = comma-separated args. apply() = array of args. Both set this for one invocation.',
+        tipClass: '',
+      },
+      // ── Step 6: Arrow function
+      {
+        phaseClass: '',
+        phaseLabel: 'Lexical Binding',
+        phaseDesc: '— arrow functions inherit this from their enclosing scope',
+        codeBlock: 5,
+        scopeBadge: 'Arrow Function',
+        bindingType: 'lexical',
+        bindingLabel: 'Lexical Binding',
+        thisValue: 'Outer Scope this',
+        thisValueClass: 'this-val-window',
+        thisProps: [
+          { key: 'regular()', val: "this = obj  ✅" },
+          { key: 'arrow()',   val: "this = outer scope ⚠️" },
+        ],
+        showError: false,
+        console: [
+          { type: 'ok',   text: '"Alice"     // obj.regular() — implicit binding' },
+          { type: 'warn', text: 'undefined   // obj.arrow()  — lexical (global) this' },
+        ],
+        title: 'Arrow Functions — Lexical this',
+        desc: 'Arrow functions <strong>do not have their own <code>this</code></strong>. Instead they capture <code>this</code> from the surrounding lexical scope at the time they are <em>defined</em>.<br><br>This means <code>bind()</code>, <code>call()</code>, and <code>apply()</code> have no effect on arrow functions — you cannot rebind them. They also cannot be used as constructors.',
+        tip: '💡 Use arrow functions INSIDE regular methods to preserve outer this (e.g. array callbacks). Avoid arrows as object methods — they will capture the wrong this.',
+        tipClass: 'a3-tip',
+      },
+      // ── Step 7: Class context
+      {
+        phaseClass: 'exec',
+        phaseLabel: 'New Binding (Class)',
+        phaseDesc: '— this in class methods = the created instance',
+        codeBlock: 6,
+        scopeBadge: 'Class Instance',
+        bindingType: 'new-bind',
+        bindingLabel: 'new Binding',
+        thisValue: 'Person instance',
+        thisValueClass: 'this-val-instance',
+        thisProps: [
+          { key: 'name',       val: "'Alice'" },
+          { key: 'greet',      val: 'ƒ greet()', fn: true },
+          { key: 'greetArrow', val: 'ƒ () => ...  (bound)', fn: true },
+        ],
+        showError: false,
+        console: [
+          { type: 'ok', text: '"Hi, I\'m Alice"   // alice.greet()' },
+          { type: 'ok', text: '"Hi, Alice"        // alice.greetArrow()' },
+        ],
+        title: 'Class Context — new Binding',
+        desc: 'When a function is called with <code>new</code>, JavaScript creates a fresh empty object, sets <code>this</code> to it, runs the constructor body, then returns the object.<br><br>Regular class methods use <strong>implicit binding</strong> — <code>this</code> = the instance that called them. Arrow function class fields capture <code>this</code> permanently in the constructor — safe to extract as callbacks.',
+        tip: '💡 new binding has the HIGHEST precedence. It overrides implicit, explicit, and default binding. The order: new > explicit (bind/call/apply) > implicit (dot) > default.',
+        tipClass: 'new-tip',
+      },
+    ];
+
+    // ── State ───────────────────────────────────────────────────────────────
+    let currentStep = 0;
+    let playing = false;
+    let playTimer = null;
+
+    // ── Build code HTML ──────────────────────────────────────────────────────
+    function buildCode(blockIdx) {
+      const lines = CODE_BLOCKS[blockIdx];
+      return lines.map(l => {
+        let cls = 'c-line';
+        if (l.active) cls += ' active';
+        if (l.warn)   cls += ' warn-line';
+        if (l.error)  cls += ' error-line';
+        return `<div class="${cls}" data-line="${l.n}">` +
+          `<span class="c-num">${l.n}</span>` +
+          `<span class="c-code">${l.code}</span>` +
+          `</div>`;
+      }).join('\n');
+    }
+
+    // ── Render ──────────────────────────────────────────────────────────────
+    function render() {
+      const s = STEPS[currentStep];
+      const total = STEPS.length;
+
+      // Phase banner
+      const banner = document.getElementById('phase-banner');
+      banner.className = 'phase-banner' + (s.phaseClass ? ' ' + s.phaseClass : '');
+      document.getElementById('phase-label').textContent = s.phaseLabel;
+      document.getElementById('phase-desc').textContent  = s.phaseDesc;
+      document.getElementById('phase-step').textContent  = `Step ${currentStep + 1} / ${total}`;
+
+      // Code block
+      document.getElementById('code-body').innerHTML = buildCode(s.codeBlock);
+      document.getElementById('code-phase-badge').textContent = s.phaseLabel;
+
+      // Panel glows
+      const panelCode = document.getElementById('panel-code');
+      const panelThis = document.getElementById('panel-this');
+      panelCode.classList.toggle('error-glow', !!s.errorGlow);
+      panelThis.classList.toggle('warn-glow',  s.bindingType === 'lost');
+
+      // Scope badge
+      document.getElementById('this-scope-badge').textContent = s.scopeBadge;
+
+      // Binding badge
+      const badge = document.getElementById('binding-badge');
+      badge.textContent = s.bindingLabel;
+      badge.className = 'binding-badge ' + s.bindingType;
+
+      // This value display
+      const thisMain = document.getElementById('this-value-main');
+      thisMain.textContent = s.thisValue;
+      thisMain.className = 'this-value-main ' + s.thisValueClass;
+
+      // This properties
+      const propsEl = document.getElementById('this-props');
+      if (s.thisProps && s.thisProps.length > 0) {
+        propsEl.style.display = 'flex';
+        propsEl.innerHTML = s.thisProps.map(p => `
+          <div class="this-prop-row">
+            <span class="this-prop-key">${p.key}</span>
+            <span class="this-prop-sep">:</span>
+            <span class="this-prop-val${p.fn ? ' fn-val' : ''}">${p.val}</span>
+          </div>`).join('');
+      } else {
+        propsEl.style.display = 'none';
+        propsEl.innerHTML = '';
+      }
+
+      // Error box
+      const errEl = document.getElementById('this-error');
+      errEl.style.display = s.showError ? 'block' : 'none';
+      if (s.showError && s.errorMsg) {
+        document.getElementById('this-error-msg').textContent = s.errorMsg;
+      }
+
+      // Explanation
+      document.getElementById('ex-num').textContent   = `Step ${currentStep + 1} of ${total}`;
+      document.getElementById('ex-badge').textContent = `Step ${currentStep + 1} of ${total} — ${s.title}`;
+      document.getElementById('ex-title').textContent = s.title;
+      document.getElementById('ex-desc').innerHTML    = s.desc;
+      const tip = document.getElementById('ex-tip');
+      tip.innerHTML = s.tip;
+      tip.className = 'ex-tip' + (s.tipClass ? ' ' + s.tipClass : '');
+
+      // Console
+      const conBody = document.getElementById('con-body');
+      if (!s.console || s.console.length === 0) {
+        conBody.innerHTML = '<div class="con-empty">No output yet</div>';
+      } else {
+        conBody.innerHTML = s.console.map(c => `
+          <div class="con-line">
+            <span class="con-prompt">${c.type === 'err' ? '✕' : '›'}</span>
+            <span class="co-${c.type}">${c.text}</span>
+          </div>`).join('');
+      }
+
+      // Dots
+      const dots = document.getElementById('s-dots');
+      dots.innerHTML = STEPS.map((_, i) => `
+        <div class="s-dot${i === currentStep ? ' on' : i < currentStep ? ' done' : ''}"
+             onclick="goToStep(${i})" title="Step ${i+1}"></div>`).join('');
+
+      // Counter
+      document.getElementById('s-counter').innerHTML =
+        `<b>${s.phaseLabel}</b> · ${currentStep + 1} / ${total}`;
+
+      // Buttons
+      document.getElementById('btn-prev').disabled = currentStep === 0;
+      document.getElementById('btn-next').disabled = currentStep === total - 1;
+    }
+
+    // ── Navigation ──────────────────────────────────────────────────────────
+    function prevStep() { if (currentStep > 0) { currentStep--; render(); } }
+    function nextStep() {
+      if (currentStep < STEPS.length - 1) { currentStep++; render(); }
+      else if (playing) stopPlay();
+    }
+    function goToStep(i) { currentStep = i; render(); }
+
+    function togglePlay() {
+      playing ? stopPlay() : startPlay();
+    }
+    function startPlay() {
+      playing = true;
+      document.getElementById('btn-play').textContent = '⏸ Pause';
+      document.getElementById('btn-play').classList.add('playing');
+      playTimer = setInterval(() => {
+        if (currentStep < STEPS.length - 1) { currentStep++; render(); }
+        else stopPlay();
+      }, 1800);
+    }
+    function stopPlay() {
+      playing = false;
+      clearInterval(playTimer);
+      document.getElementById('btn-play').textContent = '⏵ Auto-play';
+      document.getElementById('btn-play').classList.remove('playing');
+    }
+
+    // Keyboard nav
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextStep();
+      if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   prevStep();
+      if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+    });
+
+    // Init
+    buildThemePicker();
+    render();
+  </script>
+</body>
+</html>
