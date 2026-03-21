@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="neon">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntersectionObserver | JavaScript Visualized</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ── Theme tokens ──────────────────────────────────────────────────────── */
+    [data-theme="neon"] {
+      --bg: #0d1117; --surface: #161b22; --card: #1c2128; --border: #30363d;
+      --text: #e6edf3; --muted: #8b949e; --subtle: #21262d;
+      --a1: #06b6d4; --a2: #ec4899; --a3: #a855f7;
+      --ok: #10b981; --warn: #f97316; --err: #ef4444;
+      --r: 8px; --code-bg: #0d1117; --btn-text: #000;
+      --sh: none;
+    }
+    [data-theme="obsidian"] {
+      --bg: #09090b; --surface: #111115; --card: #18181c; --border: #27272a;
+      --text: #fafafa; --muted: #71717a; --subtle: #1c1c1f;
+      --a1: #22d3ee; --a2: #f59e0b; --a3: #4ade80;
+      --ok: #22c55e; --warn: #f59e0b; --err: #f87171;
+      --r: 5px; --code-bg: #050507; --btn-text: #000;
+      --sh: none;
+    }
+    [data-theme="slate"] {
+      --bg: #f8fafc; --surface: #f1f5f9; --card: #e2e8f0; --border: #cbd5e1;
+      --text: #0f172a; --muted: #475569; --subtle: #e8edf4;
+      --a1: #0284c7; --a2: #7c3aed; --a3: #0891b2;
+      --ok: #059669; --warn: #d97706; --err: #dc2626;
+      --r: 6px; --code-bg: #f1f5f9; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="github"] {
+      --bg: #ffffff; --surface: #f6f8fa; --card: #f0f2f5; --border: #d0d7de;
+      --text: #1f2328; --muted: #656d76; --subtle: #eaeef2;
+      --a1: #0969da; --a2: #cf222e; --a3: #8250df;
+      --ok: #1a7f37; --warn: #9a6700; --err: #cf222e;
+      --r: 8px; --code-bg: #f6f8fa; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-theme="paper"] {
+      --bg: #fdfbf7; --surface: #f5f0e8; --card: #ede8dd; --border: #d4c9b8;
+      --text: #2c2416; --muted: #7a6a54; --subtle: #ece7db;
+      --a1: #0891b2; --a2: #be185d; --a3: #7c3aed;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 10px; --code-bg: #f5f0e8; --btn-text: #fff;
+      --sh: 0 2px 8px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.04);
+    }
+    [data-theme="lavender"] {
+      --bg: #f5f3ff; --surface: #ede9fe; --card: #ddd6fe; --border: #c4b5fd;
+      --text: #1e1b4b; --muted: #5b21b6; --subtle: #e8e4fc;
+      --a1: #6d28d9; --a2: #db2777; --a3: #0891b2;
+      --ok: #047857; --warn: #b45309; --err: #b91c1c;
+      --r: 12px; --code-bg: #ede9fe; --btn-text: #fff;
+      --sh: 0 3px 10px rgba(109,40,217,0.12), 0 1px 4px rgba(109,40,217,0.06);
+    }
+    [data-theme="synth"] {
+      --bg: #0d0015; --surface: #180028; --card: #220040; --border: #400080;
+      --text: #f0e8ff; --muted: #8050b0; --subtle: #1e0035;
+      --a1: #e879f9; --a2: #fbbf24; --a3: #67e8f9;
+      --ok: #4ade80; --warn: #fbbf24; --err: #f87171;
+      --r: 4px; --code-bg: #0a000f; --btn-text: #000;
+      --sh: none;
+    }
+
+    /* ── Reset + Base ──────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 16px; line-height: 1.5;
+      transition: background 0.25s, color 0.25s;
+      min-height: 100vh;
+    }
+    code, .mono { font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ── Navbar ────────────────────────────────────────────────────────────── */
+    .nav {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 0 24px; height: 48px;
+      display: flex; align-items: center; gap: 10px;
+      position: sticky; top: 0; z-index: 100; box-shadow: var(--sh);
+    }
+    .nav-back { font-size: 12px; color: var(--muted); text-decoration: none; display: flex; align-items: center; gap: 4px; }
+    .nav-back:hover { color: var(--a1); }
+    .nav-sep  { color: var(--border); font-size: 16px; }
+    .nav-brand { font-size: 14px; font-weight: 700; color: var(--a1); letter-spacing: -0.01em; }
+    .nav-crumb { font-size: 12px; color: var(--muted); }
+    .nav-space { flex: 1; }
+    .nav-pill  { font-size: 10px; font-weight: 600; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--a1); color: var(--a1); opacity: 0.7; }
+    .nav-icon-btn {
+      width: 32px; height: 32px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--card);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 14px; transition: all 0.15s; position: relative;
+    }
+    .nav-icon-btn:hover { border-color: var(--a1); color: var(--a1); }
+
+    /* Theme panel */
+    .theme-panel {
+      position: absolute; top: calc(100% + 8px); right: 0;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px; width: 290px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2); display: none; z-index: 200;
+    }
+    .theme-panel.open { display: block; }
+    .theme-section-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 8px; }
+    .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 12px; }
+    .theme-grid:last-child { margin-bottom: 0; }
+    .theme-opt { padding: 7px 9px; border-radius: 6px; border: 2px solid transparent; cursor: pointer; display: flex; align-items: center; gap: 7px; transition: border-color 0.15s; overflow: hidden; min-width: 0; }
+    .theme-opt:hover { border-color: rgba(128,128,200,0.3); }
+    .theme-opt.active { border-color: var(--a1); }
+    .theme-swatches { display: flex; gap: 2px; flex-shrink: 0; }
+    .tswatch { width: 11px; height: 11px; border-radius: 2px; }
+    .theme-opt-name { font-size: 10.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+    /* ── Page header ───────────────────────────────────────────────────────── */
+    .page-header { padding: 28px 24px 22px; border-bottom: 1px solid var(--border); }
+    .header-row { display: flex; align-items: flex-start; gap: 16px; }
+    .header-icon {
+      width: 52px; height: 52px; border-radius: var(--r);
+      background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; flex-shrink: 0; box-shadow: var(--sh);
+    }
+    .header-title { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+    .header-sub   { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .header-tags  { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+    .tag     { padding: 3px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); font-size: 10.5px; color: var(--muted); }
+    .tag-a1  { border-color: var(--a1); color: var(--a1); }
+    .tag-a2  { border-color: var(--a2); color: var(--a2); }
+    .tag-a3  { border-color: var(--a3); color: var(--a3); }
+    .tag-warn { border-color: var(--warn); color: var(--warn); }
+
+    /* ── Phase banner ──────────────────────────────────────────────────────── */
+    .phase-banner {
+      margin: 0 24px; margin-top: 20px; padding: 10px 16px;
+      border-radius: var(--r); border: 1px solid var(--border);
+      background: var(--subtle); display: flex; align-items: center; gap: 10px;
+      transition: all 0.3s;
+    }
+    .phase-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--a1); flex-shrink: 0; transition: background 0.3s; }
+    .phase-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--a1); transition: color 0.3s; }
+    .phase-desc { font-size: 12px; color: var(--muted); margin-left: 4px; }
+    .phase-step { margin-left: auto; font-size: 11px; color: var(--muted); font-family: 'Fira Code', monospace; }
+    .phase-banner.browser .phase-dot { background: var(--warn); }
+    .phase-banner.browser .phase-label { color: var(--warn); }
+    .phase-banner.queue .phase-dot { background: var(--a2); }
+    .phase-banner.queue .phase-label { color: var(--a2); }
+    .phase-banner.loop .phase-dot { background: var(--ok); }
+    .phase-banner.loop .phase-label { color: var(--ok); }
+
+    /* ── Layout ────────────────────────────────────────────────────────────── */
+    .main { padding: 20px 24px 40px; display: flex; flex-direction: column; gap: 18px; }
+    .cols { display: grid; grid-template-columns: 5fr 4fr; gap: 18px; }
+    @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+
+    /* ── Panel base ────────────────────────────────────────────────────────── */
+    .panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--r); overflow: hidden;
+      box-shadow: var(--sh); transition: box-shadow 0.3s;
+    }
+    [data-theme="neon"]    .panel-code    { box-shadow: 0 0 22px rgba(6,182,212,0.18); }
+    [data-theme="neon"]    .panel-runtime { box-shadow: 0 0 22px rgba(236,72,153,0.18); }
+    [data-theme="neon"]    .panel-explain { box-shadow: 0 0 16px rgba(168,85,247,0.15); }
+    [data-theme="obsidian"].panel-code    { box-shadow: 0 0 18px rgba(34,211,238,0.15); }
+    [data-theme="obsidian"].panel-runtime { box-shadow: 0 0 18px rgba(245,158,11,0.15); }
+    [data-theme="synth"]   .panel-code    { box-shadow: 0 0 28px rgba(232,121,249,0.3); }
+    [data-theme="synth"]   .panel-runtime { box-shadow: 0 0 28px rgba(251,191,36,0.25); }
+
+    .panel-head {
+      padding: 9px 14px; border-bottom: 1px solid var(--border);
+      background: var(--surface); display: flex; align-items: center; gap: 7px;
+    }
+    .panel-dot   { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .panel-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; }
+    .panel-badge { margin-left: auto; font-size: 9.5px; padding: 2px 8px; border-radius: 99px; border: 1px solid currentColor; opacity: 0.65; }
+
+    /* ── Code panel ────────────────────────────────────────────────────────── */
+    .code-body {
+      padding: 12px 0;
+      font-family: 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 15px; line-height: 1.8; background: var(--code-bg);
+    }
+    .c-line { display: flex; align-items: baseline; padding: 0 14px; gap: 10px; transition: background 0.2s; }
+    .c-line.active { background: color-mix(in srgb, var(--a1) 10%, transparent); border-left: 2px solid var(--a1); padding-left: 12px; }
+    .c-num { min-width: 20px; text-align: right; font-size: 13px; color: var(--border); user-select: none; flex-shrink: 0; transition: color 0.2s; }
+    .c-line.active .c-num { color: var(--a1); }
+    .c-code { flex: 1; color: var(--text); }
+    .c-sep { display: block; height: 6px; }
+
+    /* Syntax */
+    .kw  { color: var(--a2); }
+    .fn  { color: var(--a1); }
+    .str { color: var(--ok); }
+    .num { color: var(--warn); }
+    .cm  { color: var(--muted); font-style: italic; font-size: 13px; }
+    .op  { color: var(--muted); }
+
+    /* ── Runtime panel ─────────────────────────────────────────────────────── */
+    .runtime-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; min-height: 280px; }
+    .runtime-zones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 500px) { .runtime-zones { grid-template-columns: 1fr; } }
+
+    .zone {
+      background: var(--subtle); border: 1px solid var(--border);
+      border-radius: calc(var(--r) - 2px); padding: 10px 12px;
+      display: flex; flex-direction: column; min-height: 130px;
+    }
+    .zone-head { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+    .zone-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .zone-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; }
+
+    /* Call Stack */
+    .stack-area { flex: 1; display: flex; flex-direction: column-reverse; gap: 4px; justify-content: flex-start; }
+    .stack-frame {
+      padding: 5px 10px; border-radius: 4px;
+      font-family: 'Fira Code', monospace; font-size: 11.5px;
+      animation: framePush 0.3s ease; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .stack-frame.frame-global {
+      background: color-mix(in srgb, var(--muted) 10%, transparent);
+      border: 1px solid color-mix(in srgb, var(--muted) 25%, transparent);
+      color: var(--muted);
+    }
+    .stack-frame.frame-fn {
+      background: color-mix(in srgb, var(--a1) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--a1) 30%, transparent);
+      color: var(--a1);
+    }
+    .stack-frame.frame-cb {
+      background: color-mix(in srgb, var(--warn) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent);
+      color: var(--warn);
+    }
+    .stack-frame.frame-ok {
+      background: color-mix(in srgb, var(--ok) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--ok) 30%, transparent);
+      color: var(--ok);
+    }
+    .stack-empty { color: var(--muted); font-size: 11px; font-style: italic; padding: 8px 0; text-align: center; }
+    @keyframes framePush { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    /* Browser Environment */
+    .browser-area { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .timer-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 10px; border-radius: 4px;
+      font-family: 'Fira Code', monospace; font-size: 11.5px;
+      animation: fadeIn 0.3s ease;
+    }
+    .timer-item.running {
+      background: color-mix(in srgb, var(--warn) 10%, transparent);
+      border: 1px solid color-mix(in srgb, var(--warn) 25%, transparent);
+      color: var(--warn);
+    }
+    .timer-item.done {
+      background: color-mix(in srgb, var(--ok) 10%, transparent);
+      border: 1px solid color-mix(in srgb, var(--ok) 25%, transparent);
+      color: var(--ok);
+    }
+    .timer-icon { font-size: 14px; flex-shrink: 0; }
+    .timer-bar {
+      flex: 1; height: 4px; border-radius: 2px;
+      background: color-mix(in srgb, var(--warn) 20%, transparent);
+      overflow: hidden;
+    }
+    .timer-fill {
+      height: 100%; border-radius: 2px; background: var(--warn);
+      transition: width 0.5s ease;
+    }
+    .timer-item.done .timer-fill { background: var(--ok); }
+    .browser-empty { color: var(--muted); font-size: 11px; font-style: italic; padding: 8px 0; text-align: center; }
+
+    /* Viewport mockup in Browser Environment */
+    .viewport-mockup {
+      border: 1px solid var(--border); border-radius: 4px;
+      font-family: 'Fira Code', monospace; font-size: 10px;
+      overflow: hidden; animation: fadeIn 0.3s ease;
+    }
+    .viewport-header {
+      padding: 4px 8px; background: var(--surface); border-bottom: 1px solid var(--border);
+      font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted); display: flex; align-items: center; gap: 5px;
+    }
+    .viewport-row {
+      padding: 5px 10px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+      transition: background 0.3s;
+    }
+    .viewport-row:last-child { border-bottom: none; }
+    .viewport-row.in-view {
+      background: color-mix(in srgb, var(--ok) 8%, transparent);
+    }
+    .viewport-row.threshold-crossed {
+      background: color-mix(in srgb, var(--warn) 12%, transparent);
+    }
+    .viewport-row .row-label { color: var(--text); font-size: 11px; }
+    .viewport-row .row-ratio { font-size: 10px; font-weight: 600; }
+    .viewport-row .row-ratio.ratio-zero { color: var(--muted); }
+    .viewport-row .row-ratio.ratio-partial { color: var(--warn); }
+    .viewport-row .row-ratio.ratio-full { color: var(--ok); }
+    .viewport-divider {
+      padding: 3px 10px; background: color-mix(in srgb, var(--a2) 10%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--a2) 30%, transparent);
+      font-size: 9px; font-weight: 700; color: var(--a2); text-align: center;
+      letter-spacing: 0.08em; text-transform: uppercase;
+    }
+
+    /* Comparison panel for step 6 */
+    .compare-box {
+      padding: 8px 10px; border-radius: 4px;
+      font-family: 'Fira Code', monospace; font-size: 10.5px;
+      animation: fadeIn 0.3s ease; margin-bottom: 4px;
+    }
+    .compare-box.compare-bad {
+      background: color-mix(in srgb, var(--err) 10%, transparent);
+      border: 1px solid color-mix(in srgb, var(--err) 25%, transparent);
+      color: var(--err);
+    }
+    .compare-box.compare-good {
+      background: color-mix(in srgb, var(--ok) 10%, transparent);
+      border: 1px solid color-mix(in srgb, var(--ok) 25%, transparent);
+      color: var(--ok);
+    }
+
+    /* Queues */
+    .queues-section { display: flex; gap: 10px; }
+    @media (max-width: 500px) { .queues-section { flex-direction: column; } }
+    .queue-box {
+      flex: 1; padding: 10px 12px;
+      background: var(--subtle); border: 1px solid var(--border);
+      border-radius: calc(var(--r) - 2px);
+    }
+    .queue-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .queue-items { display: flex; gap: 6px; min-height: 28px; align-items: center; flex-wrap: wrap; }
+    .queue-item {
+      padding: 4px 10px; border-radius: 4px;
+      font-family: 'Fira Code', monospace; font-size: 10.5px;
+      animation: fadeIn 0.3s ease; white-space: nowrap;
+    }
+    .queue-item.task-item {
+      background: color-mix(in srgb, var(--warn) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--warn) 25%, transparent);
+      color: var(--warn);
+    }
+    .queue-item.micro-item {
+      background: color-mix(in srgb, var(--a1) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--a1) 25%, transparent);
+      color: var(--a1);
+    }
+    .queue-empty { color: var(--muted); font-size: 10px; font-style: italic; }
+
+    /* Event Loop indicator */
+    .event-loop-bar {
+      padding: 6px 12px; border-radius: calc(var(--r) - 2px);
+      background: var(--subtle); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      font-size: 10px; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .event-loop-bar.active { border-color: var(--ok); color: var(--ok); }
+    .loop-arrow { font-size: 14px; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    /* ── Explain panel ─────────────────────────────────────────────────────── */
+    .explain-body { padding: 20px 24px; display: flex; gap: 32px; align-items: flex-start; }
+    .explain-main { flex: 1; min-width: 0; }
+    .explain-aside { width: 320px; flex-shrink: 0; }
+    .ex-num   { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 6px; }
+    .ex-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 10px; line-height: 1.3; }
+    .ex-desc  { font-size: 14px; color: var(--muted); line-height: 1.75; }
+    .ex-desc code { font-family: 'Fira Code', monospace; color: var(--a1); font-size: 13px; }
+    .ex-desc strong { color: var(--text); font-weight: 600; }
+    .ex-tip {
+      margin-top: 0; padding: 14px 16px;
+      background: color-mix(in srgb, var(--a1) 7%, transparent);
+      border-left: 3px solid var(--a1); border-radius: 0 6px 6px 0;
+      font-size: 13.5px; color: var(--a1); line-height: 1.65;
+    }
+    .ex-tip code { font-family: 'Fira Code', monospace; font-size: 12.5px; }
+    .ex-tip.warn-tip { background: color-mix(in srgb, var(--warn) 7%, transparent); border-color: var(--warn); color: var(--warn); }
+    .ex-tip.ok-tip { background: color-mix(in srgb, var(--ok) 7%, transparent); border-color: var(--ok); color: var(--ok); }
+    @media (max-width: 860px) {
+      .explain-body { flex-direction: column; }
+      .explain-aside { width: 100%; }
+    }
+
+    /* ── Step controls ─────────────────────────────────────────────────────── */
+    .steps {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--r);
+      padding: 14px 20px; display: flex; align-items: center; justify-content: center;
+      gap: 14px; flex-wrap: wrap; box-shadow: var(--sh);
+    }
+    .s-btn {
+      padding: 9px 20px; border-radius: calc(var(--r) - 2px);
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit;
+      white-space: nowrap; transition: all 0.15s; user-select: none;
+    }
+    .s-btn:hover:not(:disabled) { border-color: var(--a1); color: var(--a1); }
+    .s-btn:disabled { opacity: 0.35; cursor: default; }
+    .s-btn-primary {
+      background: var(--a1); border-color: var(--a1); color: var(--btn-text);
+      font-weight: 600; min-width: 96px;
+    }
+    .s-btn-primary:hover:not(:disabled) { opacity: 0.88; border-color: var(--a1); color: var(--btn-text); }
+    .s-btn-primary.playing { background: var(--a2); border-color: var(--a2); }
+    .s-dots { display: flex; gap: 5px; align-items: center; }
+    .s-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); transition: all 0.2s; cursor: pointer; }
+    .s-dot:hover { background: var(--muted); }
+    .s-dot.on { background: var(--a1); width: 20px; border-radius: 4px; }
+    .s-dot.done { background: color-mix(in srgb, var(--a1) 40%, var(--border)); }
+    .s-counter { font-size: 14px; color: var(--muted); min-width: 140px; text-align: center; font-family: 'Fira Code', monospace; }
+    .s-counter b { color: var(--text); }
+
+    /* ── Console ───────────────────────────────────────────────────────────── */
+    .console { background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; box-shadow: var(--sh); }
+    .con-head {
+      padding: 8px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
+      font-size: 10.5px; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .con-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--a1); }
+    .con-body { padding: 10px 14px; font-family: 'Fira Code', monospace; font-size: 14px; min-height: 44px; }
+    .con-line { display: flex; gap: 8px; padding: 2px 0; animation: fadeIn 0.25s ease; }
+    .con-prompt { color: var(--border); user-select: none; }
+    .co-warn { color: var(--warn); }
+    .co-ok   { color: var(--ok); }
+    .co-err  { color: var(--err); }
+    .con-empty { color: var(--muted); font-style: italic; font-size: 13.5px; padding: 4px 0; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="nav">
+    <a class="nav-back" href="../../index.html">← Back</a>
+    <span class="nav-sep">/</span>
+    <span class="nav-brand">JS Visualized</span>
+    <span class="nav-sep">/</span>
+    <span class="nav-crumb">03 Web APIs</span>
+    <span class="nav-sep">/</span>
+    <span class="nav-crumb">IntersectionObserver</span>
+    <span class="nav-space"></span>
+    <span class="nav-pill">Interactive</span>
+    <div class="nav-icon-btn" id="theme-btn" title="Change theme" onclick="toggleThemePanel()">🎨
+      <div class="theme-panel" id="theme-panel">
+        <div class="theme-section-label">Dark Themes</div>
+        <div class="theme-grid" id="dark-themes"></div>
+        <div class="theme-section-label">Light Themes</div>
+        <div class="theme-grid" id="light-themes"></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page header -->
+  <div class="page-header">
+    <div class="header-row">
+      <div class="header-icon">👁️‍🗨️</div>
+      <div>
+        <div class="header-title">IntersectionObserver</div>
+        <div class="header-sub">Detect when elements enter the viewport — the efficient replacement for scroll event listeners</div>
+      </div>
+    </div>
+    <div class="header-tags">
+      <span class="tag tag-a1">Web API</span>
+      <span class="tag tag-warn">Task Queue</span>
+      <span class="tag">Observer</span>
+      <span class="tag">Browser Environment</span>
+      <span class="tag">Lazy Loading</span>
+    </div>
+  </div>
+
+  <!-- Phase banner -->
+  <div class="phase-banner" id="phase-banner">
+    <div class="phase-dot"></div>
+    <span class="phase-label" id="phase-label">Call Stack</span>
+    <span class="phase-desc" id="phase-desc">— creating the observer</span>
+    <span class="phase-step" id="phase-step">Step 1 / 7</span>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Step controls (top) -->
+    <div class="steps">
+      <button class="s-btn" id="btn-prev" onclick="prevStep()">← Prev</button>
+      <div class="s-dots" id="s-dots"></div>
+      <div class="s-counter" id="s-counter"><b>Step 1</b> / 7</div>
+      <button class="s-btn" id="btn-next" onclick="nextStep()">Next →</button>
+      <button class="s-btn s-btn-primary" id="btn-play" onclick="togglePlay()">⏵ Auto-play</button>
+    </div>
+
+    <!-- 2-col panels -->
+    <div class="cols">
+
+      <!-- Code panel -->
+      <div class="panel panel-code">
+        <div class="panel-head">
+          <div class="panel-dot" style="background:var(--a1)"></div>
+          <span class="panel-title" style="color:var(--a1)">Source Code</span>
+          <span class="panel-badge" style="color:var(--a1)">script.js</span>
+        </div>
+        <div class="code-body" id="code-body">
+          <div class="c-line" data-line="1"><span class="c-num"> 1</span><span class="c-code"><span class="kw">const</span> observer = <span class="kw">new</span> <span class="fn">IntersectionObserver</span>(</span></div>
+          <div class="c-line" data-line="2"><span class="c-num"> 2</span><span class="c-code">  (<span class="op">entries</span>) <span class="kw">=></span> {</span></div>
+          <div class="c-line" data-line="3"><span class="c-num"> 3</span><span class="c-code">    entries.<span class="fn">forEach</span>(<span class="op">entry</span> <span class="kw">=></span> {</span></div>
+          <div class="c-line" data-line="4"><span class="c-num"> 4</span><span class="c-code">      <span class="kw">if</span> (entry.<span class="fn">isIntersecting</span>) {</span></div>
+          <div class="c-line" data-line="5"><span class="c-num"> 5</span><span class="c-code">        <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">'Visible:'</span>, entry.target.id);</span></div>
+          <div class="c-line" data-line="6"><span class="c-num"> 6</span><span class="c-code">        entry.target.src = entry.target.dataset.src;</span></div>
+          <div class="c-line" data-line="7"><span class="c-num"> 7</span><span class="c-code">        observer.<span class="fn">unobserve</span>(entry.target);</span></div>
+          <div class="c-line" data-line="8"><span class="c-num"> 8</span><span class="c-code">      }</span></div>
+          <div class="c-line" data-line="9"><span class="c-num"> 9</span><span class="c-code">    });</span></div>
+          <div class="c-line" data-line="10"><span class="c-num">10</span><span class="c-code">  },</span></div>
+          <div class="c-line" data-line="11"><span class="c-num">11</span><span class="c-code">  { <span class="fn">threshold</span>: <span class="num">0.5</span> }</span></div>
+          <div class="c-line" data-line="12"><span class="c-num">12</span><span class="c-code">);</span></div>
+          <div class="c-sep"></div>
+          <div class="c-line" data-line="14"><span class="c-num">14</span><span class="c-code"><span class="kw">const</span> images = document.<span class="fn">querySelectorAll</span>(<span class="str">'img[data-src]'</span>);</span></div>
+          <div class="c-line" data-line="15"><span class="c-num">15</span><span class="c-code">images.<span class="fn">forEach</span>(<span class="op">img</span> <span class="kw">=></span> observer.<span class="fn">observe</span>(img));</span></div>
+          <div class="c-sep"></div>
+          <div class="c-line" data-line="17"><span class="c-num">17</span><span class="c-code"><span class="fn">console</span>.<span class="fn">log</span>(<span class="str">'Observer registered'</span>);</span></div>
+          <div class="c-line" data-line="18"><span class="c-num">18</span><span class="c-code"><span class="cm">// User scrolls down...</span></span></div>
+        </div>
+      </div>
+
+      <!-- Runtime panel -->
+      <div class="panel panel-runtime">
+        <div class="panel-head">
+          <div class="panel-dot" style="background:var(--a2)"></div>
+          <span class="panel-title" style="color:var(--a2)">Runtime</span>
+          <span class="panel-badge" id="runtime-badge" style="color:var(--a2)">JS Engine + Browser</span>
+        </div>
+        <div class="runtime-body" id="runtime-body">
+          <!-- JS Engine + Browser Environment zones -->
+          <div class="runtime-zones">
+            <div class="zone" id="zone-engine">
+              <div class="zone-head">
+                <div class="zone-dot" style="background:var(--a1)"></div>
+                <span class="zone-label" style="color:var(--a1)">Call Stack</span>
+              </div>
+              <div class="stack-area" id="stack-area">
+                <div class="stack-empty">Empty</div>
+              </div>
+            </div>
+            <div class="zone" id="zone-browser">
+              <div class="zone-head">
+                <div class="zone-dot" style="background:var(--warn)"></div>
+                <span class="zone-label" style="color:var(--warn)">Browser Environment</span>
+              </div>
+              <div class="browser-area" id="browser-area">
+                <div class="browser-empty">No active Web APIs</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Event Loop -->
+          <div class="event-loop-bar" id="event-loop">
+            <span class="loop-arrow">↻</span>
+            <span>Event Loop</span>
+            <span style="font-weight:400;letter-spacing:0;text-transform:none">— checks if Call Stack is empty, then picks from queues</span>
+          </div>
+
+          <!-- Queues -->
+          <div class="queues-section">
+            <div class="queue-box" id="queue-task">
+              <div class="queue-head">
+                <div class="zone-dot" style="background:var(--warn)"></div>
+                <span class="zone-label" style="color:var(--warn)">Task Queue</span>
+              </div>
+              <div class="queue-items" id="task-items">
+                <span class="queue-empty">Empty</span>
+              </div>
+            </div>
+            <div class="queue-box" id="queue-micro">
+              <div class="queue-head">
+                <div class="zone-dot" style="background:var(--a1)"></div>
+                <span class="zone-label" style="color:var(--a1)">Microtask Queue</span>
+              </div>
+              <div class="queue-items" id="micro-items">
+                <span class="queue-empty">Empty</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- cols -->
+
+    <!-- What's Happening — full-width row -->
+    <div class="panel panel-explain">
+      <div class="panel-head">
+        <div class="panel-dot" style="background:var(--a3)"></div>
+        <span class="panel-title" style="color:var(--a3)">What's Happening</span>
+        <span class="panel-badge" id="ex-badge" style="color:var(--a3)">Step 1 of 7</span>
+      </div>
+      <div class="explain-body">
+        <div class="explain-main">
+          <div class="ex-num" id="ex-num">Step 1 of 7</div>
+          <div class="ex-title" id="ex-title">Loading...</div>
+          <div class="ex-desc" id="ex-desc"></div>
+        </div>
+        <div class="explain-aside">
+          <div class="ex-tip" id="ex-tip"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Console -->
+    <div class="console">
+      <div class="con-head"><div class="con-dot"></div>Console Output</div>
+      <div class="con-body" id="con-body">
+        <div class="con-empty">No output yet</div>
+      </div>
+    </div>
+
+  </div><!-- main -->
+
+  <script>
+    // ── Theme data ──────────────────────────────────────────────────────────
+    const THEMES = {
+      dark: {
+        neon:    { label:'Terminal Neon', fg:'#c9d1d9', bg:'#161b22', s:['#0d1117','#06b6d4','#ec4899','#10b981'] },
+        obsidian:{ label:'Obsidian',      fg:'#e4e4e7', bg:'#111115', s:['#09090b','#22d3ee','#f59e0b','#4ade80'] },
+        synth:   { label:'Synthwave',     fg:'#e8d5ff', bg:'#180028', s:['#0d0015','#e879f9','#fbbf24','#67e8f9'] },
+      },
+      light: {
+        slate:   { label:'Slate Cool',   fg:'#0f172a', bg:'#f1f5f9', s:['#f8fafc','#0284c7','#7c3aed','#059669'] },
+        github:  { label:'GitHub Light', fg:'#1f2328', bg:'#f6f8fa', s:['#ffffff','#0969da','#cf222e','#1a7f37'] },
+        paper:   { label:'Paper Warm',   fg:'#2c2416', bg:'#f5f0e8', s:['#fdfbf7','#0891b2','#be185d','#047857'] },
+        lavender:{ label:'Lavender',     fg:'#1e1b4b', bg:'#ede9fe', s:['#f5f3ff','#6d28d9','#db2777','#0891b2'] },
+      },
+    };
+    let currentTheme = 'neon';
+
+    function buildThemePicker() {
+      ['dark','light'].forEach(mode => {
+        const el = document.getElementById(mode + '-themes');
+        Object.entries(THEMES[mode]).forEach(([key, t]) => {
+          const d = document.createElement('div');
+          d.className = 'theme-opt' + (key === currentTheme ? ' active' : '');
+          d.dataset.theme = key;
+          d.style.background = t.bg;
+          d.innerHTML = `
+            <div class="theme-swatches">${t.s.map(c=>`<div class="tswatch" style="background:${c}"></div>`).join('')}</div>
+            <div class="theme-opt-name" style="color:${t.fg}">${t.label}</div>`;
+          d.addEventListener('click', e => { e.stopPropagation(); setTheme(key); });
+          el.appendChild(d);
+        });
+      });
+    }
+    function setTheme(key) {
+      currentTheme = key;
+      document.documentElement.setAttribute('data-theme', key);
+      document.querySelectorAll('.theme-opt').forEach(o => o.classList.toggle('active', o.dataset.theme === key));
+    }
+    function toggleThemePanel() { document.getElementById('theme-panel').classList.toggle('open'); }
+    document.addEventListener('click', e => {
+      if (!document.getElementById('theme-btn').contains(e.target))
+        document.getElementById('theme-panel').classList.remove('open');
+    });
+
+    // ── Step data ───────────────────────────────────────────────────────────
+    const STEPS = [
+      {
+        activeLines: [1, 2, 11, 12],
+        phaseClass: '',
+        phaseLabel: 'Call Stack',
+        phaseDesc: '— creating the observer instance',
+        callStack: [
+          { label: '&lt;global&gt;', cls: 'frame-global' },
+          { label: 'IntersectionObserver()', cls: 'frame-fn' },
+        ],
+        browserEnv: 'empty',
+        taskQueue: [],
+        microQueue: [],
+        eventLoop: false,
+        console: [],
+        title: 'new IntersectionObserver(callback, { threshold: 0.5 })',
+        desc: 'The <code>IntersectionObserver</code> constructor is called. It creates an observer instance in JavaScript, but the <strong>intersection computation</strong> is handled entirely by the <strong>Browser Environment</strong> — outside the JS thread.<br><br>No callbacks fire yet. The observer is just configured: <code>threshold: 0.5</code> means the callback will fire when an element is <strong>50% visible</strong> in the viewport.',
+        tip: 'threshold: 0.5 means "notify me when 50% of the target element is visible." You can pass an array like [0, 0.25, 0.5, 0.75, 1] to get notified at multiple visibility milestones.',
+        tipType: '',
+      },
+      {
+        activeLines: [14, 15, 17],
+        phaseClass: '',
+        phaseLabel: 'Call Stack',
+        phaseDesc: '— registering elements to watch',
+        callStack: [
+          { label: '&lt;global&gt;', cls: 'frame-global' },
+          { label: 'observer.observe(img)', cls: 'frame-fn' },
+        ],
+        browserEnv: 'observed',
+        taskQueue: [],
+        microQueue: [],
+        eventLoop: false,
+        console: [{ type: 'ok', text: "'Observer registered'" }],
+        title: 'observer.observe(img) — register elements',
+        desc: '<code>observer.observe(img)</code> is called for each image. This tells the browser: <strong>"watch these elements for intersection changes."</strong><br><br>The browser now tracks these elements during its layout phase — completely <strong>outside the JS thread</strong>. All three images start with an intersection ratio of 0.0 (not visible). <code>console.log(\'Observer registered\')</code> runs synchronously.',
+        tip: 'observe() is synchronous — it registers the target instantly and returns. The browser takes over from here, monitoring element positions during its own layout calculations.',
+        tipType: '',
+      },
+      {
+        activeLines: [18],
+        phaseClass: 'browser',
+        phaseLabel: 'Browser Environment',
+        phaseDesc: '— browser computes intersections during layout (no JS running)',
+        callStack: [],
+        browserEnv: 'scrolling',
+        taskQueue: [],
+        microQueue: [],
+        eventLoop: false,
+        console: [{ type: 'ok', text: "'Observer registered'" }],
+        title: 'User scrolls — Browser handles all the math',
+        desc: 'The user scrolls down. The <strong>Call Stack is empty</strong> — no JavaScript is running. The browser\'s layout engine recomputes intersection ratios during its own rendering cycle.<br><br>This is the key insight: <strong>the browser does all the intersection math internally</strong>, using its layout phase. No JS thread involvement, no forced reflows, no <code>getBoundingClientRect()</code> calls. Elements approach the viewport as the user scrolls.',
+        tip: 'This is the "wow" moment: while the Call Stack sits empty, the browser is silently computing which elements are entering the viewport. Zero JS cost during scrolling.',
+        tipType: 'ok',
+      },
+      {
+        activeLines: [],
+        phaseClass: 'queue',
+        phaseLabel: 'Task Queue',
+        phaseDesc: '— threshold crossed, callback queued',
+        callStack: [],
+        browserEnv: 'threshold',
+        taskQueue: [{ label: 'IO callback(entries)' }],
+        microQueue: [],
+        eventLoop: false,
+        console: [{ type: 'ok', text: "'Observer registered'" }],
+        title: 'Element crosses 50% threshold — callback queued',
+        desc: 'The browser detects that <code>img#hero-img</code> is now <strong>52% visible</strong> — crossing the 0.5 threshold. An <code>IntersectionObserverEntry</code> is created with:<br><br><code>isIntersecting: true</code><br><code>intersectionRatio: 0.52</code><br><code>target: img#hero-img</code><br><br>The callback is pushed to the <strong>Task Queue</strong> (orange). IntersectionObserver is callback-based, not Promise-based — so it goes to the Task Queue, just like <code>setTimeout</code>.',
+        tip: 'IntersectionObserver callbacks go to the Task Queue (orange), not the Microtask Queue. They are callback-based, same routing as setTimeout and event listeners.',
+        tipType: 'warn',
+      },
+      {
+        activeLines: [3, 4, 5, 6, 7],
+        phaseClass: 'loop',
+        phaseLabel: 'Event Loop',
+        phaseDesc: '— stack is empty, delivering callback',
+        callStack: [
+          { label: 'IO callback(entries)', cls: 'frame-cb' },
+          { label: 'entries.forEach()', cls: 'frame-fn' },
+          { label: 'console.log("Visible:", id)', cls: 'frame-ok' },
+        ],
+        browserEnv: 'executing',
+        taskQueue: [],
+        microQueue: [],
+        eventLoop: true,
+        console: [
+          { type: 'ok', text: "'Observer registered'" },
+          { type: 'ok', text: "'Visible: hero-img'" },
+        ],
+        title: 'Event Loop delivers callback to Call Stack',
+        desc: 'The Event Loop checks: <strong>Is the Call Stack empty?</strong> Yes. It picks the IO callback from the Task Queue and pushes it onto the Call Stack.<br><br>The callback receives an array of <code>IntersectionObserverEntry</code> objects. <code>entry.isIntersecting</code> is <code>true</code>, so: <strong>"Visible: hero-img"</strong> is logged, the image <code>src</code> is swapped (lazy loading!), and <code>observer.unobserve(entry.target)</code> stops watching this element — no more callbacks for it.',
+        tip: 'unobserve() is important for performance — once an image is loaded, stop watching it. Otherwise the observer keeps tracking elements that no longer need attention.',
+        tipType: 'ok',
+      },
+      {
+        activeLines: [],
+        phaseClass: 'browser',
+        phaseLabel: 'Browser Environment',
+        phaseDesc: '— comparing scroll events vs IntersectionObserver',
+        callStack: [],
+        browserEnv: 'comparison',
+        taskQueue: [],
+        microQueue: [],
+        eventLoop: false,
+        console: [
+          { type: 'ok', text: "'Observer registered'" },
+          { type: 'ok', text: "'Visible: hero-img'" },
+        ],
+        title: 'Why not scroll events?',
+        desc: 'A <code>scroll</code> event handler fires on <strong>every scroll tick</strong> — potentially 60+ times per second. Each handler runs on the main thread and requires manual <code>getBoundingClientRect()</code> calls that trigger <strong>forced layout/reflow</strong>.<br><br>IntersectionObserver computes intersection during the browser\'s own layout phase — <strong>no JS involved until the threshold is crossed</strong>. The result: one callback when the threshold is hit, versus 60+ function calls per second hammering the main thread.',
+        tip: 'scroll + getBoundingClientRect() = forced synchronous layout on every frame. IntersectionObserver = the browser batches intersection checks into its existing layout work. Night and day difference for performance.',
+        tipType: 'warn',
+      },
+      {
+        activeLines: [],
+        phaseClass: '',
+        phaseLabel: 'Complete',
+        phaseDesc: '— IntersectionObserver lifecycle complete',
+        callStack: [],
+        browserEnv: 'summary',
+        taskQueue: [],
+        microQueue: [],
+        eventLoop: false,
+        console: [
+          { type: 'ok', text: "'Observer registered'" },
+          { type: 'ok', text: "'Visible: hero-img'" },
+        ],
+        title: 'Summary — IntersectionObserver',
+        desc: 'IntersectionObserver is <strong>callback-based</strong>, so callbacks go to the <strong>Task Queue</strong> (orange). The browser handles all intersection math during its layout phase — outside JS.<br><br><strong>Common use cases:</strong> lazy loading images, infinite scroll, analytics (tracking what users see), sticky header triggers, reveal-on-scroll animations.<br><br>Even <code>setTimeout(fn, 0)</code> goes through the Task Queue — IntersectionObserver is no different. It\'s just smarter about <em>when</em> to fire.',
+        tip: 'Pro tip: rootMargin: "200px" starts loading images 200px before they enter the viewport — giving the network a head start. Combine with threshold: 0 for the earliest possible trigger.',
+        tipType: 'ok',
+      },
+    ];
+
+    // ── State ───────────────────────────────────────────────────────────────
+    let currentStep = 0;
+    let playing = false;
+    let playTimer = null;
+
+    // ── Browser Environment renderers ───────────────────────────────────────
+    function renderBrowserEnv(type) {
+      if (type === 'empty') {
+        return '<div class="browser-empty">No active Web APIs</div>';
+      }
+      if (type === 'observed') {
+        return `
+          <div class="viewport-mockup">
+            <div class="viewport-header">👁️ Observed Elements</div>
+            <div class="viewport-row in-view">
+              <span class="row-label">[Header]</span>
+              <span class="row-ratio ratio-full">visible</span>
+            </div>
+            <div class="viewport-row in-view">
+              <span class="row-label">[Content...]</span>
+              <span class="row-ratio ratio-full">visible</span>
+            </div>
+            <div class="viewport-divider">▼ fold — below viewport ▼</div>
+            <div class="viewport-row">
+              <span class="row-label">img#hero-img</span>
+              <span class="row-ratio ratio-zero">0.0</span>
+            </div>
+            <div class="viewport-row">
+              <span class="row-label">img#gallery-1</span>
+              <span class="row-ratio ratio-zero">0.0</span>
+            </div>
+            <div class="viewport-row">
+              <span class="row-label">img#gallery-2</span>
+              <span class="row-ratio ratio-zero">0.0</span>
+            </div>
+          </div>`;
+      }
+      if (type === 'scrolling') {
+        return `
+          <div class="viewport-mockup">
+            <div class="viewport-header">👁️ User Scrolling — Browser Computing</div>
+            <div class="viewport-row in-view">
+              <span class="row-label">[Content...]</span>
+              <span class="row-ratio ratio-full">visible</span>
+            </div>
+            <div class="viewport-row in-view">
+              <span class="row-label">img#hero-img</span>
+              <span class="row-ratio ratio-partial">0.23</span>
+            </div>
+            <div class="viewport-divider">▼ fold — viewport edge ▼</div>
+            <div class="viewport-row">
+              <span class="row-label">img#gallery-1</span>
+              <span class="row-ratio ratio-zero">0.0</span>
+            </div>
+            <div class="viewport-row">
+              <span class="row-label">img#gallery-2</span>
+              <span class="row-ratio ratio-zero">0.0</span>
+            </div>
+          </div>
+          <div class="timer-item running" style="margin-top:6px">
+            <span class="timer-icon">⚙️</span>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:10px;opacity:0.8">Layout phase: computing ratios...</div>
+              <div class="timer-bar"><div class="timer-fill" style="width:45%"></div></div>
+            </div>
+          </div>`;
+      }
+      if (type === 'threshold') {
+        return `
+          <div class="viewport-mockup">
+            <div class="viewport-header">👁️ Threshold Crossed!</div>
+            <div class="viewport-row in-view">
+              <span class="row-label">[Content...]</span>
+              <span class="row-ratio ratio-full">visible</span>
+            </div>
+            <div class="viewport-row threshold-crossed">
+              <span class="row-label">img#hero-img ← 52%</span>
+              <span class="row-ratio ratio-partial" style="font-weight:700">0.52 ✓</span>
+            </div>
+            <div class="viewport-divider">▼ fold — viewport edge ▼</div>
+            <div class="viewport-row">
+              <span class="row-label">img#gallery-1</span>
+              <span class="row-ratio ratio-zero">0.0</span>
+            </div>
+            <div class="viewport-row">
+              <span class="row-label">img#gallery-2</span>
+              <span class="row-ratio ratio-zero">0.0</span>
+            </div>
+          </div>
+          <div class="timer-item done" style="margin-top:6px">
+            <span class="timer-icon">✓</span>
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;justify-content:space-between;margin-bottom:3px">
+                <span>isIntersecting: true</span>
+                <span style="font-size:10px;opacity:0.7">ratio: 0.52</span>
+              </div>
+              <div class="timer-bar"><div class="timer-fill" style="width:100%"></div></div>
+            </div>
+          </div>`;
+      }
+      if (type === 'executing') {
+        return `
+          <div class="viewport-mockup">
+            <div class="viewport-header">👁️ Callback Executing</div>
+            <div class="viewport-row in-view">
+              <span class="row-label">[Content...]</span>
+              <span class="row-ratio ratio-full">visible</span>
+            </div>
+            <div class="viewport-row threshold-crossed">
+              <span class="row-label">img#hero-img (loading src...)</span>
+              <span class="row-ratio ratio-partial">0.52</span>
+            </div>
+            <div class="viewport-divider">▼ fold — viewport edge ▼</div>
+            <div class="viewport-row">
+              <span class="row-label">img#gallery-1</span>
+              <span class="row-ratio ratio-zero">0.0</span>
+            </div>
+            <div class="viewport-row">
+              <span class="row-label">img#gallery-2</span>
+              <span class="row-ratio ratio-zero">0.0</span>
+            </div>
+          </div>
+          <div class="timer-item done" style="margin-top:6px">
+            <span class="timer-icon">✓</span>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:10px">unobserve(hero-img) — stopped watching</div>
+            </div>
+          </div>`;
+      }
+      if (type === 'comparison') {
+        return `
+          <div class="compare-box compare-bad">
+            <div style="font-weight:600;margin-bottom:4px">❌ scroll event listener</div>
+            <div style="font-size:10px;opacity:0.85">60+ calls/sec on main thread</div>
+            <div style="font-size:10px;opacity:0.85">getBoundingClientRect() = forced reflow</div>
+            <div style="font-size:10px;opacity:0.85">Manual threshold math in JS</div>
+          </div>
+          <div class="compare-box compare-good">
+            <div style="font-weight:600;margin-bottom:4px">✓ IntersectionObserver</div>
+            <div style="font-size:10px;opacity:0.85">1 callback when threshold crossed</div>
+            <div style="font-size:10px;opacity:0.85">Browser computes in layout phase</div>
+            <div style="font-size:10px;opacity:0.85">Zero JS cost during scrolling</div>
+          </div>`;
+      }
+      if (type === 'summary') {
+        return `
+          <div class="timer-item done">
+            <span class="timer-icon">👁️</span>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:11px;font-weight:600">IntersectionObserver</div>
+              <div style="font-size:10px;opacity:0.8;margin-top:2px">callback → Task Queue (orange)</div>
+            </div>
+          </div>
+          <div class="timer-item running" style="margin-top:2px">
+            <span class="timer-icon">📋</span>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:10px">Lazy loading, infinite scroll, analytics, sticky headers, reveal animations</div>
+            </div>
+          </div>`;
+      }
+      return '<div class="browser-empty">No active Web APIs</div>';
+    }
+
+    // ── Render ──────────────────────────────────────────────────────────────
+    function render() {
+      const s = STEPS[currentStep];
+      const total = STEPS.length;
+
+      // Phase banner
+      const banner = document.getElementById('phase-banner');
+      banner.className = 'phase-banner ' + s.phaseClass;
+      document.getElementById('phase-label').textContent = s.phaseLabel;
+      document.getElementById('phase-desc').textContent = s.phaseDesc;
+      document.getElementById('phase-step').textContent = `Step ${currentStep + 1} / ${total}`;
+
+      // Code lines
+      document.querySelectorAll('.c-line').forEach(el => {
+        const line = parseInt(el.dataset.line);
+        el.classList.remove('active');
+        if (s.activeLines && s.activeLines.includes(line)) el.classList.add('active');
+      });
+
+      // Call Stack
+      const stackArea = document.getElementById('stack-area');
+      if (s.callStack.length === 0) {
+        stackArea.innerHTML = '<div class="stack-empty">Empty</div>';
+      } else {
+        stackArea.innerHTML = s.callStack.map(f =>
+          `<div class="stack-frame ${f.cls}">${f.label}</div>`
+        ).join('');
+      }
+
+      // Browser Environment
+      const browserArea = document.getElementById('browser-area');
+      browserArea.innerHTML = renderBrowserEnv(s.browserEnv);
+
+      // Task Queue
+      const taskItems = document.getElementById('task-items');
+      if (s.taskQueue.length === 0) {
+        taskItems.innerHTML = '<span class="queue-empty">Empty</span>';
+      } else {
+        taskItems.innerHTML = s.taskQueue.map(q =>
+          `<div class="queue-item task-item">${q.label}</div>`
+        ).join('');
+      }
+
+      // Microtask Queue
+      const microItems = document.getElementById('micro-items');
+      if (s.microQueue.length === 0) {
+        microItems.innerHTML = '<span class="queue-empty">Empty</span>';
+      } else {
+        microItems.innerHTML = s.microQueue.map(q =>
+          `<div class="queue-item micro-item">${q.label}</div>`
+        ).join('');
+      }
+
+      // Event Loop bar
+      const loopBar = document.getElementById('event-loop');
+      loopBar.classList.toggle('active', s.eventLoop);
+
+      // Runtime badge
+      document.getElementById('runtime-badge').textContent =
+        s.eventLoop ? 'Event Loop Active' :
+        s.browserEnv === 'scrolling' || s.browserEnv === 'threshold' ? 'Browser Computing' :
+        s.browserEnv === 'comparison' ? 'Comparison' :
+        s.callStack.length > 0 ? 'Executing' : 'Idle';
+
+      // Explanation
+      document.getElementById('ex-num').textContent = `Step ${currentStep + 1} of ${total}`;
+      document.getElementById('ex-badge').textContent = `Step ${currentStep + 1} of ${total}`;
+      document.getElementById('ex-title').textContent = s.title;
+      document.getElementById('ex-desc').innerHTML = s.desc;
+      const tip = document.getElementById('ex-tip');
+      tip.textContent = s.tip;
+      tip.className = 'ex-tip' + (s.tipType === 'warn' ? ' warn-tip' : s.tipType === 'ok' ? ' ok-tip' : '');
+
+      // Console
+      const conBody = document.getElementById('con-body');
+      if (s.console.length === 0) {
+        conBody.innerHTML = '<div class="con-empty">No output yet</div>';
+      } else {
+        conBody.innerHTML = s.console.map(c => `
+          <div class="con-line">
+            <span class="con-prompt">${c.type === 'err' ? '✕' : '›'}</span>
+            <span class="co-${c.type}">${c.text}</span>
+          </div>`).join('');
+      }
+
+      // Dots
+      const dots = document.getElementById('s-dots');
+      dots.innerHTML = STEPS.map((_, i) => `
+        <div class="s-dot${i === currentStep ? ' on' : i < currentStep ? ' done' : ''}"
+             onclick="goToStep(${i})" title="Step ${i+1}"></div>`).join('');
+
+      // Counter
+      document.getElementById('s-counter').innerHTML = `<b>Step ${currentStep + 1}</b> / ${total}`;
+
+      // Buttons
+      document.getElementById('btn-prev').disabled = currentStep === 0;
+      document.getElementById('btn-next').disabled = currentStep === total - 1;
+    }
+
+    // ── Navigation ──────────────────────────────────────────────────────────
+    function prevStep() { if (currentStep > 0) { currentStep--; render(); } }
+    function nextStep() {
+      if (currentStep < STEPS.length - 1) { currentStep++; render(); }
+      else if (playing) stopPlay();
+    }
+    function goToStep(i) { currentStep = i; render(); }
+
+    function togglePlay() { playing ? stopPlay() : startPlay(); }
+    function startPlay() {
+      playing = true;
+      document.getElementById('btn-play').textContent = '⏸ Pause';
+      document.getElementById('btn-play').classList.add('playing');
+      playTimer = setInterval(() => {
+        if (currentStep < STEPS.length - 1) { currentStep++; render(); }
+        else stopPlay();
+      }, 2200);
+    }
+    function stopPlay() {
+      playing = false;
+      clearInterval(playTimer);
+      document.getElementById('btn-play').textContent = '⏵ Auto-play';
+      document.getElementById('btn-play').classList.remove('playing');
+    }
+
+    // Keyboard nav
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextStep();
+      if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   prevStep();
+      if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+    });
+
+    // Init
+    buildThemePicker();
+    render();
+  </script>
+</body>
+</html>

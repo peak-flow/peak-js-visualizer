@@ -292,7 +292,7 @@
           <div class="hero-stat-label">Interactive</div>
         </div>
         <div class="hero-stat">
-          <div class="hero-stat-num">2</div>
+          <div class="hero-stat-num">3</div>
           <div class="hero-stat-label">Categories</div>
         </div>
       </div>
@@ -349,6 +349,39 @@
           { icon:'⏭️', title:'Iterators & Generators',   desc:'The iteration protocol, custom iterators, and generator functions',                    path:'02-javascript-advanced/iterators/index.html',    difficulty:'advanced'     },
           { icon:'📂', title:'ES6 Modules',               desc:'import/export syntax, module scope, named vs default exports and bundling',            path:'02-javascript-advanced/modules/index.html',      difficulty:'intermediate' },
           { icon:'🔑', title:'Symbols',                   desc:'Unique primitive values, the Symbol registry, and well-known symbols',                 path:'02-javascript-advanced/symbols/index.html',      difficulty:'advanced'     },
+        ],
+      },
+      {
+        badge: '03 Web APIs',
+        title: 'JavaScript Web APIs',
+        desc: 'Browser-provided capabilities — the external half of the async runtime',
+        id: 'webapis',
+        topics: [
+          // Phase 1 — The Essential Layer
+          { icon:'⏰', title:'setTimeout & setInterval',    desc:'The canonical timer APIs — and why the delay is a minimum, not a guarantee',                                path:'03-web-apis/settimeout/index.html', difficulty:'beginner'     },
+          { icon:'🌐', title:'Fetch API',                   desc:'HTTP requests, the Request/Response model, and how fetch integrates with the Promise microtask queue',      path:'03-web-apis/fetch/index.html', difficulty:'intermediate' },
+          { icon:'📍', title:'Geolocation',                 desc:'navigator.geolocation.getCurrentPosition — the classic async callback example from the Event Loop',         path:'03-web-apis/geolocation/index.html', difficulty:'beginner'     },
+          { icon:'🔍', title:'DOM Querying',                desc:'querySelector, getElementById, querySelectorAll — how the browser searches the element tree',               path:'03-web-apis/dom-querying/index.html', difficulty:'beginner'     },
+          { icon:'👆', title:'Events & Event Delegation',   desc:'addEventListener, event bubbling, delegation patterns — why you attach listeners to the parent',            path:'03-web-apis/events/index.html', difficulty:'beginner'     },
+          { icon:'💾', title:'Web Storage',                 desc:'localStorage vs sessionStorage — synchronous key-value storage and what "synchronous" costs you',           path:'03-web-apis/web-storage/index.html', difficulty:'beginner'     },
+          // Phase 2 — Common Patterns
+          { icon:'👁️‍🗨️', title:'IntersectionObserver',      desc:'Detect when elements enter the viewport — the efficient replacement for scroll event listeners',            path:'03-web-apis/intersection-observer/index.html', difficulty:'intermediate' },
+          { icon:'🧭', title:'History & URL APIs',          desc:'history.pushState, popstate, URL, URLSearchParams — building SPAs without a router library',               path:'03-web-apis/history-url/index.html', difficulty:'intermediate' },
+          { icon:'👷', title:'Web Workers',                 desc:'Off-main-thread computation — postMessage, the structured clone algorithm, no DOM access',                 path:'03-web-apis/web-workers/index.html', difficulty:'intermediate' },
+          { icon:'🎞️', title:'requestAnimationFrame',      desc:'Sync your animations to the browser\'s paint cycle — the right way to animate',                             path:'03-web-apis/request-animation-frame/index.html', difficulty:'intermediate' },
+          { icon:'👁️', title:'MutationObserver',            desc:'Watch the DOM for structural changes — the only Observer that uses the Microtask Queue',                    path:'03-web-apis/mutation-observer/index.html', difficulty:'intermediate' },
+          { icon:'🛑', title:'AbortController',             desc:'Cancel in-flight requests — the pattern behind every search-as-you-type debounce',                         difficulty:'intermediate' },
+          // Phase 3 — Advanced & Specialized
+          { icon:'✏️', title:'DOM Manipulation',            desc:'classList, insertAdjacentHTML, append, remove — mutating the live document',                                difficulty:'beginner'     },
+          { icon:'📬', title:'Request / Response / Headers',desc:'The objects behind fetch — structuring requests, reading responses, working with headers',                  difficulty:'intermediate' },
+          { icon:'📋', title:'Clipboard API',               desc:'navigator.clipboard — async read/write with permission gates',                                             difficulty:'beginner'     },
+          { icon:'🔬', title:'Scheduling Primitives',       desc:'queueMicrotask, scheduler.postTask — precise control over execution priority',                             difficulty:'advanced'     },
+          { icon:'📐', title:'ResizeObserver',              desc:'React to element size changes — CSS container queries in JavaScript',                                      difficulty:'intermediate' },
+          { icon:'🌊', title:'Streaming Responses',         desc:'ReadableStream, response.body.getReader() — consume data as it arrives',                                  difficulty:'advanced'     },
+          { icon:'🗄️', title:'IndexedDB',                  desc:'Async structured storage for large datasets — transactions, object stores, and indexes',                   difficulty:'advanced'     },
+          { icon:'📦', title:'Cache API & Service Workers', desc:'The Cache API and its relationship to Service Workers — how PWAs work offline',                            difficulty:'advanced'     },
+          { icon:'⏱️', title:'PerformanceObserver',        desc:'Observe timing entries — measure real user performance without polling',                                   difficulty:'advanced'     },
+          { icon:'📡', title:'Broadcast Channel',           desc:'Cross-tab communication — same origin tabs talking to each other',                                         difficulty:'advanced'     },
         ],
       },
     ];
